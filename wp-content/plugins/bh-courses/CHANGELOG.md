@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.17.4 - The lesson sidebar's Downloads link is an outlined accent button with room around it (it showed in the browser's default blue, against the sidebar's edge).
+
 0.17.3 - The course list's Access column shows every way in: the tier or benefit gate and the one-time purchase price (paid courses showed "Open").
 
 0.17.2 - Wording is now a BH_Props provider: changes made with `wp bh set` (or the future admin screen) apply on top of words.php.
