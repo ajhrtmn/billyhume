@@ -264,7 +264,8 @@ class BHC_Render_Course {
 
         ob_start();
         echo '<nav class="bhc-course-sidebar" aria-label="Course lessons">';
-        echo '<a class="bhc-sidebar-course-link" href="' . esc_url(get_permalink($course_id)) . '">' . esc_html(get_the_title($course_id)) . '</a>';
+        // The way back to the course is the link above the sidebar; this is just a label.
+        echo '<p class="bhc-sidebar-heading" data-bhc-sidebar-heading>' . BHC_Words::e('lesson.sidebar_heading') . '</p>';
         if ($uid) {
             echo '<div class="bhc-progress-bar"><div class="bhc-progress-fill" style="width:' . (int) $percent . '%"></div></div><p class="bhc-progress-label"><span class="bhc-progress-pct">' . (int) $percent . '%</span> ' . BHC_Words::e('progress.complete') . '</p>';
         }

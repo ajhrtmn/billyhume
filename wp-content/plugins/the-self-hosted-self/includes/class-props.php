@@ -161,17 +161,9 @@ class BH_Props {
         $parsed = self::parse($id);
         if (is_wp_error($parsed)) return $parsed;
         [$provider, $key] = $parsed;
+        $value = self::validate($id, $value, $force);
+        if (is_wp_error($value)) return $value;
         $default = (string) self::defaults($provider)[$key];
-        $validate = self::providers()[$provider]['validate'];
-        if (is_callable($validate)) {
-            $value = call_user_func($validate, $key, $value);
-            if (is_wp_error($value)) return $value;
-            $value = (string) $value;
-        } else {
-            $value = self::sanitize($value);
-            if (strlen($value) > self::MAX_LENGTH) return new WP_Error('bh_props_length', 'That text is too long (max ' . self::MAX_LENGTH . ' characters).');
-            if (!$force && ($missing = self::placeholder_problem($default, $value))) return new WP_Error('bh_props_placeholders', $missing);
-        }
 
         if (self::self_stored($provider)) {
             $before = self::get($id)['value'];
@@ -188,6 +180,25 @@ class BH_Props {
         }
         self::save($all, $provider, $key, $before, $value);
         return true;
+    }
+
+    /**
+     * The cleaned value set() would store, without storing it (the Customizer checks as you type).
+     * @return string|\WP_Error
+     */
+    public static function validate(string $id, string $value, bool $force = false) {
+        $parsed = self::parse($id);
+        if (is_wp_error($parsed)) return $parsed;
+        [$provider, $key] = $parsed;
+        $validate = self::providers()[$provider]['validate'];
+        if (is_callable($validate)) {
+            $value = call_user_func($validate, $key, $value);
+            return is_wp_error($value) ? $value : (string) $value;
+        }
+        $value = self::sanitize($value);
+        if (strlen($value) > self::MAX_LENGTH) return new WP_Error('bh_props_length', 'That text is too long (max ' . self::MAX_LENGTH . ' characters).');
+        if (!$force && ($missing = self::placeholder_problem((string) self::defaults($provider)[$key], $value))) return new WP_Error('bh_props_placeholders', $missing);
+        return $value;
     }
 
     /**

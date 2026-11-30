@@ -428,16 +428,18 @@
 .bhc-feedback-result { font-weight: 600; }
 
 /* ---- private lesson notes: data-* selectors, since Etch blanks classes on lesson markup ---- */
+/* Sizes are Customize → Lesson page → My Notes; fallbacks match the defaults there. */
 [data-bhc-notes] {
     margin-top: 32px;
-    padding: 20px;
+    padding: var(--bh-comp-lesson_notes-padding, 20px);
     background: var(--bh-surface);
     border: 1px solid var(--bh-border);
-    border-radius: 10px;
+    border-radius: var(--bh-comp-lesson_notes-radius, 10px);
 }
 /* Wide screens: notes become a sidebar beside the lesson, in view while watching. */
 @media (min-width: 1200px) {
-    .bhc-lesson-layout:has([data-bhc-notes]) { max-width: 1480px; }
+    .bhc-lesson-layout:has([data-bhc-notes]),
+    .bhc-lesson-breadcrumb:has(+ .bhc-lesson-layout [data-bhc-notes]) { max-width: 1480px; }
     [data-lesson-id]:has(> [data-bhc-notes]) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 300px;
@@ -456,13 +458,17 @@
     }
 }
 [data-bhc-notes] h2 {
-    font-size: 18px;
+    font-size: var(--bh-comp-lesson_notes-heading_font_size, 18px);
     margin: 0 0 4px;
 }
 [data-bhc-notes-hint] {
     margin: 0 0 12px;
-    font-size: 13px;
+    font-size: var(--bh-comp-lesson_notes-hint_font_size, 13px);
     color: var(--bh-text-dim);
+}
+[data-bhc-note-form] textarea,
+[data-bhc-note-list] {
+    font-size: var(--bh-comp-lesson_notes-body_font_size, 100%);
 }
 [data-bhc-note-form] textarea {
     width: 100%;
@@ -1120,6 +1126,13 @@ a.bhc-pagination-number:hover {
 }
 .bhc-lesson-breadcrumb a:hover { color: var(--bh-accent); }
 .bhc-lesson-position { white-space: nowrap; }
+/* Side-by-side layout: the "← Course Home" link spans the sidebar's width, text centred over it. */
+@media (min-width: 781px) {
+    .bhc-lesson-breadcrumb > a {
+        flex: 0 0 var(--bh-custom-course_sidebar_width, 240px);
+        text-align: center;
+    }
+}
 
 /* ---- course-page overall progress bar (unlocked, enrolled view) ---- */
 .bhc-progress-bar-large {
@@ -1144,7 +1157,7 @@ a.bhc-pagination-number:hover {
 }
 .bhc-course-sidebar {
     box-sizing: border-box; /* required — the mobile breakpoint below sets width:100% on this element, and without border-box its own padding+border would push it past the container's edge instead of being absorbed into that 100% */
-    /* Design Suite -> Plugin adjustments -> "Lesson sidebar width" */
+    /* Customize -> Lesson page -> Lesson list */
     flex: 0 0 var(--bh-custom-course_sidebar_width, 240px);
     position: sticky;
     top: 20px;
@@ -1161,19 +1174,26 @@ a.bhc-pagination-number:hover {
     /* The sidebar sits outside .bhc-lesson, so the reset's link colour doesn't reach it. */
     color: var(--bh-text-dim);
 }
+/* WHY: undoes the course page list's fixed 15px, so the "Lesson row text size" slider (set on the li) applies. */
+.bhc-sidebar-lesson-list li > a,
+.bhc-sidebar-lesson-list li > span:first-child {
+    font-size: inherit;
+}
 .bhc-sidebar-lesson-list li:not(.bhc-lesson-current) a:hover {
     background: var(--bh-surface-2, rgba(0, 0, 0, .03));
     color: var(--bh-text);
 }
-.bhc-sidebar-course-link {
+/* data-* too: Etch blanks classes on lesson markup. */
+.bhc-sidebar-heading,
+[data-bhc-sidebar-heading] {
     display: block;
     font-family: var(--bh-font-heading);
     font-weight: 600;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--bh-text);
-    margin-bottom: 10px;
+    margin: 0 0 10px;
+    padding-left: 12px;
 }
-.bhc-sidebar-course-link:hover { color: var(--bh-accent); }
 .bhc-sidebar-lesson-list {
     margin-top: 10px;
     max-height: 60vh;
@@ -1437,7 +1457,7 @@ video.bhc-step-video {
     position: relative;
     /* Cap at a comfortable viewing width and centre it. */
     width: 100%;
-    /* Design Suite -> Plugin adjustments -> "Lesson video max width" */
+    /* Customize -> Lesson page -> Video & captions */
     max-width: var(--bh-custom-course_video_width, 820px);
     margin-inline: auto;
 }

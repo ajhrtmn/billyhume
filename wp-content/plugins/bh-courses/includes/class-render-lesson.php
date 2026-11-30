@@ -54,7 +54,7 @@ class BHC_Render_Lesson {
         // Persistent way back to the course, regardless of completion.
         if ($course_id) {
             echo '<div class="bhc-lesson-breadcrumb">';
-            echo '<a href="' . esc_url(get_permalink($course_id)) . '">&larr; ' . esc_html(get_the_title($course_id)) . '</a>';
+            echo '<a href="' . esc_url(get_permalink($course_id)) . '">' . BHC_Words::e('lesson.back_to_course', ['course' => get_the_title($course_id)]) . '</a>';
             if ($lesson_position) {
                 echo '<span class="bhc-lesson-position">' . BHC_Words::e('lesson.position', ['n' => (int) $lesson_position, 'total' => (int) $lesson_count]) . '</span>';
             }

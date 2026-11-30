@@ -25,19 +25,46 @@ class BHY_Customizer {
             'priority'    => 30,
         ]);
 
+        // One top-level panel per page area ("Lesson page"…), so a section sits under the page it changes.
+        $priority = 20;
+        foreach (self::areas() as $area => $adef) {
+            $wp_customize->add_panel('bhy_area_' . $area, [
+                'title'       => (string) ($adef['label'] ?? $area),
+                'description' => (string) ($adef['description'] ?? ''),
+                'priority'    => (int) ($adef['priority'] ?? $priority++),
+            ]);
+        }
+
+        $components = BHY_Style::component_tokens();
+        foreach ($components as $group => $def) {
+            $safe_group = sanitize_key($group);
+            $section_id = 'bhy_live_component_' . $safe_group;
+            $wp_customize->add_section($section_id, [
+                'title'       => $def['label'] ?? ucwords(str_replace('_', ' ', $group)),
+                'panel'       => self::panel_for($def),
+                'description' => (string) ($def['description'] ?? ''),
+                'priority'    => (int) ($def['priority'] ?? 160),
+            ]);
+        }
+
+        // Plugin sliders/fonts join their component's section when they name one ('section' => group).
         $sliders = BHY_Style::custom_sliders();
         $fonts   = BHY_Style::custom_fonts();
-        if ($sliders || $fonts) {
+        $loose_sliders = array_filter($sliders, fn($def) => !isset($components[$def['section'] ?? '']));
+        $loose_fonts   = array_filter($fonts, fn($def) => !isset($components[$def['section'] ?? '']));
+        if ($loose_sliders || $loose_fonts) {
             $wp_customize->add_section('bhy_live_plugin_adjustments', [
                 'title' => OUS_Words::get('admin.customizer.plugin_adjustments'),
                 'panel' => 'bhy_live_design',
             ]);
-            foreach ($sliders as $key => $def) {
-                self::add_size_control($wp_customize, 'bhy_live_plugin_adjustments', 'bhy_style_settings[custom][' . $key . ']', $def);
-            }
-            foreach ($fonts as $key => $def) {
-                self::add_font_control($wp_customize, 'bhy_live_plugin_adjustments', 'bhy_style_settings[custom_fonts][' . $key . ']', $def);
-            }
+        }
+        foreach ($sliders as $key => $def) {
+            $section = isset($components[$def['section'] ?? '']) ? 'bhy_live_component_' . sanitize_key($def['section']) : 'bhy_live_plugin_adjustments';
+            self::add_size_control($wp_customize, $section, 'bhy_style_settings[custom][' . $key . ']', $def);
+        }
+        foreach ($fonts as $key => $def) {
+            $section = isset($components[$def['section'] ?? '']) ? 'bhy_live_component_' . sanitize_key($def['section']) : 'bhy_live_plugin_adjustments';
+            self::add_font_control($wp_customize, $section, 'bhy_style_settings[custom_fonts][' . $key . ']', $def);
         }
 
         // Counterpart of the Design Suite page's Custom CSS section.
@@ -82,13 +109,9 @@ class BHY_Customizer {
             ]));
         }
 
-        foreach (BHY_Style::component_tokens() as $group => $def) {
+        foreach ($components as $group => $def) {
             $safe_group = sanitize_key($group);
             $section_id = 'bhy_live_component_' . $safe_group;
-            $wp_customize->add_section($section_id, [
-                'title' => $def['label'] ?? ucwords(str_replace('_', ' ', $group)),
-                'panel' => 'bhy_live_design',
-            ]);
             foreach (($def['tokens'] ?? []) as $key => $tdef) {
                 $id   = 'bhy_style_settings[components][' . $safe_group . '][' . sanitize_key($key) . ']';
                 $type = $tdef['type'] ?? 'size';
@@ -102,7 +125,71 @@ class BHY_Customizer {
                     self::add_size_control($wp_customize, $section_id, $id, $tdef);
                 }
             }
+            foreach (self::words_for($def) as $prop => $wdef) {
+                self::add_words_control($wp_customize, $section_id, $prop, $wdef);
+            }
         }
+    }
+
+    /**
+     * Page areas via bhy_style_areas: [key => [label, description, priority, preview_url]].
+     * preview_url may be a callable, resolved only when the Customizer opens.
+     * @return array<string, array<string, mixed>>
+     */
+    public static function areas(): array {
+        $areas = apply_filters('bhy_style_areas', []);
+        return is_array($areas) ? $areas : [];
+    }
+
+    /** @param array<string, mixed> $def a component's definition */
+    private static function panel_for(array $def): string {
+        $area = (string) ($def['area'] ?? '');
+        return ($area !== '' && isset(self::areas()[$area])) ? 'bhy_area_' . sanitize_key($area) : 'bhy_live_design';
+    }
+
+    /**
+     * A component's wording boxes: 'words' => [prop id => [label, selector, attr, multiline]].
+     * Only text properties that BH_Props knows (a typo'd id is skipped, not fatal).
+     * @param array<string, mixed> $def
+     * @return array<string, array<string, mixed>>
+     */
+    private static function words_for(array $def): array {
+        if (!class_exists('BH_Props') || empty($def['words']) || !is_array($def['words'])) return [];
+        $out = [];
+        foreach ($def['words'] as $prop => $wdef) {
+            if (!is_wp_error(BH_Props::parse((string) $prop))) $out[(string) $prop] = is_array($wdef) ? $wdef : ['label' => (string) $wdef];
+        }
+        return $out;
+    }
+
+    /** Customizer setting id for a property; only [a-z0-9_] because the control's DOM id is built from it. */
+    public static function prop_setting_id(string $prop): string {
+        return 'bh_prop_' . preg_replace('/[^a-z0-9_]/', '_', strtolower($prop));
+    }
+
+    /** @param array<string, mixed> $def */
+    private static function add_words_control(\WP_Customize_Manager $wp_customize, string $section, string $prop, array $def): void {
+        require_once __DIR__ . '/class-customize-prop-setting.php';
+        $id = self::prop_setting_id($prop);
+        $row = BH_Props::get($prop);
+        $default = is_wp_error($row) ? '' : (string) $row['default'];
+        $wp_customize->add_setting(new \BHY_Customize_Prop_Setting($wp_customize, $id, [
+            'prop'              => $prop,
+            'capability'        => 'manage_options',
+            'default'           => $default,
+            // A WP_Error here shows under the box and blocks Publish (e.g. a dropped {placeholder}).
+            'sanitize_callback' => fn($val) => BH_Props::validate($prop, (string) $val),
+            'transport'         => !empty($def['selector']) ? 'postMessage' : 'refresh',
+        ]));
+        $wp_customize->add_control($id, [
+            'label'       => (string) ($def['label'] ?? $prop),
+            // WHY: WP prints control descriptions unescaped.
+            'description' => esc_html(OUS_Words::get('admin.customizer.original_text', ['text' => wp_strip_all_tags($default)])),
+            'section'     => $section,
+            'settings'    => $id,
+            'type'        => !empty($def['multiline']) ? 'textarea' : 'text',
+            'priority'    => 100,
+        ]);
     }
 
     /** @param array<string, mixed> $def */
@@ -241,19 +328,33 @@ class BHY_Customizer {
             }
         }
         wp_localize_script('bhy-customizer-preview', 'bhyCustomizerSelectors', $selectors);
+
+        // Wording boxes with a selector update the preview as you type (others reload it).
+        $words = [];
+        foreach (BHY_Style::component_tokens() as $def) {
+            foreach (self::words_for($def) as $prop => $wdef) {
+                if (empty($wdef['selector'])) continue;
+                $words[] = ['id' => self::prop_setting_id($prop), 'selector' => (string) $wdef['selector'], 'attr' => (string) ($wdef['attr'] ?? '')];
+            }
+        }
+        wp_localize_script('bhy-customizer-preview', 'bhyCustomizerWords', $words);
     }
 
     public static function enqueue_controls_script(): void {
-        wp_add_inline_script('customize-controls', "
-            (function () {
-                wp.customize.bind('ready', function () {
-                    wp.customize.previewer.bind('bhy-jump-to-section', function (group) {
-                        var section = wp.customize.section('bhy_live_component_' + group);
-                        if (section) section.focus();
-                    });
-                });
-            })();
-        ");
+        wp_enqueue_script('bhy-customizer-controls', OUS_URL . 'assets/js/customizer-controls.js', ['customize-controls'], OUS_VER, true);
+        // Opening an area's panel moves the preview to a page that shows it; opening a
+        // section outlines the part of the page it changes.
+        $areas = [];
+        foreach (self::areas() as $area => $adef) {
+            $url = $adef['preview_url'] ?? '';
+            if (is_callable($url)) $url = call_user_func($url);
+            if (is_string($url) && $url !== '') $areas[] = ['panel' => 'bhy_area_' . sanitize_key($area), 'url' => esc_url_raw($url)];
+        }
+        $sections = [];
+        foreach (BHY_Style::component_tokens() as $group => $def) {
+            if (!empty($def['selector'])) $sections[] = ['section' => 'bhy_live_component_' . sanitize_key($group), 'selector' => (string) $def['selector']];
+        }
+        wp_localize_script('bhy-customizer-controls', 'bhyCustomizerControls', ['areas' => $areas, 'sections' => $sections]);
     }
 
     /**

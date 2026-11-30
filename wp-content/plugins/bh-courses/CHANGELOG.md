@@ -2,6 +2,16 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.18.4 - Wide screens (1200px+, notes beside the lesson): the strip with the "← Course Home" link widens with the lesson layout, so the link stays centred over the sidebar.
+
+0.18.3 - Lesson sidebar: the "Lessons" label is 16px and indented 12px; on wider screens the "← Course Home" link is centred over the sidebar.
+
+0.18.2 - Lesson pages: the link above the sidebar reads "← <course> Home", and the duplicate course-name link inside the sidebar is now a plain "Lessons" label (new words `lesson.back_to_course`, `lesson.sidebar_heading`).
+
+0.18.1 - The "Lesson row text size" slider now changes the lesson titles in the lesson sidebar (the course page list's fixed 15px was overriding it).
+
+0.18.0 - Customize has a "Lesson page" panel: Lesson list, Video & captions, My Notes and Progress bar, each saying what it changes. My Notes gets heading, instructions and note text sizes, corner rounding and padding, plus its wording (heading, instructions, writing-box hint, bookmark label, Save button). The notes instructions and bookmark label are wrapped in data-* spans for the live preview.
+
 0.17.4 - The lesson sidebar's Downloads link is an outlined accent button with room around it (it showed in the browser's default blue, against the sidebar's edge).
 
 0.17.3 - The course list's Access column shows every way in: the tier or benefit gate and the one-time purchase price (paid courses showed "Open").

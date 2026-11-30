@@ -38,6 +38,51 @@ interface BhyCustomizerSchemaEntry {
         });
     });
 
+    // Wording boxes: put the typed text straight into the matching element(s).
+    interface BhyWordEntry { id: string; selector: string; attr: string; }
+    const words = (window as unknown as { bhyCustomizerWords?: BhyWordEntry[] }).bhyCustomizerWords || [];
+    words.forEach(function (entry) {
+        wpApi.customize!(entry.id, function (value) {
+            value.bind(function (text: string) {
+                document.querySelectorAll(entry.selector).forEach(function (el) {
+                    if (entry.attr) el.setAttribute(entry.attr, String(text));
+                    else el.textContent = String(text);
+                });
+            });
+        });
+    });
+
+    // Opening a section in the left column outlines what it changes, briefly.
+    function highlight(selector: string) {
+        let els: Element[] = [];
+        try {
+            els = Array.from(document.querySelectorAll(selector));
+        } catch (err) {
+            return;
+        }
+        if (!els.length) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        (els[0] as HTMLElement).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        els.forEach(function (el) {
+            const s = (el as HTMLElement).style;
+            s.outline = '3px solid #2271b1';
+            s.outlineOffset = '3px';
+        });
+        setTimeout(function () {
+            els.forEach(function (el) {
+                const s = (el as HTMLElement).style;
+                s.outline = '';
+                s.outlineOffset = '';
+            });
+        }, 2200);
+    }
+    if (wpApi.customize.bind) {
+        wpApi.customize.bind('preview-ready', function () {
+            const preview = wpApi.customize!.preview as unknown as { bind(event: string, cb: (data: unknown) => void): void } | undefined;
+            if (preview) preview.bind('bhy-highlight', function (selector) { highlight(String(selector)); });
+        });
+    }
+
     // Visual rule editor setting, turned into CSS like inline_css(). Its <style>
     // is created before the raw Custom CSS one so raw overrides still win.
     interface BhyCssRule { selector: string; state?: string; declarations?: Record<string, string>; }

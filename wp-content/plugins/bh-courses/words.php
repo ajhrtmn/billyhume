@@ -45,6 +45,8 @@ return [
     'lesson.complete_quiz'      => '{count} quiz passed',
     'lesson.complete_quizzes'   => '{count} quizzes passed',
     'lesson.back_to_lesson'     => '← Back to lesson',
+    'lesson.back_to_course'     => '← {course} Home',
+    'lesson.sidebar_heading'    => 'Lessons',
     'lesson.next_lesson'        => 'Next Lesson →',
 
     /* Buttons under each step */
@@ -565,4 +567,29 @@ return [
     'admin.video_settings.lesson_has_video_step'        => 'This lesson has a video step (',
     'admin.video_settings.larger_than'                  => ') larger than the',
     'admin.video_settings.mb_direct_upload_limit_set'   => 'MB direct-upload limit set in',
+
+    /* ---------- design (bh-courses.php: Customize → Lesson page) ---------- */
+    'admin.design.lesson_area'              => 'Lesson page',
+    'admin.design.lesson_area_desc'         => 'Everything on the page a student sees while taking a lesson. Opening this shows a real lesson in the preview; opening a section below outlines the part it changes.',
+    'admin.design.sidebar'                  => 'Lesson list (left side)',
+    'admin.design.sidebar_desc'             => 'The box on the left with the course name, progress and every lesson. On phones it moves below the lesson.',
+    'admin.design.sidebar_width'            => 'Lesson list width',
+    'admin.design.video'                    => 'Video & captions',
+    'admin.design.video_desc'               => 'The lesson video and the short caption text under a video step.',
+    'admin.design.video_width'              => 'Video max width',
+    'admin.design.caption_size'             => 'Caption text size',
+    'admin.design.caption_font'             => 'Caption font',
+    'admin.design.notes'                    => 'My Notes',
+    'admin.design.notes_desc'               => 'The private notes box. On wide screens it sits to the right of the lesson; on smaller screens it is under the lesson. Sizes first, then its wording.',
+    'admin.design.notes_heading_size'       => 'Heading text size',
+    'admin.design.notes_hint_size'          => 'Instructions text size',
+    'admin.design.notes_body_size'          => 'Writing box and saved notes text size (100% = normal page text)',
+    'admin.design.notes_w_heading'          => 'Heading',
+    'admin.design.notes_w_private'          => 'Instructions (first sentence)',
+    'admin.design.notes_w_bookmark_hint'    => 'Instructions (second sentence, only on lessons with a video)',
+    'admin.design.notes_w_placeholder'      => 'Faint hint inside the empty writing box',
+    'admin.design.notes_w_bookmark'         => 'Bookmark checkbox label',
+    'admin.design.notes_w_save'             => 'Save button',
+    'admin.design.progress'                 => 'Progress bar',
+    'admin.design.progress_desc'            => 'The bar showing how much of the course is done, at the top of the lesson list (also on the course page).',
 ];

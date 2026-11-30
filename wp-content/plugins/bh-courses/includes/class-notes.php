@@ -110,12 +110,14 @@ class BHC_Notes {
         ob_start();
         echo '<div data-bhc-notes data-lesson-id="' . (int) $lesson_id . '">';
         echo '<h2>' . BHC_Words::e('notes.heading') . '</h2>';
-        echo '<p data-bhc-notes-hint>' . BHC_Words::e('notes.private') . ($has_video ? ' ' . BHC_Words::e('notes.bookmark_hint') : '') . '</p>';
+        // Spans so the Customizer can update each sentence as it's typed.
+        echo '<p data-bhc-notes-hint><span data-bhc-notes-private>' . BHC_Words::e('notes.private') . '</span>'
+            . ($has_video ? ' <span data-bhc-notes-bookmark-hint>' . BHC_Words::e('notes.bookmark_hint') . '</span>' : '') . '</p>';
         echo '<form data-bhc-note-form>';
         echo '<label for="bhc-note-body-' . (int) $lesson_id . '" class="screen-reader-text">' . BHC_Words::e('notes.new') . '</label>';
         echo '<textarea id="bhc-note-body-' . (int) $lesson_id . '" name="body" rows="3" maxlength="' . self::MAX_LENGTH . '" placeholder="' . esc_attr(BHC_Words::get('notes.placeholder')) . '" required></textarea>';
         echo '<div data-bhc-note-actions>';
-        if ($has_video) echo '<label><input type="checkbox" name="stamp" checked> ' . BHC_Words::e('notes.bookmark') . '</label>';
+        if ($has_video) echo '<label><input type="checkbox" name="stamp" checked> <span data-bhc-note-bookmark-label>' . BHC_Words::e('notes.bookmark') . '</span></label>';
         echo '<button type="submit" class="bhc-btn bhc-btn-secondary">' . BHC_Words::e('notes.save') . '</button>';
         echo '</div><p data-bhc-note-error role="alert" hidden></p></form>';
         echo '<ol data-bhc-note-list>';

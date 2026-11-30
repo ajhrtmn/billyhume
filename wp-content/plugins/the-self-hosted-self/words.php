@@ -230,6 +230,7 @@ return [
     'admin.customizer.click_any_styled_element_preview'      => 'Click any styled element in the preview to jump straight to its section below. Right-click it for a menu of every component at that point (useful when one is nested inside another, like a badge inside a card), plus "Add custom rule for this element" (starts a new rule in the Custom CSS section below, right here) and "Copy CSS selector" (for the Advanced box in that same section).',
     'admin.customizer.plugin_adjustments'                    => 'Plugin adjustments',
     'admin.customizer.custom_css'                            => 'Custom CSS',
+    'admin.customizer.original_text'                         => 'Original: "{text}"',
     'admin.customizer.anything_component_sections_above_don' => 'For anything the Component sections above don\'t cover. Right-click an element in the preview for "Add custom rule for this element" (starts a rule below, prefilled) or "Copy CSS selector" (for the Advanced box).',
 
     /* ---------- dashboard (includes/class-dashboard.php) ---------- */

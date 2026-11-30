@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.17.4
+ * Version:     0.18.4
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.17.4');
+define('BHC_VER',  '0.18.4');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -61,15 +61,33 @@ add_action('plugins_loaded', function () {
     // Design Suite tokens for the lesson screen, via BHY_Style's extension points.
     // Consumed in courses.css as var(--bh-custom-<key>[, fallback]).
     if (class_exists('BHY_Style')) {
+        // 'section' places each one in that component's Customizer section (see lesson_video below).
         add_filter('bhy_style_custom_sliders', function ($sliders) {
-            $sliders['course_sidebar_width'] = ['label' => 'Lesson sidebar width', 'min' => 200, 'max' => 380, 'step' => 10, 'unit' => 'px', 'default' => 240];
-            $sliders['course_video_width']   = ['label' => 'Lesson video max width', 'min' => 480, 'max' => 1200, 'step' => 10, 'unit' => 'px', 'default' => 820];
-            $sliders['course_caption_size']  = ['label' => 'Lesson caption text size', 'min' => 12, 'max' => 22, 'step' => 1, 'unit' => 'px', 'default' => 14];
+            $sliders['course_sidebar_width'] = ['label' => BHC_Words::get('admin.design.sidebar_width'), 'section' => 'course_sidebar', 'min' => 200, 'max' => 380, 'step' => 10, 'unit' => 'px', 'default' => 240];
+            $sliders['course_video_width']   = ['label' => BHC_Words::get('admin.design.video_width'), 'section' => 'lesson_video', 'min' => 480, 'max' => 1200, 'step' => 10, 'unit' => 'px', 'default' => 820];
+            $sliders['course_caption_size']  = ['label' => BHC_Words::get('admin.design.caption_size'), 'section' => 'lesson_video', 'min' => 12, 'max' => 22, 'step' => 1, 'unit' => 'px', 'default' => 14];
             return $sliders;
         });
         add_filter('bhy_style_custom_fonts', function ($fonts) {
-            $fonts['course_caption'] = ['label' => 'Lesson caption font', 'default' => 'Inter', 'fallback' => 'sans-serif'];
+            $fonts['course_caption'] = ['label' => BHC_Words::get('admin.design.caption_font'), 'section' => 'lesson_video', 'default' => 'Inter', 'fallback' => 'sans-serif'];
             return $fonts;
+        });
+        // The Customizer's "Lesson page" panel; opening it shows the first lesson of a course.
+        add_filter('bhy_style_areas', function ($areas) {
+            $areas['lesson'] = [
+                'label'       => BHC_Words::get('admin.design.lesson_area'),
+                'description' => BHC_Words::get('admin.design.lesson_area_desc'),
+                'priority'    => 25,
+                'preview_url' => function () {
+                    $courses = get_posts(['post_type' => 'bh_course', 'post_status' => 'publish', 'numberposts' => 5, 'fields' => 'ids']);
+                    foreach ($courses as $course_id) {
+                        $lessons = BHC_PostTypes::lesson_order((int) $course_id);
+                        if ($lessons) return (string) get_permalink((int) $lessons[0]);
+                    }
+                    return '';
+                },
+            ];
+            return $areas;
         });
         // WHY: only title font tokens here. Card radius/padding come from core's global
         // sliders, since catalog.css's .ous-catalog-card loads later and wins.
@@ -84,9 +102,11 @@ add_action('plugins_loaded', function () {
                     'hide_author'       => ['label' => 'Hide instructor byline', 'type' => 'toggle', 'on' => 'none', 'off' => 'flex', 'default' => false],
                 ],
             ];
-            // Lesson sidebar shell and the shared progress bar.
+            // Lesson page sections, in the order they appear in the Customizer.
             $components['course_sidebar'] = [
-                'label' => 'Lesson sidebar',
+                'label' => BHC_Words::get('admin.design.sidebar'),
+                'description' => BHC_Words::get('admin.design.sidebar_desc'),
+                'area' => 'lesson', 'priority' => 10,
                 'selector' => '.bhc-course-sidebar',
                 'tokens' => [
                     'radius'         => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 24, 'step' => 1, 'unit' => 'px', 'default' => 10],
@@ -94,8 +114,39 @@ add_action('plugins_loaded', function () {
                     'item_font_size' => ['label' => 'Lesson row text size', 'type' => 'size', 'min' => 11, 'max' => 18, 'step' => 1, 'unit' => 'px', 'default' => 13],
                 ],
             ];
+            $components['lesson_video'] = [
+                'label' => BHC_Words::get('admin.design.video'),
+                'description' => BHC_Words::get('admin.design.video_desc'),
+                'area' => 'lesson', 'priority' => 20,
+                'selector' => '.bhc-video-wrap, .bhc-step-caption',
+                'tokens' => [], // its sliders are the custom ones above
+            ];
+            // data-* selectors: Etch blanks classes on lesson markup.
+            $components['lesson_notes'] = [
+                'label' => BHC_Words::get('admin.design.notes'),
+                'description' => BHC_Words::get('admin.design.notes_desc'),
+                'area' => 'lesson', 'priority' => 30,
+                'selector' => '[data-bhc-notes]',
+                'tokens' => [
+                    'heading_font_size' => ['label' => BHC_Words::get('admin.design.notes_heading_size'), 'type' => 'size', 'min' => 12, 'max' => 32, 'step' => 1, 'unit' => 'px', 'default' => 18],
+                    'hint_font_size'    => ['label' => BHC_Words::get('admin.design.notes_hint_size'), 'type' => 'size', 'min' => 11, 'max' => 22, 'step' => 1, 'unit' => 'px', 'default' => 13],
+                    'body_font_size'    => ['label' => BHC_Words::get('admin.design.notes_body_size'), 'type' => 'size', 'min' => 70, 'max' => 140, 'step' => 5, 'unit' => '%', 'default' => 100],
+                    'radius'            => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 24, 'step' => 1, 'unit' => 'px', 'default' => 10],
+                    'padding'           => ['label' => 'Padding', 'type' => 'size', 'min' => 8, 'max' => 40, 'step' => 1, 'unit' => 'px', 'default' => 20],
+                ],
+                'words' => [
+                    'words.courses:notes.heading'       => ['label' => BHC_Words::get('admin.design.notes_w_heading'), 'selector' => '[data-bhc-notes] > h2'],
+                    'words.courses:notes.private'       => ['label' => BHC_Words::get('admin.design.notes_w_private'), 'selector' => '[data-bhc-notes-private]', 'multiline' => true],
+                    'words.courses:notes.bookmark_hint' => ['label' => BHC_Words::get('admin.design.notes_w_bookmark_hint'), 'selector' => '[data-bhc-notes-bookmark-hint]', 'multiline' => true],
+                    'words.courses:notes.placeholder'   => ['label' => BHC_Words::get('admin.design.notes_w_placeholder'), 'selector' => '[data-bhc-note-form] textarea', 'attr' => 'placeholder'],
+                    'words.courses:notes.bookmark'      => ['label' => BHC_Words::get('admin.design.notes_w_bookmark'), 'selector' => '[data-bhc-note-bookmark-label]'],
+                    'words.courses:notes.save'          => ['label' => BHC_Words::get('admin.design.notes_w_save'), 'selector' => '[data-bhc-note-form] [type="submit"]'],
+                ],
+            ];
             $components['progress_bar'] = [
-                'label' => 'Progress bar',
+                'label' => BHC_Words::get('admin.design.progress'),
+                'description' => BHC_Words::get('admin.design.progress_desc'),
+                'area' => 'lesson', 'priority' => 40,
                 'selector' => '.bhc-progress-bar',
                 'tokens' => [
                     'height' => ['label' => 'Bar height', 'type' => 'size', 'min' => 4, 'max' => 16, 'step' => 1, 'unit' => 'px', 'default' => 6],

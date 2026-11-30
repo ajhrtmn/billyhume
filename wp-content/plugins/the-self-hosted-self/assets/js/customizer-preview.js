@@ -26,6 +26,52 @@
             });
         });
     });
+    const words = window.bhyCustomizerWords || [];
+    words.forEach(function (entry) {
+        wpApi.customize(entry.id, function (value) {
+            value.bind(function (text) {
+                document.querySelectorAll(entry.selector).forEach(function (el) {
+                    if (entry.attr)
+                        el.setAttribute(entry.attr, String(text));
+                    else
+                        el.textContent = String(text);
+                });
+            });
+        });
+    });
+    // Opening a section in the left column outlines what it changes, briefly.
+    function highlight(selector) {
+        let els = [];
+        try {
+            els = Array.from(document.querySelectorAll(selector));
+        }
+        catch (err) {
+            return;
+        }
+        if (!els.length)
+            return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        els[0].scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        els.forEach(function (el) {
+            const s = el.style;
+            s.outline = '3px solid #2271b1';
+            s.outlineOffset = '3px';
+        });
+        setTimeout(function () {
+            els.forEach(function (el) {
+                const s = el.style;
+                s.outline = '';
+                s.outlineOffset = '';
+            });
+        }, 2200);
+    }
+    if (wpApi.customize.bind) {
+        wpApi.customize.bind('preview-ready', function () {
+            const preview = wpApi.customize.preview;
+            if (preview)
+                preview.bind('bhy-highlight', function (selector) { highlight(String(selector)); });
+        });
+    }
     function ruleToCssText(rule) {
         if (!rule || !rule.selector || !rule.declarations)
             return '';

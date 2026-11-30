@@ -84,7 +84,7 @@ class BHC_StyleSurface {
         ?>
 <div class="bhc-lesson-layout">
     <nav class="bhc-course-sidebar" aria-label="Course lessons">
-        <a class="bhc-sidebar-course-link" href="#"><?php echo BHC_Words::get('admin.style_surface.mixing_basics_bedroom_producers'); ?></a>
+        <p class="bhc-sidebar-heading" data-bhc-sidebar-heading><?php echo BHC_Words::e('lesson.sidebar_heading'); ?></p>
         <div class="bhc-portal-progress-bar" style="height:6px;border-radius:3px;background:var(--bh-surface-2);overflow:hidden;margin-bottom:10px;"><div style="height:100%;width:40%;background:var(--bh-accent);"></div></div>
         <ol class="bhc-sidebar-lesson-list" style="list-style:none;margin:0;padding:0;">
             <li><a href="#">Gain Staging and Levels &#10003;</a></li>
