@@ -286,32 +286,14 @@
 }
 
 /* ---- course page: downloads, feedback, credits ---- */
-/* Outlined accent button at the foot of the lesson sidebar.
-   WHY: its own margin, because the sidebar's Design Suite padding can be 0. */
-.bhc-sidebar-downloads {
+/* Lesson sidebar Downloads: the same solid accent .bhc-btn as the course page, full width.
+   WHY: .bhc-btn.bhc-sidebar-downloads outranks .bhc-btn (defined later); own margin
+   because the sidebar's Design Suite padding can be 0. */
+.bhc-btn.bhc-sidebar-downloads {
     display: block;
     margin: 12px;
-    padding: 10px 14px;
-    border: 1px solid color-mix(in srgb, var(--bh-accent, #5d986b) 55%, transparent);
-    border-radius: var(--bh-radius, 12px);
-    color: var(--bh-accent, #5d986b);
-    font-size: 14px;
-    font-weight: 600;
     text-align: center;
     text-decoration: none;
-    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
-}
-.bhc-sidebar-downloads:hover {
-    background: color-mix(in srgb, var(--bh-accent, #5d986b) 12%, transparent);
-    border-color: var(--bh-accent, #5d986b);
-    color: color-mix(in srgb, var(--bh-accent, #5d986b) 75%, #fff);
-}
-.bhc-sidebar-downloads:focus-visible {
-    outline: 2px solid var(--bh-accent, #5d986b);
-    outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-    .bhc-sidebar-downloads { transition: none; }
 }
 /* Downloads page: centred column, title with "Download all" beside it. */
 .bhc-downloads {

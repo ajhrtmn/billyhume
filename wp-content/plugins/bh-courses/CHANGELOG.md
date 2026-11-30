@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.18.11 - The lesson sidebar's Downloads button matches the course page: solid accent (green), full width, keeping its arrow.
+
 0.18.10 - Course page: the progress bar sits under the "Lessons" heading (21px, a point above the other section headings); the Downloads button is a solid accent (green) button without the arrow (`render_link()` takes `$arrow`).
 
 0.18.9 - Course page: no "All courses" back link and no Continue button in the header; Downloads now sits under the description, above the progress bar, and the lesson list has a "Lessons" heading (`course.lessons_heading`).

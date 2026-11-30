@@ -258,7 +258,7 @@ class BHC_Render_Course {
             echo '<div class="bhc-progress-bar"><div class="bhc-progress-fill" style="width:' . (int) $percent . '%"></div></div><p class="bhc-progress-label"><span class="bhc-progress-pct">' . (int) $percent . '%</span> ' . BHC_Words::e('progress.complete') . '</p>';
         }
         echo self::render_grouped_lesson_list($course_id, $uid, $current_lesson_id, true);
-        echo BHC_Downloads::render_link($course_id, 'bhc-sidebar-downloads');
+        echo BHC_Downloads::render_link($course_id, 'bhc-btn bhc-sidebar-downloads');
         echo '</nav>';
         return ob_get_clean();
     }
