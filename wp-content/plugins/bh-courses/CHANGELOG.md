@@ -2,6 +2,12 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.18.7 - My Notes: separate "Saved notes text size" slider (the old one now sizes only the writing box); the green time code is 1px smaller and sits on its own line with the note text under it.
+
+0.18.6 - My Notes instructions are one piece of wording (`notes.instructions`, replacing `notes.private` and `notes.bookmark_hint`), shown on every lesson, with Billy's three-line text as the default. One Instructions box in Customize.
+
+0.18.5 - My Notes instructions keep line breaks typed in Customize (Enter starts a new line).
+
 0.18.4 - Wide screens (1200px+, notes beside the lesson): the strip with the "← Course Home" link widens with the lesson layout, so the link stays centred over the sidebar.
 
 0.18.3 - Lesson sidebar: the "Lessons" label is 16px and indented 12px; on wider screens the "← Course Home" link is centred over the sidebar.

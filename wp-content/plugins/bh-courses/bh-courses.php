@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.18.4
+ * Version:     0.18.7
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.18.4');
+define('BHC_VER',  '0.18.7');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -131,13 +131,13 @@ add_action('plugins_loaded', function () {
                     'heading_font_size' => ['label' => BHC_Words::get('admin.design.notes_heading_size'), 'type' => 'size', 'min' => 12, 'max' => 32, 'step' => 1, 'unit' => 'px', 'default' => 18],
                     'hint_font_size'    => ['label' => BHC_Words::get('admin.design.notes_hint_size'), 'type' => 'size', 'min' => 11, 'max' => 22, 'step' => 1, 'unit' => 'px', 'default' => 13],
                     'body_font_size'    => ['label' => BHC_Words::get('admin.design.notes_body_size'), 'type' => 'size', 'min' => 70, 'max' => 140, 'step' => 5, 'unit' => '%', 'default' => 100],
+                    'note_font_size'    => ['label' => BHC_Words::get('admin.design.notes_note_size'), 'type' => 'size', 'min' => 70, 'max' => 140, 'step' => 5, 'unit' => '%', 'default' => 100],
                     'radius'            => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 24, 'step' => 1, 'unit' => 'px', 'default' => 10],
                     'padding'           => ['label' => 'Padding', 'type' => 'size', 'min' => 8, 'max' => 40, 'step' => 1, 'unit' => 'px', 'default' => 20],
                 ],
                 'words' => [
                     'words.courses:notes.heading'       => ['label' => BHC_Words::get('admin.design.notes_w_heading'), 'selector' => '[data-bhc-notes] > h2'],
-                    'words.courses:notes.private'       => ['label' => BHC_Words::get('admin.design.notes_w_private'), 'selector' => '[data-bhc-notes-private]', 'multiline' => true],
-                    'words.courses:notes.bookmark_hint' => ['label' => BHC_Words::get('admin.design.notes_w_bookmark_hint'), 'selector' => '[data-bhc-notes-bookmark-hint]', 'multiline' => true],
+                    'words.courses:notes.instructions'  => ['label' => BHC_Words::get('admin.design.notes_w_instructions'), 'selector' => '[data-bhc-notes-hint]', 'multiline' => true],
                     'words.courses:notes.placeholder'   => ['label' => BHC_Words::get('admin.design.notes_w_placeholder'), 'selector' => '[data-bhc-note-form] textarea', 'attr' => 'placeholder'],
                     'words.courses:notes.bookmark'      => ['label' => BHC_Words::get('admin.design.notes_w_bookmark'), 'selector' => '[data-bhc-note-bookmark-label]'],
                     'words.courses:notes.save'          => ['label' => BHC_Words::get('admin.design.notes_w_save'), 'selector' => '[data-bhc-note-form] [type="submit"]'],

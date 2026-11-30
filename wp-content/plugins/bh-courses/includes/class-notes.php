@@ -110,9 +110,7 @@ class BHC_Notes {
         ob_start();
         echo '<div data-bhc-notes data-lesson-id="' . (int) $lesson_id . '">';
         echo '<h2>' . BHC_Words::e('notes.heading') . '</h2>';
-        // Spans so the Customizer can update each sentence as it's typed.
-        echo '<p data-bhc-notes-hint><span data-bhc-notes-private>' . BHC_Words::e('notes.private') . '</span>'
-            . ($has_video ? ' <span data-bhc-notes-bookmark-hint>' . BHC_Words::e('notes.bookmark_hint') . '</span>' : '') . '</p>';
+        echo '<p data-bhc-notes-hint>' . BHC_Words::e('notes.instructions') . '</p>';
         echo '<form data-bhc-note-form>';
         echo '<label for="bhc-note-body-' . (int) $lesson_id . '" class="screen-reader-text">' . BHC_Words::e('notes.new') . '</label>';
         echo '<textarea id="bhc-note-body-' . (int) $lesson_id . '" name="body" rows="3" maxlength="' . self::MAX_LENGTH . '" placeholder="' . esc_attr(BHC_Words::get('notes.placeholder')) . '" required></textarea>';

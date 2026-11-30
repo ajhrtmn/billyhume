@@ -24,6 +24,29 @@ class OUS_MenuSync {
         add_filter('bh_standalone_surface', [self::class, 'portal_is_standalone']);
         add_filter('body_class', [self::class, 'mark_standalone_body']);
         add_action('wp_body_open', [self::class, 'render_eco_nav']);
+        add_filter('pre_render_block', [self::class, 'skip_theme_chrome'], 10, 3);
+    }
+
+    /**
+     * Standalone surfaces hide the theme's header and footer (front-nav.css), so don't build
+     * them at all: the footer's social icons alone cost real time on every course page.
+     * Only top-level template blocks; post content (rendered inside the_content) is untouched.
+     * @param string|null $pre
+     * @param array<string, mixed> $block
+     * @param \WP_Block|null $parent
+     * @return string|null
+     */
+    public static function skip_theme_chrome($pre, $block, $parent = null) {
+        // WHY: did_action('wp') because the standalone check needs the main query.
+        if ($pre !== null || $parent !== null || is_admin() || !did_action('wp') || doing_filter('the_content')) return $pre;
+        $attrs = (array) ($block['attrs'] ?? []);
+        $name = (string) ($block['blockName'] ?? '');
+        $tag = $name === 'etch/element' ? (string) ($attrs['tag'] ?? '')
+            : ($name === 'core/template-part' ? (string) ($attrs['area'] ?? $attrs['tagName'] ?? '') : '');
+        if ($tag !== 'header' && $tag !== 'footer') return $pre;
+        static $standalone = null;
+        if ($standalone === null) $standalone = (bool) apply_filters('bh_standalone_surface', false);
+        return $standalone ? '' : $pre;
     }
 
     /** @param mixed $is */

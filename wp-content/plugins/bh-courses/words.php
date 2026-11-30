@@ -196,8 +196,10 @@ return [
 
     /* ---------- Notes ---------- */
     'notes.heading'             => 'My notes',
-    'notes.private'             => 'Only you can see these.',
-    'notes.bookmark_hint'       => 'Bookmarked notes jump back to that moment in the video.',
+    // Line breaks here show on the page.
+    'notes.instructions'        => 'Only you can see these.
+Clicking on a Note that has been Bookmarked will take you back to that moment in the video.
+Make sure to click Save Note when you are done.',
     'notes.new'                 => 'New note',
     'notes.placeholder'         => 'Write a note…',
     'notes.bookmark'            => 'Bookmark the current video time',
@@ -583,10 +585,10 @@ return [
     'admin.design.notes_desc'               => 'The private notes box. On wide screens it sits to the right of the lesson; on smaller screens it is under the lesson. Sizes first, then its wording.',
     'admin.design.notes_heading_size'       => 'Heading text size',
     'admin.design.notes_hint_size'          => 'Instructions text size',
-    'admin.design.notes_body_size'          => 'Writing box and saved notes text size (100% = normal page text)',
+    'admin.design.notes_body_size'          => 'Writing box text size (100% = normal page text)',
+    'admin.design.notes_note_size'          => 'Saved notes text size (100% = normal page text)',
     'admin.design.notes_w_heading'          => 'Heading',
-    'admin.design.notes_w_private'          => 'Instructions (first sentence)',
-    'admin.design.notes_w_bookmark_hint'    => 'Instructions (second sentence, only on lessons with a video)',
+    'admin.design.notes_w_instructions'     => 'Instructions (press Enter for a new line)',
     'admin.design.notes_w_placeholder'      => 'Faint hint inside the empty writing box',
     'admin.design.notes_w_bookmark'         => 'Bookmark checkbox label',
     'admin.design.notes_w_save'             => 'Save button',
