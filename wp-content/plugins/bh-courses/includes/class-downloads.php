@@ -171,9 +171,9 @@ class BHC_Downloads {
 
     /* ---------- student view ---------- */
 
-    public static function render_link(int $course_id, string $class = 'bhc-btn bhc-btn-secondary'): string {
+    public static function render_link(int $course_id, string $class = 'bhc-btn bhc-btn-secondary', bool $arrow = true): string {
         if (!self::for_course($course_id)) return '';
-        return '<a class="' . esc_attr($class) . ' bhc-downloads-link" href="' . esc_url(self::url($course_id)) . '">&#8681; ' . BHC_Words::e('downloads.link') . '</a>';
+        return '<a class="' . esc_attr($class) . ' bhc-downloads-link" href="' . esc_url(self::url($course_id)) . '">' . ($arrow ? '&#8681; ' : '') . BHC_Words::e('downloads.link') . '</a>';
     }
 
     /**

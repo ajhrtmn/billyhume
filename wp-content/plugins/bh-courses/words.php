@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) exit;
 
 return [
     /* ---------- Course page ---------- */
-    'course.all_courses'        => 'All courses',
+    'course.lessons_heading'    => 'Lessons',
     'course.taught_by'          => 'Taught by',
     'course.lesson_count_one'   => '{count} lesson',
     'course.lesson_count'       => '{count} lessons',

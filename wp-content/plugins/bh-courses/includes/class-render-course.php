@@ -18,15 +18,6 @@ class BHC_Render_Course {
         $has_cover = has_post_thumbnail($course_id);
 
         ob_start();
-        // Back link to the catalog, resolved via OUS_Pages; omitted when there's no catalog page.
-        if (method_exists('OUS_Pages', 'url')) {
-            $catalog = OUS_Pages::url('bh_courses', 'bhc_catalog_page_id');
-            if ($catalog) {
-                echo '<a class="ous-back-link bhc-back-to-catalog" href="' . esc_url($catalog) . '">'
-                    . '<span aria-hidden="true">&larr;</span> '
-                    . BHC_Words::e('course.all_courses') . '</a>';
-            }
-        }
         echo '<div class="bhc-course-header">';
         // Every course gets the hero; no cover means the catalog's gradient placeholder.
         echo '<div class="bhc-course-hero' . ($has_cover ? '' : ' bhc-course-hero-placeholder') . '">';
@@ -62,13 +53,6 @@ class BHC_Render_Course {
                 foreach ($topics as $t) echo '<span class="bhc-term bhc-term-topic">' . esc_html($t->name) . '</span>';
             }
             echo '</div>';
-        }
-
-        // The student's next action comes before the long description, so it's in view.
-        if ($uid && !$locked) {
-            $percent = BHC_Progress::course_percent($uid, $course_id);
-            $cta = self::render_continue_cta($uid, $course_id, $percent) . BHC_Downloads::render_link($course_id);
-            if ($cta) echo '<div class="bhc-course-header-cta">' . $cta . '</div>';
         }
 
         $content = get_post_field('post_content', $course_id);
@@ -166,6 +150,10 @@ class BHC_Render_Course {
 
             // Skipped on the orientation screen, which already shows the syllabus and a Start CTA.
             if (!$just_enrolled) {
+                // Downloads sits under the description (and its music credits), above the lessons.
+                $downloads = $uid ? BHC_Downloads::render_link($course_id, 'bhc-btn', false) : '';
+                if ($downloads) echo '<div class="bhc-course-downloads-cta">' . $downloads . '</div>';
+                echo '<h2 class="bhc-course-lessons-heading">' . BHC_Words::e('course.lessons_heading') . '</h2>';
                 if ($uid) {
                     $percent = BHC_Progress::course_percent($uid, $course_id);
                     echo '<div class="bhc-progress-bar bhc-progress-bar-large"><div class="bhc-progress-fill" style="width:' . (int) $percent . '%"></div></div><p class="bhc-progress-label"><span class="bhc-progress-pct">' . (int) $percent . '%</span> ' . BHC_Words::e('progress.complete') . '</p>';
