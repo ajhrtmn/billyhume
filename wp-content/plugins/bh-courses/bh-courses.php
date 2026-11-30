@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.18.7
+ * Version:     0.18.8
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.18.7');
+define('BHC_VER',  '0.18.8');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -112,6 +112,7 @@ add_action('plugins_loaded', function () {
                     'radius'         => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 24, 'step' => 1, 'unit' => 'px', 'default' => 10],
                     'padding'        => ['label' => 'Padding',       'type' => 'size', 'min' => 0, 'max' => 32, 'step' => 1, 'unit' => 'px', 'default' => 16],
                     'item_font_size' => ['label' => 'Lesson row text size', 'type' => 'size', 'min' => 11, 'max' => 18, 'step' => 1, 'unit' => 'px', 'default' => 13],
+                    'current_highlight' => ['label' => BHC_Words::get('admin.design.current_highlight'), 'type' => 'size', 'min' => 0, 'max' => 30, 'step' => 1, 'unit' => '%', 'default' => 12],
                 ],
             ];
             $components['lesson_video'] = [

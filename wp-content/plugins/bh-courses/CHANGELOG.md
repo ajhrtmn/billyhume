@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.18.8 - The current lesson's row is brighter than the others (new "Current lesson brightness" slider under Customize -> Lesson page -> Lesson list), and stays at full brightness when that lesson is already finished.
+
 0.18.7 - My Notes: separate "Saved notes text size" slider (the old one now sizes only the writing box); the green time code is 1px smaller and sits on its own line with the note text under it.
 
 0.18.6 - My Notes instructions are one piece of wording (`notes.instructions`, replacing `notes.private` and `notes.bookmark_hint`), shown on every lesson, with Billy's three-line text as the default. One Instructions box in Customize.

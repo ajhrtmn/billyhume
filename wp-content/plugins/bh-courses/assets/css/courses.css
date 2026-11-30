@@ -1219,17 +1219,20 @@ a.bhc-pagination-number:hover {
     padding: 8px 6px;
     font-size: var(--bh-comp-course_sidebar-item_font_size, 13px);
 }
-/* "You are here": accent rail, faint wash, firmer title. Matches .bhc-lesson-list li.bhc-lesson-current. */
+/* "You are here": a brighter row (Customize -> Lesson list -> Current lesson brightness),
+   accent rail, firmer title. Matches .bhc-lesson-list li.bhc-lesson-current. */
 .bhc-sidebar-lesson-list li.bhc-lesson-current,
 .bhc-lesson-list li.bhc-lesson-current {
-    background: color-mix(in srgb, var(--bh-accent) 8%, transparent);
+    background: color-mix(in srgb, var(--bh-text) var(--bh-comp-course_sidebar-current_highlight, 12%), transparent);
     box-shadow: inset 3px 0 0 var(--bh-accent);
     font-weight: 600;
 }
+/* WHY: opacity 1 undoes the done-row dimming when the current lesson is also finished. */
 .bhc-sidebar-lesson-list li.bhc-lesson-current a,
 .bhc-lesson-list li.bhc-lesson-current > a,
 .bhc-lesson-list li.bhc-lesson-current > span:first-child {
     color: var(--bh-text);
+    opacity: 1;
 }
 /* Reuses the stepper's entrance and pop keyframes. */
 .bhc-lesson-list .bhc-check {
