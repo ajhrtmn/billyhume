@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.18.11
+ * Version:     0.19.0
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.18.11');
+define('BHC_VER',  '0.19.0');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -19,7 +19,7 @@ define('BHC_URL',  plugin_dir_url(__FILE__));
  * A peer plugin depending only on the-self-hosted-self. bh-monetization-woo is optional
  * (class_exists() at init) and enables tier-gating; without it courses are open.
  */
-foreach (['words', 'tables', 'post-types', 'activator', 'admin', 'steps', 'progress', 'achievements', 'leaderboard', 'progress-admin', 'instructor-notes', 'video-settings', 'nudges', 'drip-nudges', 'gate', 'render-catalog', 'render-course', 'render-lesson', 'render-landing', 'render', 'style-surface', 'crm-integration', 'debug', 'test-suite', 'content-bridge', 'portal-panel', 'comments', 'certificates', 'share-cards', 'blocks', 'bunny', 'reviews', 'downloads', 'feedback', 'notes', 'privacy', 'sessions', 'sessions-admin', 'sessions-portal'] as $f) {
+foreach (['words', 'tables', 'post-types', 'activator', 'admin', 'steps', 'progress', 'achievements', 'leaderboard', 'progress-admin', 'instructor-notes', 'video-settings', 'nudges', 'drip-nudges', 'gate', 'render-catalog', 'render-course', 'render-lesson', 'render-landing', 'sales-page', 'render', 'style-surface', 'crm-integration', 'debug', 'test-suite', 'content-bridge', 'portal-panel', 'comments', 'certificates', 'share-cards', 'blocks', 'bunny', 'reviews', 'downloads', 'feedback', 'notes', 'privacy', 'sessions', 'sessions-admin', 'sessions-portal'] as $f) {
     require_once BHC_PATH . "includes/class-$f.php";
 }
 
@@ -56,6 +56,7 @@ add_action('plugins_loaded', function () {
     add_action('init', ['BHC_Notes', 'init']);
     add_action('init', ['BHC_Downloads', 'init']);
     add_action('init', ['BHC_Render_Landing', 'init']);
+    add_action('init', ['BHC_Sales_Page', 'init']);
     add_action('init', ['BHC_Debug', 'init']);
     add_action('init', ['BHC_StyleSurface', 'init']);
     // Design Suite tokens for the lesson screen, via BHY_Style's extension points.
@@ -74,6 +75,15 @@ add_action('plugins_loaded', function () {
         });
         // The Customizer's "Lesson page" panel; opening it shows the first lesson of a course.
         add_filter('bhy_style_areas', function ($areas) {
+            $areas['sales'] = [
+                'label'       => BHC_Words::get('admin.design.sales_area'),
+                'description' => BHC_Words::get('admin.design.sales_area_desc'),
+                'priority'    => 24,
+                'preview_url' => function () {
+                    $page = (int) get_option('bhc_catalog_page_id', 0);
+                    return $page ? (string) get_permalink($page) : '';
+                },
+            ];
             $areas['lesson'] = [
                 'label'       => BHC_Words::get('admin.design.lesson_area'),
                 'description' => BHC_Words::get('admin.design.lesson_area_desc'),
@@ -100,6 +110,22 @@ add_action('plugins_loaded', function () {
                     'title_font'        => ['label' => 'Title font', 'type' => 'font', 'default' => 'Inter', 'fallback' => 'sans-serif'],
                     // Toggle: checked = hidden.
                     'hide_author'       => ['label' => 'Hide instructor byline', 'type' => 'toggle', 'on' => 'none', 'off' => 'flex', 'default' => false],
+                ],
+            ];
+            // Sales Page: the top bar (core's) moves under it, plus the look shared by every course box.
+            if (isset($components['eco_nav'])) $components['eco_nav'] += ['area' => 'sales', 'priority' => 10];
+            $components['sales_course'] = [
+                'label' => BHC_Words::get('admin.design.sales_boxes'),
+                'description' => BHC_Words::get('admin.design.sales_boxes_desc'),
+                'area' => 'sales', 'priority' => 20,
+                'selector' => '.bhc-sales-course',
+                'tokens' => [
+                    'title_font_size' => ['label' => BHC_Words::get('admin.design.sales_title_size'), 'type' => 'size', 'min' => 20, 'max' => 72, 'step' => 1, 'unit' => 'px', 'default' => 40],
+                    'radius'          => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 32, 'step' => 1, 'unit' => 'px', 'default' => 16],
+                ],
+                'words' => [
+                    'words.courses:sales.buy_now'  => ['label' => BHC_Words::get('admin.design.sales_w_buy'), 'selector' => '.bhc-sales-buy'],
+                    'words.courses:sales.contents' => ['label' => BHC_Words::get('admin.design.sales_w_contents')],
                 ],
             ];
             // Lesson page sections, in the order they appear in the Customizer.
@@ -163,7 +189,7 @@ add_action('plugins_loaded', function () {
                 ],
             ];
             return $components;
-        });
+        }, 20); // WHY: after core's filter, so core's eco_nav exists to be moved under Sales Page.
         // Default "Open Live Editor" destination: the course catalog.
         add_filter('bhy_customizer_default_preview_url', function ($url) {
             $catalog = (int) get_option('bhc_catalog_page_id', 0);

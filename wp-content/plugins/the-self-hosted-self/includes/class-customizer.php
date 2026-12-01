@@ -17,6 +17,8 @@ class BHY_Customizer {
     public static function register($wp_customize): void {
         if (!class_exists('BHY_Style') || !class_exists('WP_Customize_Control')) return;
         require_once __DIR__ . '/class-customize-range-control.php';
+        require_once __DIR__ . '/class-customize-list-control.php';
+        require_once __DIR__ . '/class-customize-richtext-control.php';
 
         $wp_customize->add_panel('bhy_live_design', [
             'title'       => OUS_Words::get('admin.customizer.design_suite_live'),

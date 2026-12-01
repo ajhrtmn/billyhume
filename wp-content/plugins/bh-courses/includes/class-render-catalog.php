@@ -11,6 +11,8 @@ class BHC_Render_Catalog {
     // Own GET params (bhc_s/bhc_category/bhc_topic/bhc_sort/bhc_paged), not WP's 's'/'paged',
     // so an embedded catalog can't collide with the main query.
     public static function render_catalog(): string {
+        // The /courses page is the Sales Page: every course in its own box (Customize -> Sales Page).
+        if (BHC_Sales_Page::is_sales_page()) return BHC_Sales_Page::render();
         $search = isset($_GET['bhc_s']) ? sanitize_text_field(wp_unslash($_GET['bhc_s'])) : '';
         $category = isset($_GET['bhc_category']) ? sanitize_title(wp_unslash($_GET['bhc_category'])) : '';
         $topic = isset($_GET['bhc_topic']) ? sanitize_title(wp_unslash($_GET['bhc_topic'])) : '';

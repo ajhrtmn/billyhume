@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.24.0 - New Customizer controls: an editable list (`BHY_Customize_List_Control`: rows with Add / Remove / Move up / Move down, stored as JSON) and a small word processor (`BHY_Customize_Richtext_Control`: WordPress's editor with text sizes and colors). The top bar on standalone pages is a Design Suite component (`eco_nav`: background color, logo height) and takes a logo through the `bh_eco_nav_brand` filter.
+
 3.23.1 - Standalone surfaces (course, lesson, contest and account pages) no longer build the theme's header and footer, which were only hidden by CSS; the footer's social icons cost time on every course page.
 
 3.23.0 - Customizer page areas: a plugin can register an area (`bhy_style_areas`) that gets its own top-level panel, and components can name their `area`, a plain `description` and `words` (BH_Props text properties edited in the same section, previewed live and saved through BH_Props with its checks and audit log). Sliders and fonts can join a component's section (`section`). Opening an area moves the preview to its page; opening a section outlines what it changes. The jump-to-section script moved from an inline PHP string into `customizer-controls.ts`. New `BH_Props::validate()`.

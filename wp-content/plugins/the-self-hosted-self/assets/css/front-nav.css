@@ -169,7 +169,13 @@ body.bh-standalone main#main {
 
 .bh-eco-nav {
     border-bottom: 1px solid var(--bh-border, #3D1B14);
-    background: color-mix(in srgb, var(--bh-bg, #170807) 82%, #000);
+    /* Customize -> Top bar -> Background color */
+    background: var(--bh-comp-eco_nav-bg, color-mix(in srgb, var(--bh-bg, #170807) 82%, #000));
+}
+.bh-eco-nav-home.bh-eco-nav-has-logo img {
+    display: block;
+    width: auto;
+    height: var(--bh-comp-eco_nav-logo_height, 36px);
 }
 /* Start below the fixed WP admin bar while an admin is viewing. */
 body.admin-bar.bh-standalone .bh-eco-nav { margin-top: 32px; }

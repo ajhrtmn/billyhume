@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.19.0 - The /courses page is now the Sales Page (`BHC_Sales_Page`): every course in its own framed box with title, Buy Now, description, an expandable table of contents and an autoplaying Bunny trailer (4:3). Customize -> Sales Page edits it: top bar logo and the Contests link, course box look, each course's trailer, Buy Now link, description and contents, and a footer (copyright, refund, privacy and terms pages) shown on every course-site page.
+
 0.18.11 - The lesson sidebar's Downloads button matches the course page: solid accent (green), full width, keeping its arrow.
 
 0.18.10 - Course page: the progress bar sits under the "Lessons" heading (21px, a point above the other section headings); the Downloads button is a solid accent (green) button without the arrow (`render_link()` takes `$arrow`).

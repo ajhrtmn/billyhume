@@ -1,0 +1,137 @@
+/* Sales Page (/courses) and the course-site footer. Values Billy adjusts are Customize ->
+   Sales Page tokens (--bh-comp-sales_course-*); fallbacks match their defaults. */
+
+.bhc-sales {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+    box-sizing: border-box;
+    display: grid;
+    gap: 32px;
+}
+
+/* One framed box per course. */
+.bhc-sales-course {
+    padding: 32px;
+    background: var(--bh-surface, #16131b);
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: var(--bh-comp-sales_course-radius, 16px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+
+/* Text on the left, trailer on the right and a little wider. */
+.bhc-sales-top {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 32px;
+    align-items: start;
+}
+.bhc-sales-title {
+    margin: 0 0 16px;
+    font-family: var(--bh-font-heading, inherit);
+    font-size: var(--bh-comp-sales_course-title_font_size, 40px);
+    line-height: 1.1;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-sales-buy.bhc-btn {
+    margin: 0 0 20px;
+    padding: 12px 26px;
+    font-size: 16px;
+    text-decoration: none;
+}
+.bhc-sales-desc {
+    color: var(--bh-text, #f3eef7);
+    line-height: 1.6;
+}
+.bhc-sales-desc > :first-child { margin-top: 0; }
+.bhc-sales-desc p { margin: 0 0 .8em; }
+
+/* Table of contents: closed until clicked; scrolls when long so the box stays compact. */
+.bhc-sales-toc {
+    margin-top: 16px;
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: 10px;
+    background: var(--bh-surface-2, #1e1924);
+}
+.bhc-sales-toc > summary {
+    padding: 12px 16px;
+    font-weight: 600;
+    color: var(--bh-text, #f3eef7);
+    cursor: pointer;
+}
+.bhc-sales-toc-count {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhc-sales-toc ol {
+    max-height: 360px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0 16px 12px 36px;
+}
+.bhc-sales-toc li { padding: 8px 0; }
+.bhc-sales-toc li + li { border-top: 1px solid var(--bh-border, #332640); }
+.bhc-sales-toc li strong { color: var(--bh-text, #f3eef7); }
+.bhc-sales-toc li p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+
+/* Trailer in a 4:3 frame. */
+.bhc-sales-trailer-frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000;
+}
+.bhc-sales-trailer-frame iframe,
+.bhc-sales-trailer-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+}
+
+/* Phones and narrow screens: trailer first, then the text. */
+@media (max-width: 900px) {
+    .bhc-sales-top { grid-template-columns: minmax(0, 1fr); }
+    .bhc-sales-trailer { order: -1; }
+}
+@media (max-width: 600px) {
+    .bhc-sales { padding: 20px 16px 32px; }
+    .bhc-sales-course { padding: 20px; }
+}
+
+/* Footer on the Sales Page and every course, lesson and account page. */
+.bhc-site-footer {
+    border-top: 1px solid var(--bh-border, #332640);
+    background: var(--bh-comp-eco_nav-bg, #08070a);
+}
+.bhc-site-footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    font-size: 13px;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhc-site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+.bhc-site-footer a {
+    color: var(--bh-text-dim, #b5a5c5);
+    text-decoration: none;
+}
+.bhc-site-footer a:hover,
+.bhc-site-footer a:focus-visible { color: var(--bh-accent, #5d986b); }
