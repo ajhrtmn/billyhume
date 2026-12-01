@@ -11,6 +11,7 @@ class BHC_Sales_Page {
 
     public static function init(): void {
         add_action('customize_register', [self::class, 'customize'], 20);
+        add_action('customize_preview_init', [self::class, 'enqueue_preview']);
         add_filter('bh_eco_nav_brand', [self::class, 'nav_logo']);
         add_filter('bh_eco_nav_items', [self::class, 'nav_items']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue']);
@@ -165,6 +166,12 @@ class BHC_Sales_Page {
 
     /* ---------------- Customize -> Sales Page ---------------- */
 
+    /** Text edits update the preview in place (sales-preview.ts) instead of reloading it. */
+    public static function enqueue_preview(): void {
+        wp_enqueue_script('bhc-sales-preview', BHC_URL . 'assets/js/sales-preview.js', ['customize-preview'], BHC_VER, true);
+        wp_localize_script('bhc-sales-preview', 'bhcSalesPreview', ['option' => self::OPTION, 'courses' => self::course_ids(), 'year' => gmdate('Y')]);
+    }
+
     /** @param \WP_Customize_Manager $wp_customize */
     public static function customize($wp_customize): void {
         if (!$wp_customize->get_panel('bhy_area_sales')) return;
@@ -198,15 +205,15 @@ class BHC_Sales_Page {
             ]);
             $add($key . '[trailer]', ['default' => '', 'sanitize_callback' => fn($v) => preg_replace('/[^a-f0-9-]/i', '', trim((string) $v))],
                 ['label' => BHC_Words::get('admin.sales.trailer'), 'description' => BHC_Words::get('admin.sales.trailer_desc'), 'type' => 'text'], $section);
-            $add($key . '[buy_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw'],
+            $add($key . '[buy_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw', 'transport' => 'postMessage'],
                 ['label' => BHC_Words::get('admin.sales.buy_url'), 'description' => BHC_Words::get('admin.sales.buy_url_desc'), 'type' => 'url'], $section);
             if (class_exists('BHY_Customize_Richtext_Control')) {
-                $add($key . '[description]', ['default' => (string) get_post_field('post_content', $course_id), 'sanitize_callback' => 'wp_kses_post'],
+                $add($key . '[description]', ['default' => (string) get_post_field('post_content', $course_id), 'sanitize_callback' => 'wp_kses_post', 'transport' => 'postMessage'],
                     ['label' => BHC_Words::get('admin.sales.description'), 'description' => BHC_Words::get('admin.sales.description_desc')], $section, 'BHY_Customize_Richtext_Control');
             }
             if (class_exists('BHY_Customize_List_Control')) {
                 $fields = [['key' => 'title', 'label' => BHC_Words::get('admin.sales.toc_title')], ['key' => 'text', 'label' => BHC_Words::get('admin.sales.toc_text'), 'type' => 'textarea']];
-                $add($key . '[contents]', ['default' => (string) wp_json_encode(self::contents_rows($course_id)), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $fields)],
+                $add($key . '[contents]', ['default' => (string) wp_json_encode(self::contents_rows($course_id)), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $fields), 'transport' => 'postMessage'],
                     ['label' => BHC_Words::get('admin.sales.toc'), 'description' => BHC_Words::get('admin.sales.toc_desc'), 'fields' => $fields, 'add_label' => BHC_Words::get('admin.sales.toc_add')], $section, 'BHY_Customize_List_Control');
             }
         }
@@ -215,7 +222,7 @@ class BHC_Sales_Page {
             'title' => BHC_Words::get('admin.sales.footer'), 'description' => BHC_Words::get('admin.sales.footer_desc'),
             'panel' => 'bhy_area_sales', 'priority' => 90,
         ]);
-        $add('[footer_copyright]', ['default' => BHC_Words::get('footer.copyright'), 'sanitize_callback' => 'sanitize_text_field'],
+        $add('[footer_copyright]', ['default' => BHC_Words::get('footer.copyright'), 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'postMessage'],
             ['label' => BHC_Words::get('admin.sales.copyright'), 'description' => BHC_Words::get('admin.sales.copyright_desc'), 'type' => 'text'], 'bhc_sales_footer');
         foreach (['refund_page' => 'admin.sales.refund_page', 'privacy_page' => 'admin.sales.privacy_page', 'terms_page' => 'admin.sales.terms_page'] as $k => $label) {
             $add('[' . $k . ']', ['default' => 0, 'sanitize_callback' => 'absint'],

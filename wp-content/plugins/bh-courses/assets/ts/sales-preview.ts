@@ -1,0 +1,67 @@
+/**
+ * Customize preview for the Sales Page (BHC_Sales_Page): text edits go straight into the
+ * page as you type, instead of reloading the preview on every keystroke.
+ */
+interface BhcSalesPreviewData { option: string; courses: number[]; year: string; }
+interface BhcSalesValue { bind(cb: (value: string) => void): void; }
+
+(function () {
+    const wpNs = (window as unknown as { wp?: { customize?: (id: string, cb: (v: BhcSalesValue) => void) => void } }).wp;
+    const data = (window as unknown as { bhcSalesPreview?: BhcSalesPreviewData }).bhcSalesPreview;
+    const api = wpNs && wpNs.customize;
+    if (!api || !data) return;
+
+    function esc(text: string): string {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    data.courses.forEach(function (id) {
+        const box = () => document.querySelector('[data-bhc-sales-course="' + id + '"]');
+        const key = data.option + '[courses][' + id + ']';
+
+        api(key + '[description]', function (v) {
+            v.bind(function (html) {
+                const el = box()?.querySelector('.bhc-sales-desc');
+                if (el) el.innerHTML = html;
+            });
+        });
+
+        api(key + '[contents]', function (v) {
+            v.bind(function (json) {
+                const ol = box()?.querySelector('.bhc-sales-toc ol');
+                const count = box()?.querySelector('.bhc-sales-toc-count');
+                if (!ol) return;
+                let rows: { title?: string; text?: string }[] = [];
+                try {
+                    const parsed = JSON.parse(json || '[]');
+                    rows = Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return;
+                }
+                ol.innerHTML = rows.map(function (r) {
+                    const text = (r.text || '').trim();
+                    return '<li><strong>' + esc(r.title || '') + '</strong>'
+                        + (text ? '<p>' + esc(text).replace(/\n/g, '<br>') + '</p>' : '') + '</li>';
+                }).join('');
+                // "12 lessons": swap just the number, keeping the wording.
+                if (count) count.textContent = (count.textContent || '').replace(/\d+/, String(rows.length));
+            });
+        });
+
+        api(key + '[buy_url]', function (v) {
+            v.bind(function (url) {
+                const a = box()?.querySelector<HTMLAnchorElement>('.bhc-sales-buy');
+                if (a && url) a.href = url;
+            });
+        });
+    });
+
+    api(data.option + '[footer_copyright]', function (v) {
+        v.bind(function (text) {
+            const el = document.querySelector('.bhc-site-footer-inner > span');
+            if (el) el.textContent = text.replace('{year}', data.year);
+        });
+    });
+})();
