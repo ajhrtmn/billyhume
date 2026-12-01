@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.19.1
+ * Version:     0.19.3
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.19.1');
+define('BHC_VER',  '0.19.3');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -122,6 +122,9 @@ add_action('plugins_loaded', function () {
                 'tokens' => [
                     'title_font_size' => ['label' => BHC_Words::get('admin.design.sales_title_size'), 'type' => 'size', 'min' => 20, 'max' => 72, 'step' => 1, 'unit' => 'px', 'default' => 40],
                     'radius'          => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 32, 'step' => 1, 'unit' => 'px', 'default' => 16],
+                    'glow'            => ['label' => BHC_Words::get('admin.design.sales_glow'), 'type' => 'size', 'min' => 0, 'max' => 60, 'step' => 1, 'unit' => '%', 'default' => 25],
+                    'buy_bg'          => ['label' => BHC_Words::get('admin.design.sales_buy_bg'), 'type' => 'color', 'default' => '#5d986b'],
+                    'buy_text'        => ['label' => BHC_Words::get('admin.design.sales_buy_text'), 'type' => 'color', 'default' => '#0a090c'],
                 ],
                 'words' => [
                     'words.courses:sales.buy_now'  => ['label' => BHC_Words::get('admin.design.sales_w_buy'), 'selector' => '.bhc-sales-buy'],

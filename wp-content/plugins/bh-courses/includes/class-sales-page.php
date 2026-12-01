@@ -82,13 +82,14 @@ class BHC_Sales_Page {
 
     private static function render_course(int $course_id): string {
         $out = '<article class="bhc-sales-course" data-bhc-sales-course="' . $course_id . '">';
+        // The contents sit outside the text column so, opened, they can span the whole box.
         $out .= '<div class="bhc-sales-top"><div class="bhc-sales-info">';
-        $out .= '<h2 class="bhc-sales-title">' . esc_html(get_the_title($course_id)) . '</h2>';
-        $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url(self::buy_url($course_id)) . '">' . BHC_Words::e('sales.buy_now') . '</a>';
+        $out .= '<div class="bhc-sales-head"><h2 class="bhc-sales-title">' . esc_html(get_the_title($course_id)) . '</h2>';
+        $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url(self::buy_url($course_id)) . '">' . BHC_Words::e('sales.buy_now') . '</a></div>';
         $out .= '<div class="bhc-sales-desc">' . self::description($course_id) . '</div>';
-        $out .= self::contents($course_id);
         $out .= '</div>';
         $out .= '<div class="bhc-sales-trailer">' . self::trailer($course_id) . '</div>';
+        $out .= self::contents($course_id);
         $out .= '</div>';
         return $out . '</article>';
     }

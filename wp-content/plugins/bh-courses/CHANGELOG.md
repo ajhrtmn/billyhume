@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.19.3 - Sales Page: table of contents descriptions 16px; Buy Now text 18px in a shorter button of the same width.
+
+0.19.2 - Sales Page: table of contents without list numbers, and opened it spans the whole course box; Buy Now centred under the title with its own button and text colors; adjustable accent glow around each course box.
+
 0.19.1 - Sales Page in Customize: typing in the description, table of contents, Buy Now link or copyright line updates the preview in place instead of reloading it on every keystroke (`sales-preview.ts`).
 
 0.19.0 - The /courses page is now the Sales Page (`BHC_Sales_Page`): every course in its own framed box with title, Buy Now, description, an expandable table of contents and an autoplaying Bunny trailer (4:3). Customize -> Sales Page edits it: top bar logo and the Contests link, course box look, each course's trailer, Buy Now link, description and contents, and a footer (copyright, refund, privacy and terms pages) shown on every course-site page.

@@ -16,15 +16,49 @@
     background: var(--bh-surface, #16131b);
     border: 1px solid var(--bh-border, #332640);
     border-radius: var(--bh-comp-sales_course-radius, 16px);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    /* Soft accent glow (Customize -> Course boxes -> Glow), plus the faint resting shadow. */
+    box-shadow:
+        0 0 32px 2px color-mix(in srgb, var(--bh-accent, #5d986b) var(--bh-comp-sales_course-glow, 25%), transparent),
+        0 1px 3px rgba(0, 0, 0, .25);
 }
 
-/* Text on the left, trailer on the right and a little wider. */
+/* Text on the left, trailer on the right and a little wider.
+   Row 1: text | trailer. The closed contents sit under the text (the trailer spans both rows);
+   opened, they take a third row across the whole box. */
 .bhc-sales-top {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 32px;
+    grid-template-rows: auto 1fr;
+    gap: 16px 32px;
     align-items: start;
+}
+.bhc-sales-info {
+    grid-column: 1;
+    grid-row: 1;
+}
+.bhc-sales-trailer {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+/* Table of contents: closed until clicked; scrolls when long so the box stays compact. */
+.bhc-sales-toc {
+    grid-column: 1;
+    grid-row: 2;
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: 10px;
+    background: var(--bh-surface-2, #1e1924);
+}
+.bhc-sales-toc[open] {
+    grid-column: 1 / -1;
+    grid-row: 3;
+}
+/* Title with Buy Now centred under it. */
+.bhc-sales-head {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    margin-bottom: 20px;
 }
 .bhc-sales-title {
     margin: 0 0 16px;
@@ -33,11 +67,22 @@
     line-height: 1.1;
     color: var(--bh-text, #f3eef7);
 }
+/* Shorter, larger-text button at the same 115px width as before. */
 .bhc-sales-buy.bhc-btn {
-    margin: 0 0 20px;
-    padding: 12px 26px;
-    font-size: 16px;
+    box-sizing: border-box;
+    min-width: 115px;
+    margin: 0;
+    padding: 6px 22px;
+    font-size: 18px;
+    line-height: 1.3;
+    text-align: center;
     text-decoration: none;
+    background: var(--bh-comp-sales_course-buy_bg, var(--bh-accent, #5d986b));
+    color: var(--bh-comp-sales_course-buy_text, #0a090c);
+}
+/* Hover: the same color, a step darker. */
+.bhc-sales-buy.bhc-btn:hover {
+    background: color-mix(in srgb, var(--bh-comp-sales_course-buy_bg, var(--bh-accent, #5d986b)) 82%, #000);
 }
 .bhc-sales-desc {
     color: var(--bh-text, #f3eef7);
@@ -46,13 +91,6 @@
 .bhc-sales-desc > :first-child { margin-top: 0; }
 .bhc-sales-desc p { margin: 0 0 .8em; }
 
-/* Table of contents: closed until clicked; scrolls when long so the box stays compact. */
-.bhc-sales-toc {
-    margin-top: 16px;
-    border: 1px solid var(--bh-border, #332640);
-    border-radius: 10px;
-    background: var(--bh-surface-2, #1e1924);
-}
 .bhc-sales-toc > summary {
     padding: 12px 16px;
     font-weight: 600;
@@ -64,18 +102,20 @@
     font-weight: 400;
     color: var(--bh-text-dim, #b5a5c5);
 }
+/* No list numbers: the lesson titles already carry theirs. */
 .bhc-sales-toc ol {
-    max-height: 360px;
+    max-height: 420px;
     overflow-y: auto;
     margin: 0;
-    padding: 0 16px 12px 36px;
+    padding: 0 16px 12px;
+    list-style: none;
 }
 .bhc-sales-toc li { padding: 8px 0; }
 .bhc-sales-toc li + li { border-top: 1px solid var(--bh-border, #332640); }
 .bhc-sales-toc li strong { color: var(--bh-text, #f3eef7); }
 .bhc-sales-toc li p {
     margin: 4px 0 0;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--bh-text-dim, #b5a5c5);
 }
 
@@ -99,8 +139,21 @@
 
 /* Phones and narrow screens: trailer first, then the text. */
 @media (max-width: 900px) {
-    .bhc-sales-top { grid-template-columns: minmax(0, 1fr); }
-    .bhc-sales-trailer { order: -1; }
+    .bhc-sales-top {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+    .bhc-sales-info,
+    .bhc-sales-toc,
+    .bhc-sales-toc[open] {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    .bhc-sales-trailer {
+        grid-column: 1;
+        grid-row: auto;
+        order: -1;
+    }
 }
 @media (max-width: 600px) {
     .bhc-sales { padding: 20px 16px 32px; }
