@@ -104,6 +104,16 @@ class BHC_Sales_Page {
         return function_exists('wc_get_checkout_url') ? (string) wc_get_checkout_url() : self::buy_url($course_id);
     }
 
+    /**
+     * "Already purchased? Log in here": the Account login (styled, with its own styled password
+     * reset), coming back to the course afterwards; WordPress's login if core's portal is missing.
+     */
+    private static function login_url(int $course_id): string {
+        $course = (string) get_permalink($course_id);
+        if (!class_exists('BHI_Portal')) return wp_login_url($course);
+        return add_query_arg('redirect_to', rawurlencode($course), home_url('/' . BHI_Portal::REWRITE_SLUG . '/'));
+    }
+
     private static function image_html(int $attachment_id, int $course_id, string $size = 'large'): string {
         $id = $attachment_id ?: (int) get_post_thumbnail_id($course_id);
         return $id ? (string) wp_get_attachment_image($id, $size, false, ['alt' => get_the_title($course_id)]) : '';
@@ -136,7 +146,7 @@ class BHC_Sales_Page {
         $out .= '<a class="bhc-sales-paypal" href="' . esc_url($paypal !== '' ? $paypal : $checkout) . '"' . ($paypal !== '' ? ' data-bhc-paypal' : '') . '>' . BHC_Words::html('sales.paypal', ['paypal' => '<strong>PayPal</strong>']) . '</a>';
         $out .= '</div>';
         $out .= '<a class="bhc-sales-more" href="' . esc_url($checkout) . '">' . BHC_Words::e('sales.more_options') . '</a>';
-        $out .= '<p class="bhc-sales-owned">' . BHC_Words::e('sales.already_purchased') . ' <a href="' . esc_url(wp_login_url((string) get_permalink($course_id))) . '">' . BHC_Words::e('sales.log_in') . '</a></p>';
+        $out .= '<p class="bhc-sales-owned">' . BHC_Words::e('sales.already_purchased') . ' <a href="' . esc_url(self::login_url($course_id)) . '">' . BHC_Words::e('sales.log_in') . '</a></p>';
         $out .= '</div></div>';
 
         // The cart panel: a <dialog>, so Esc, focus and the dimmed backdrop come from the browser.

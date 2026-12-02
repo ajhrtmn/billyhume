@@ -1,0 +1,114 @@
+/* WooCommerce's password reset pages (/my-account/lost-password/), styled like the
+   Account login card (portal.css .bhi-login-card). Loaded only on those pages. */
+
+body.woocommerce-lost-password main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+body.woocommerce-lost-password .woocommerce {
+    box-sizing: border-box;
+    width: calc(100% - 48px);
+    max-width: 400px;
+    margin: 48px auto;
+    padding: 32px 28px;
+    background: var(--bh-surface, #16131b);
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: var(--bh-radius, 10px);
+    color: var(--bh-text, #f3eef7);
+    font-size: 14px;
+    line-height: 1.55;
+}
+.bhi-reset-brand {
+    margin-bottom: 4px;
+    font-family: var(--bh-font-display, inherit);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhi-reset-title {
+    margin: 0 0 16px;
+    font-family: var(--bh-font-heading, inherit);
+    font-size: 22px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--bh-text, #f3eef7);
+}
+body.woocommerce-lost-password .woocommerce p { margin: 0 0 14px; }
+body.woocommerce-lost-password .woocommerce form > p:first-child { color: var(--bh-text-dim, #b5a5c5); }
+body.woocommerce-lost-password .woocommerce label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+body.woocommerce-lost-password .woocommerce .required { color: var(--bh-accent, #5d986b); }
+body.woocommerce-lost-password .woocommerce input.input-text {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: var(--bh-radius-sm, 6px);
+    background: var(--bh-bg, #0a090c);
+    color: inherit;
+    font-size: 14px;
+}
+body.woocommerce-lost-password .woocommerce input.input-text:focus-visible {
+    outline: 2px solid var(--bh-accent, #5d986b);
+    outline-offset: 1px;
+}
+body.woocommerce-lost-password .woocommerce .form-row-first,
+body.woocommerce-lost-password .woocommerce .form-row-last {
+    float: none;
+    width: 100%;
+}
+body.woocommerce-lost-password .woocommerce button.button {
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 0;
+    border: none;
+    border-radius: var(--bh-radius-sm, 6px);
+    background: var(--bh-accent, #5d986b);
+    color: var(--bh-accent-contrast, #0a090c);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+body.woocommerce-lost-password .woocommerce button.button:hover {
+    background: color-mix(in srgb, var(--bh-accent, #5d986b) 85%, #000);
+}
+/* "Password reset email has been sent" and any error notices. */
+body.woocommerce-lost-password .woocommerce-message,
+body.woocommerce-lost-password .woocommerce-error,
+body.woocommerce-lost-password .woocommerce-info {
+    margin: 0 0 14px;
+    padding: 9px 11px;
+    border: 0;
+    border-left: 3px solid var(--bh-accent, #5d986b);
+    border-radius: var(--bh-radius-sm, 6px);
+    background: var(--bh-surface-2, #1e1924);
+    color: var(--bh-text, #f3eef7);
+    list-style: none;
+}
+body.woocommerce-lost-password .woocommerce-error { border-left-color: var(--bh-danger, #d63638); }
+/* WooCommerce's newer notice banners (white box, green border) in the dark card's colors. */
+body.woocommerce-lost-password .wc-block-components-notice-banner {
+    margin: 0 0 16px;
+    border: 1px solid var(--bh-border, #332640);
+    border-left: 3px solid var(--bh-accent, #5d986b);
+    background: var(--bh-surface-2, #1e1924);
+    color: var(--bh-text, #f3eef7);
+}
+body.woocommerce-lost-password .wc-block-components-notice-banner.is-error { border-left-color: var(--bh-danger, #d63638); }
+.bhi-reset-back {
+    margin: 16px 0 0;
+    font-size: 12.5px;
+    text-align: center;
+}
+.bhi-reset-back a {
+    color: var(--bh-accent, #5d986b);
+    text-decoration: none;
+}
+.bhi-reset-back a:hover { text-decoration: underline; }

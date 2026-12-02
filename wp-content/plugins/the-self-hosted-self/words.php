@@ -15,6 +15,8 @@ if (!defined('ABSPATH')) exit;
 
 return [
     /* ---------- Log in ---------- */
+    'reset.title'               => 'Reset your password',
+    'reset.back'                => '← Back to log in',
     'login.sub'                 => 'Log in to your account',
     'login.sub_with_signup'     => 'Log in or create your account',
     'login.tab_login'           => 'Log in',

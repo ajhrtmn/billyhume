@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.20.5 - Sales Page "Already purchased? Log in here" opens the styled Account login (then back to the course) instead of wp-login.php, so its "Forgot your password?" leads to the styled reset page.
+
 0.20.4 - Cart panel quantity stepper (1 to 10): the line price and estimated total multiply the typed price by the quantity (ready for physical products). The real cart quantity comes with the WooCommerce product.
 
 0.20.3 - Cart panel: "Taxes, discounts and shipping calculated at checkout." under the estimated total (`cart.note`).

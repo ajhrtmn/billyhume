@@ -52,7 +52,7 @@ class OUS_MenuSync {
     /** @param mixed $is */
     public static function portal_is_standalone($is): bool {
         if ($is) return true;
-        return class_exists('BHI_Portal') && BHI_Portal::is_portal_context();
+        return class_exists('BHI_Portal') && (BHI_Portal::is_portal_context() || BHI_Portal::is_password_reset_request());
     }
 
     /**

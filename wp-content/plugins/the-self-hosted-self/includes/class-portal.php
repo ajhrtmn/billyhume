@@ -25,6 +25,14 @@ class BHI_Portal {
         add_filter('the_content', [self::class, 'inject_portal'], 99);
         add_filter('query_vars', [self::class, 'add_query_var']);
         add_action('wp_enqueue_scripts', [self::class, 'maybe_enqueue_assets']);
+        // WooCommerce's password reset pages (/my-account/lost-password/) get the account look.
+        add_action('wp_enqueue_scripts', [self::class, 'maybe_enqueue_reset_style']);
+        foreach (['woocommerce_before_lost_password_form', 'woocommerce_before_reset_password_form', 'woocommerce_before_lost_password_confirmation_message'] as $hook) {
+            add_action($hook, [self::class, 'reset_heading']);
+        }
+        foreach (['woocommerce_after_lost_password_form', 'woocommerce_after_reset_password_form', 'woocommerce_after_lost_password_confirmation_message'] as $hook) {
+            add_action($hook, [self::class, 'reset_back_link']);
+        }
         // Logged-out panel deep links go to the base URL, which shows the login card.
         add_action('template_redirect', [self::class, 'maybe_redirect_panel_when_logged_out']);
         add_action('template_redirect', [self::class, 'never_cache_portal']);
@@ -407,6 +415,26 @@ class BHI_Portal {
                 : self::login_html();
         }
         return $html;
+    }
+
+    /** WooCommerce's "lost password" pages: ask, email sent, and choose a new password. */
+    public static function is_password_reset_request(): bool {
+        return !is_admin() && function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('lost-password');
+    }
+
+    public static function maybe_enqueue_reset_style(): void {
+        if (!self::is_password_reset_request()) return;
+        wp_enqueue_style('ous-account-reset', OUS_URL . 'assets/css/account-reset.css', [], OUS_VER);
+    }
+
+    /** Same brand line as the Account login card, over WooCommerce's reset form. */
+    public static function reset_heading(): void {
+        echo '<div class="bhi-reset-brand">' . esc_html(get_bloginfo('name')) . '</div>'
+            . '<h1 class="bhi-reset-title">' . OUS_Words::e('reset.title') . '</h1>';
+    }
+
+    public static function reset_back_link(): void {
+        echo '<p class="bhi-reset-back"><a href="' . esc_url(home_url('/' . self::REWRITE_SLUG . '/')) . '">' . OUS_Words::e('reset.back') . '</a></p>';
     }
 
     public static function maybe_enqueue_assets(): void {

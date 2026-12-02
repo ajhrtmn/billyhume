@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.25.0 - WooCommerce's password reset pages (/my-account/lost-password/: ask, email sent, new password) match the Account login: course-site top bar and footer instead of the theme's, a centred card with the site name, "Reset your password" and a "Back to log in" link (`account-reset.css`).
+
 3.24.2 - Line spacing "Tight" is 1.0.
 
 3.24.1 - Customizer text editor: a Formats -> Line spacing menu (Tight 1.0, Normal 1.6, Relaxed 1.9, Double 2.2) for the paragraphs under the cursor or selection.
