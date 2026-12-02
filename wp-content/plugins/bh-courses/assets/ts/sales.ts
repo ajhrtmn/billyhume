@@ -3,9 +3,52 @@
  * Pay with PayPal opens the PayPal link in a small window over the page.
  */
 (function () {
+    const MAX_QTY = 10;
+
+    /**
+     * Reads the price as Billy typed it ("$97", "$1,250.00", "€49 USD") into its currency
+     * prefix, number and decimals; null when there's no number in it.
+     */
+    function parsePrice(text: string): { prefix: string; value: number; decimals: number } | null {
+        const m = /^([^\d]*?)(\d[\d,]*(?:\.(\d+))?)/.exec(text.trim());
+        if (!m) return null;
+        return { prefix: m[1] || '', value: parseFloat((m[2] || '0').replace(/,/g, '')), decimals: (m[3] || '').length };
+    }
+
+    /** Puts the quantity and the price times quantity into the cart panel. */
+    function updateCart(dialog: HTMLElement, qty: number) {
+        const raw = dialog.dataset.bhcPrice || '';
+        const parsed = parsePrice(raw);
+        let text = raw;
+        if (parsed) {
+            text = parsed.prefix + (parsed.value * qty).toLocaleString('en-US', {
+                minimumFractionDigits: parsed.decimals, maximumFractionDigits: parsed.decimals,
+            });
+        }
+        dialog.querySelectorAll('[data-bhc-cart-price]').forEach(function (el) { el.textContent = text; });
+        const out = dialog.querySelector('[data-bhc-qty-value]');
+        if (out) out.textContent = String(qty);
+        dialog.dataset.bhcQtyNow = String(qty);
+        dialog.querySelectorAll<HTMLButtonElement>('[data-bhc-qty]').forEach(function (b) {
+            const step = parseInt(b.dataset.bhcQty || '0', 10);
+            b.disabled = (step < 0 && qty <= 1) || (step > 0 && qty >= MAX_QTY);
+        });
+    }
+
     document.addEventListener('click', function (e) {
         const target = e.target as HTMLElement | null;
         if (!target) return;
+
+        const stepper = target.closest<HTMLButtonElement>('[data-bhc-qty]');
+        if (stepper) {
+            const dialog = stepper.closest<HTMLElement>('dialog.bhc-cart');
+            if (dialog) {
+                const now = parseInt(dialog.dataset.bhcQtyNow || '1', 10);
+                const next = Math.min(MAX_QTY, Math.max(1, now + parseInt(stepper.dataset.bhcQty || '0', 10)));
+                updateCart(dialog, next);
+            }
+            return;
+        }
 
         const opener = target.closest<HTMLElement>('[data-bhc-cart-open]');
         if (opener) {

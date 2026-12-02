@@ -140,13 +140,19 @@ class BHC_Sales_Page {
         $out .= '</div></div>';
 
         // The cart panel: a <dialog>, so Esc, focus and the dimmed backdrop come from the browser.
-        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title">';
+        // data-bhc-price: the price as typed; sales.ts multiplies it by the quantity.
+        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title" data-bhc-price="' . esc_attr($price) . '">';
         $out .= '<div class="bhc-cart-head"><h2 id="' . esc_attr($dialog_id) . '-title">' . BHC_Words::e('cart.title') . '</h2>'
             . '<button type="button" class="bhc-cart-close" data-bhc-cart-close aria-label="' . esc_attr(BHC_Words::get('cart.close')) . '">&times;</button></div>';
         $out .= '<div class="bhc-cart-item"><div class="bhc-cart-thumb">' . $cart_img . '</div>'
-            . '<div class="bhc-cart-name"><strong>' . esc_html($title) . '</strong><span>' . BHC_Words::e('cart.qty', ['count' => 1]) . '</span></div>'
+            . '<div class="bhc-cart-name"><strong>' . esc_html($title) . '</strong>'
+            . '<div class="bhc-cart-qty" role="group" aria-label="' . esc_attr(BHC_Words::get('cart.qty')) . '">'
+            . '<button type="button" data-bhc-qty="-1" aria-label="' . esc_attr(BHC_Words::get('cart.decrease')) . '" disabled>&minus;</button>'
+            . '<output data-bhc-qty-value aria-live="polite">1</output>'
+            . '<button type="button" data-bhc-qty="1" aria-label="' . esc_attr(BHC_Words::get('cart.increase')) . '">+</button></div></div>'
             . '<span class="bhc-cart-price" data-bhc-cart-price>' . esc_html($price) . '</span></div>';
         $out .= '<div class="bhc-cart-total"><span>' . BHC_Words::e('cart.estimated_total') . '</span><strong data-bhc-cart-price>' . esc_html($price) . '</strong></div>';
+        $out .= '<p class="bhc-cart-note">' . BHC_Words::e('cart.note') . '</p>';
         $out .= '<a class="bhc-btn bhc-cart-checkout" href="' . esc_url($checkout) . '">' . BHC_Words::e('cart.checkout') . '</a>';
         $out .= '</dialog>';
         return $out;
