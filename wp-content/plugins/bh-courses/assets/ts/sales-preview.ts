@@ -50,6 +50,32 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
             });
         });
 
+        api(key + '[purchase_heading]', function (v) {
+            v.bind(function (text) {
+                const el = box()?.querySelector('.bhc-sales-purchase-heading');
+                if (el) el.textContent = text;
+            });
+        });
+
+        // The price shows in the purchase area and twice in the cart panel.
+        api(key + '[purchase_price]', function (v) {
+            v.bind(function (text) {
+                const p = box()?.querySelector<HTMLElement>('.bhc-sales-price');
+                if (p) {
+                    p.textContent = text;
+                    p.hidden = text.trim() === '';
+                }
+                box()?.querySelectorAll('[data-bhc-cart-price]').forEach(function (el) { el.textContent = text; });
+            });
+        });
+
+        api(key + '[purchase_text]', function (v) {
+            v.bind(function (html) {
+                const el = box()?.querySelector('.bhc-sales-purchase-text');
+                if (el) el.innerHTML = html;
+            });
+        });
+
         api(key + '[buy_url]', function (v) {
             v.bind(function (url) {
                 const a = box()?.querySelector<HTMLAnchorElement>('.bhc-sales-buy');

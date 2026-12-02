@@ -2,6 +2,12 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.20.2 - Sales Page purchase heading 29px, weight 800.
+
+0.20.1 - Sales Page purchase buttons stacked: Add to Cart, Pay with PayPal under it, More payment options under that.
+
+0.20.0 - Sales Page purchase area under each course: picture, heading, price (own color and size), rich text, Add to Cart (opens a right-side cart panel: picture, Qty 1, price, estimated total, Check Out), Pay with PayPal (opens a PayPal link in a small window, or checkout), More payment options and an "Already purchased? Log in here" line. All editable in the course's Customize section; no real cart until the WooCommerce product exists.
+
 0.19.3 - Sales Page: table of contents descriptions 16px; Buy Now text 18px in a shorter button of the same width.
 
 0.19.2 - Sales Page: table of contents without list numbers, and opened it spans the whole course box; Buy Now centred under the title with its own button and text colors; adjustable accent glow around each course box.

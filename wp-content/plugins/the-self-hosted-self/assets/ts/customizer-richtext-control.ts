@@ -25,6 +25,7 @@ interface BhyWpEditor { initialize(id: string, settings: Record<string, unknown>
         if (!editorApi || !area) return;
         root.dataset.ready = '1';
         const settingId = root.dataset.settingId || '';
+        const words = JSON.parse(root.dataset.words || '{}') as { lineSpacing: string; tight: string; normal: string; relaxed: string; double: string };
         api!(settingId, function (setting) {
             editorApi.initialize(area.id, {
                 quicktags: true,
@@ -32,8 +33,18 @@ interface BhyWpEditor { initialize(id: string, settings: Record<string, unknown>
                 tinymce: {
                     wpautop: true,
                     height: 220,
-                    toolbar1: 'formatselect,fontsizeselect,bold,italic,forecolor,bullist,numlist,link,unlink,undo,redo',
+                    toolbar1: 'formatselect,fontsizeselect,styleselect,bold,italic,forecolor,bullist,numlist,link,unlink,undo,redo',
                     fontsize_formats: '12px 14px 16px 18px 20px 24px 28px 32px 40px',
+                    // The "Formats" menu holds line spacing: applies to the paragraphs the cursor/selection is in.
+                    style_formats: [{
+                        title: words.lineSpacing,
+                        items: [
+                            { title: words.tight + ' (1.0)', selector: 'p,li,h1,h2,h3,h4', styles: { lineHeight: '1' } },
+                            { title: words.normal + ' (1.6)', selector: 'p,li,h1,h2,h3,h4', styles: { lineHeight: '1.6' } },
+                            { title: words.relaxed + ' (1.9)', selector: 'p,li,h1,h2,h3,h4', styles: { lineHeight: '1.9' } },
+                            { title: words.double + ' (2.2)', selector: 'p,li,h1,h2,h3,h4', styles: { lineHeight: '2.2' } },
+                        ],
+                    }],
                     setup: function (ed: BhyRtEditor) {
                         ed.on('change keyup undo redo', function () { setting.set(ed.getContent()); });
                     },

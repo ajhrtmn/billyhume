@@ -66,6 +66,8 @@ class BHC_Sales_Page {
     public static function enqueue(): void {
         if (!self::is_sales_page() && !apply_filters('bh_standalone_surface', false)) return;
         wp_enqueue_style('bhc-sales', BHC_URL . 'assets/css/sales.css', [], BHC_VER);
+        // The cart panel and PayPal window (sales.ts).
+        if (self::is_sales_page()) wp_enqueue_script('bhc-sales', BHC_URL . 'assets/js/sales.js', [], BHC_VER, true);
     }
 
     /* ---------------- page ---------------- */
@@ -91,7 +93,63 @@ class BHC_Sales_Page {
         $out .= '<div class="bhc-sales-trailer">' . self::trailer($course_id) . '</div>';
         $out .= self::contents($course_id);
         $out .= '</div>';
+        $out .= self::purchase($course_id);
         return $out . '</article>';
+    }
+
+    /** Where Check Out and More payment options go: the Customizer link, else WooCommerce's checkout. */
+    private static function checkout_url(int $course_id): string {
+        $url = (string) self::course_setting($course_id, 'checkout_url');
+        if ($url !== '') return $url;
+        return function_exists('wc_get_checkout_url') ? (string) wc_get_checkout_url() : self::buy_url($course_id);
+    }
+
+    private static function image_html(int $attachment_id, int $course_id, string $size = 'large'): string {
+        $id = $attachment_id ?: (int) get_post_thumbnail_id($course_id);
+        return $id ? (string) wp_get_attachment_image($id, $size, false, ['alt' => get_the_title($course_id)]) : '';
+    }
+
+    /**
+     * Full-width purchase area: picture, heading, price, text, the three ways to pay, and a way in
+     * for people who already bought. The cart panel opens from Add to Cart (sales.ts).
+     * WHY no real cart yet: the course has no WooCommerce product; Add to Cart only shows the panel.
+     */
+    private static function purchase(int $course_id): string {
+        $title = get_the_title($course_id);
+        $heading = (string) (self::course_setting($course_id, 'purchase_heading') ?? BHC_Words::get('sales.purchase_heading', ['course' => $title]));
+        $price = (string) (self::course_setting($course_id, 'purchase_price') ?? '');
+        $text = (string) (self::course_setting($course_id, 'purchase_text') ?? '');
+        $checkout = self::checkout_url($course_id);
+        $paypal = (string) (self::course_setting($course_id, 'paypal_url') ?? '');
+        $art = self::image_html((int) self::course_setting($course_id, 'purchase_image'), $course_id);
+        $cart_img = self::image_html((int) (self::course_setting($course_id, 'cart_image') ?: self::course_setting($course_id, 'purchase_image')), $course_id, 'medium');
+        $dialog_id = 'bhc-cart-' . $course_id;
+
+        $out = '<div class="bhc-sales-purchase">';
+        $out .= '<div class="bhc-sales-purchase-art">' . $art . '</div>';
+        $out .= '<div class="bhc-sales-purchase-body">';
+        $out .= '<h3 class="bhc-sales-purchase-heading">' . esc_html($heading) . '</h3>';
+        $out .= '<p class="bhc-sales-price"' . ($price === '' ? ' hidden' : '') . '>' . esc_html($price) . '</p>';
+        $out .= '<div class="bhc-sales-purchase-text">' . wpautop(wp_kses_post($text)) . '</div>';
+        $out .= '<div class="bhc-sales-purchase-actions">';
+        $out .= '<button type="button" class="bhc-btn bhc-sales-cart-btn" data-bhc-cart-open="' . esc_attr($dialog_id) . '">' . BHC_Words::e('sales.add_to_cart') . '</button>';
+        $out .= '<a class="bhc-sales-paypal" href="' . esc_url($paypal !== '' ? $paypal : $checkout) . '"' . ($paypal !== '' ? ' data-bhc-paypal' : '') . '>' . BHC_Words::html('sales.paypal', ['paypal' => '<strong>PayPal</strong>']) . '</a>';
+        $out .= '</div>';
+        $out .= '<a class="bhc-sales-more" href="' . esc_url($checkout) . '">' . BHC_Words::e('sales.more_options') . '</a>';
+        $out .= '<p class="bhc-sales-owned">' . BHC_Words::e('sales.already_purchased') . ' <a href="' . esc_url(wp_login_url((string) get_permalink($course_id))) . '">' . BHC_Words::e('sales.log_in') . '</a></p>';
+        $out .= '</div></div>';
+
+        // The cart panel: a <dialog>, so Esc, focus and the dimmed backdrop come from the browser.
+        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title">';
+        $out .= '<div class="bhc-cart-head"><h2 id="' . esc_attr($dialog_id) . '-title">' . BHC_Words::e('cart.title') . '</h2>'
+            . '<button type="button" class="bhc-cart-close" data-bhc-cart-close aria-label="' . esc_attr(BHC_Words::get('cart.close')) . '">&times;</button></div>';
+        $out .= '<div class="bhc-cart-item"><div class="bhc-cart-thumb">' . $cart_img . '</div>'
+            . '<div class="bhc-cart-name"><strong>' . esc_html($title) . '</strong><span>' . BHC_Words::e('cart.qty', ['count' => 1]) . '</span></div>'
+            . '<span class="bhc-cart-price" data-bhc-cart-price>' . esc_html($price) . '</span></div>';
+        $out .= '<div class="bhc-cart-total"><span>' . BHC_Words::e('cart.estimated_total') . '</span><strong data-bhc-cart-price>' . esc_html($price) . '</strong></div>';
+        $out .= '<a class="bhc-btn bhc-cart-checkout" href="' . esc_url($checkout) . '">' . BHC_Words::e('cart.checkout') . '</a>';
+        $out .= '</dialog>';
+        return $out;
     }
 
     /** Until the course has a WooCommerce product, Buy Now goes where the Customizer says (or the course page). */
@@ -217,6 +275,7 @@ class BHC_Sales_Page {
                 $add($key . '[contents]', ['default' => (string) wp_json_encode(self::contents_rows($course_id)), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $fields), 'transport' => 'postMessage'],
                     ['label' => BHC_Words::get('admin.sales.toc'), 'description' => BHC_Words::get('admin.sales.toc_desc'), 'fields' => $fields, 'add_label' => BHC_Words::get('admin.sales.toc_add')], $section, 'BHY_Customize_List_Control');
             }
+            self::customize_purchase($add, $key, $section, $course_id);
         }
 
         $wp_customize->add_section('bhc_sales_footer', [
@@ -229,5 +288,25 @@ class BHC_Sales_Page {
             $add('[' . $k . ']', ['default' => 0, 'sanitize_callback' => 'absint'],
                 ['label' => BHC_Words::get($label), 'type' => 'dropdown-pages', 'allow_addition' => true], 'bhc_sales_footer');
         }
+    }
+
+    /** The purchase area's fields, under the course's own section. */
+    private static function customize_purchase(callable $add, string $key, string $section, int $course_id): void {
+        $add($key . '[purchase_image]', ['default' => 0, 'sanitize_callback' => 'absint'],
+            ['label' => BHC_Words::get('admin.sales.purchase_image'), 'description' => BHC_Words::get('admin.sales.purchase_image_desc'), 'mime_type' => 'image'], $section, 'WP_Customize_Media_Control');
+        $add($key . '[purchase_heading]', ['default' => BHC_Words::get('sales.purchase_heading', ['course' => get_the_title($course_id)]), 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'postMessage'],
+            ['label' => BHC_Words::get('admin.sales.purchase_heading'), 'type' => 'text'], $section);
+        $add($key . '[purchase_price]', ['default' => '', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'postMessage'],
+            ['label' => BHC_Words::get('admin.sales.purchase_price'), 'description' => BHC_Words::get('admin.sales.purchase_price_desc'), 'type' => 'text'], $section);
+        if (class_exists('BHY_Customize_Richtext_Control')) {
+            $add($key . '[purchase_text]', ['default' => '', 'sanitize_callback' => 'wp_kses_post', 'transport' => 'postMessage'],
+                ['label' => BHC_Words::get('admin.sales.purchase_text'), 'description' => BHC_Words::get('admin.sales.description_desc')], $section, 'BHY_Customize_Richtext_Control');
+        }
+        $add($key . '[cart_image]', ['default' => 0, 'sanitize_callback' => 'absint'],
+            ['label' => BHC_Words::get('admin.sales.cart_image'), 'description' => BHC_Words::get('admin.sales.cart_image_desc'), 'mime_type' => 'image'], $section, 'WP_Customize_Media_Control');
+        $add($key . '[paypal_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw'],
+            ['label' => BHC_Words::get('admin.sales.paypal_url'), 'description' => BHC_Words::get('admin.sales.paypal_url_desc'), 'type' => 'url'], $section);
+        $add($key . '[checkout_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw'],
+            ['label' => BHC_Words::get('admin.sales.checkout_url'), 'description' => BHC_Words::get('admin.sales.checkout_url_desc'), 'type' => 'url'], $section);
     }
 }

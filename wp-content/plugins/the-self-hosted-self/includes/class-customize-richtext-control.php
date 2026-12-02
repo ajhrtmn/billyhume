@@ -13,7 +13,14 @@ class BHY_Customize_Richtext_Control extends WP_Customize_Control {
     public function render_content() {
         $editor_id = 'bhy-rt-' . preg_replace('/[^a-z0-9_-]/i', '-', $this->id);
         ?>
-        <div class="bhy-cz-richtext" data-setting-id="<?php echo esc_attr($this->id); ?>">
+        <div class="bhy-cz-richtext" data-setting-id="<?php echo esc_attr($this->id); ?>"
+            data-words="<?php echo esc_attr((string) wp_json_encode([
+                'lineSpacing' => OUS_Words::get('admin.customize_richtext.line_spacing'),
+                'tight' => OUS_Words::get('admin.customize_richtext.tight'),
+                'normal' => OUS_Words::get('admin.customize_richtext.normal'),
+                'relaxed' => OUS_Words::get('admin.customize_richtext.relaxed'),
+                'double' => OUS_Words::get('admin.customize_richtext.double'),
+            ])); ?>">
             <?php if ($this->label) : ?>
                 <span class="customize-control-title"><?php echo esc_html($this->label); ?></span>
             <?php endif; ?>

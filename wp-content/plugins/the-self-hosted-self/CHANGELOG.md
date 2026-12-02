@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.24.2 - Line spacing "Tight" is 1.0.
+
+3.24.1 - Customizer text editor: a Formats -> Line spacing menu (Tight 1.0, Normal 1.6, Relaxed 1.9, Double 2.2) for the paragraphs under the cursor or selection.
+
 3.24.0 - New Customizer controls: an editable list (`BHY_Customize_List_Control`: rows with Add / Remove / Move up / Move down, stored as JSON) and a small word processor (`BHY_Customize_Richtext_Control`: WordPress's editor with text sizes and colors). The top bar on standalone pages is a Design Suite component (`eco_nav`: background color, logo height) and takes a logo through the `bh_eco_nav_brand` filter.
 
 3.23.1 - Standalone surfaces (course, lesson, contest and account pages) no longer build the theme's header and footer, which were only hidden by CSS; the footer's social icons cost time on every course page.
