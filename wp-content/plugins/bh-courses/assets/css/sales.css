@@ -245,6 +245,42 @@
     outline-offset: 2px;
 }
 
+/* Three icons under the purchase area: icon, title, two sentences, side by side. */
+.bhc-sales-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--bh-border, #332640);
+    text-align: center;
+}
+.bhc-sales-feature-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+.bhc-sales-feature-img {
+    display: block;
+    width: var(--bh-comp-sales_course-feature_icon_size, 64px);
+    height: var(--bh-comp-sales_course-feature_icon_size, 64px);
+    object-fit: contain;
+}
+.bhc-sales-feature-title {
+    margin: 0 0 6px;
+    font-family: var(--bh-font-heading, inherit);
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-sales-feature-text {
+    max-width: 30ch;
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+
 /* Cart panel: slides in from the right over a dimmed page. */
 dialog.bhc-cart {
     position: fixed;
@@ -382,6 +418,10 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
         order: -1;
     }
     .bhc-sales-purchase { grid-template-columns: minmax(0, 1fr); }
+    .bhc-sales-features {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
     .bhc-sales-purchase-art img { max-width: 240px; }
 }
 @media (prefers-reduced-motion: reduce) {

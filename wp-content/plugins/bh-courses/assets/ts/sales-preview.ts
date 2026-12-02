@@ -78,6 +78,22 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
             });
         });
 
+        [1, 2, 3].forEach(function (n) {
+            const item = () => box()?.querySelector('[data-bhc-feature="' + n + '"]');
+            api(key + '[feature' + n + '_title]', function (v) {
+                v.bind(function (text) {
+                    const el = item()?.querySelector('.bhc-sales-feature-title');
+                    if (el) el.textContent = text;
+                });
+            });
+            api(key + '[feature' + n + '_text]', function (v) {
+                v.bind(function (text) {
+                    const el = item()?.querySelector('.bhc-sales-feature-text');
+                    if (el) el.innerHTML = esc(text).replace(/\n/g, '<br>');
+                });
+            });
+        });
+
         api(key + '[buy_url]', function (v) {
             v.bind(function (url) {
                 const a = box()?.querySelector<HTMLAnchorElement>('.bhc-sales-buy');

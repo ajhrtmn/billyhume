@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.21.1 - Billy's own icons (One-time Purchase, Lifetime Access, Money-Back Guarantee) ship in the plugin as the default three icons, replacing the placeholder SVGs.
+
+0.21.0 - Sales Page: three icons under the purchase area (One-time Purchase, Lifetime Access, 7-Day Money-Back Guarantee), each with an uploadable icon (built-in SVG until then), title and short text; side by side, stacked on phones. Editable per course in Customize, plus an icon size slider under Course boxes.
+
 0.20.5 - Sales Page "Already purchased? Log in here" opens the styled Account login (then back to the course) instead of wp-login.php, so its "Forgot your password?" leads to the styled reset page.
 
 0.20.4 - Cart panel quantity stepper (1 to 10): the line price and estimated total multiply the typed price by the quantity (ready for physical products). The real cart quantity comes with the WooCommerce product.

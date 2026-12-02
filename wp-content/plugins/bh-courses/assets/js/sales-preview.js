@@ -77,6 +77,25 @@
                     el.innerHTML = html;
             });
         });
+        [1, 2, 3].forEach(function (n) {
+            const item = () => { var _a; return (_a = box()) === null || _a === void 0 ? void 0 : _a.querySelector('[data-bhc-feature="' + n + '"]'); };
+            api(key + '[feature' + n + '_title]', function (v) {
+                v.bind(function (text) {
+                    var _a;
+                    const el = (_a = item()) === null || _a === void 0 ? void 0 : _a.querySelector('.bhc-sales-feature-title');
+                    if (el)
+                        el.textContent = text;
+                });
+            });
+            api(key + '[feature' + n + '_text]', function (v) {
+                v.bind(function (text) {
+                    var _a;
+                    const el = (_a = item()) === null || _a === void 0 ? void 0 : _a.querySelector('.bhc-sales-feature-text');
+                    if (el)
+                        el.innerHTML = esc(text).replace(/\n/g, '<br>');
+                });
+            });
+        });
         api(key + '[buy_url]', function (v) {
             v.bind(function (url) {
                 var _a;

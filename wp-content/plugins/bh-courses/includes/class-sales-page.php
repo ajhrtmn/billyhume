@@ -94,7 +94,25 @@ class BHC_Sales_Page {
         $out .= self::contents($course_id);
         $out .= '</div>';
         $out .= self::purchase($course_id);
+        $out .= self::features($course_id);
         return $out . '</article>';
+    }
+
+    /** The three promises under the purchase area: icon, title, two sentences each. */
+    private static function features(int $course_id): string {
+        $items = '';
+        for ($i = 1; $i <= 3; $i++) {
+            $icon_id = (int) self::course_setting($course_id, 'feature' . $i . '_icon');
+            $icon = $icon_id
+                ? (string) wp_get_attachment_image($icon_id, 'medium', false, ['alt' => '', 'class' => 'bhc-sales-feature-img'])
+                : '<img class="bhc-sales-feature-img" src="' . esc_url(BHC_URL . 'assets/img/feature-' . $i . '.png') . '" alt="">';
+            $title = (string) (self::course_setting($course_id, 'feature' . $i . '_title') ?? BHC_Words::get('sales.feature' . $i . '_title'));
+            $text = (string) (self::course_setting($course_id, 'feature' . $i . '_text') ?? BHC_Words::get('sales.feature' . $i . '_text'));
+            $items .= '<div class="bhc-sales-feature" data-bhc-feature="' . $i . '"><div class="bhc-sales-feature-icon">' . $icon . '</div>'
+                . '<h3 class="bhc-sales-feature-title">' . esc_html($title) . '</h3>'
+                . '<p class="bhc-sales-feature-text">' . nl2br(esc_html($text)) . '</p></div>';
+        }
+        return '<div class="bhc-sales-features">' . $items . '</div>';
     }
 
     /** Where Check Out and More payment options go: the Customizer link, else WooCommerce's checkout. */
@@ -292,6 +310,7 @@ class BHC_Sales_Page {
                     ['label' => BHC_Words::get('admin.sales.toc'), 'description' => BHC_Words::get('admin.sales.toc_desc'), 'fields' => $fields, 'add_label' => BHC_Words::get('admin.sales.toc_add')], $section, 'BHY_Customize_List_Control');
             }
             self::customize_purchase($add, $key, $section, $course_id);
+            self::customize_features($add, $key, $section);
         }
 
         $wp_customize->add_section('bhc_sales_footer', [
@@ -324,5 +343,17 @@ class BHC_Sales_Page {
             ['label' => BHC_Words::get('admin.sales.paypal_url'), 'description' => BHC_Words::get('admin.sales.paypal_url_desc'), 'type' => 'url'], $section);
         $add($key . '[checkout_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw'],
             ['label' => BHC_Words::get('admin.sales.checkout_url'), 'description' => BHC_Words::get('admin.sales.checkout_url_desc'), 'type' => 'url'], $section);
+    }
+
+    /** The three icons, each with a picture, title and short text. */
+    private static function customize_features(callable $add, string $key, string $section): void {
+        for ($i = 1; $i <= 3; $i++) {
+            $add($key . '[feature' . $i . '_icon]', ['default' => 0, 'sanitize_callback' => 'absint'],
+                ['label' => BHC_Words::get('admin.sales.feature_icon', ['n' => $i]), 'description' => $i === 1 ? BHC_Words::get('admin.sales.feature_icon_desc') : '', 'mime_type' => 'image'], $section, 'WP_Customize_Media_Control');
+            $add($key . '[feature' . $i . '_title]', ['default' => BHC_Words::get('sales.feature' . $i . '_title'), 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'postMessage'],
+                ['label' => BHC_Words::get('admin.sales.feature_title', ['n' => $i]), 'type' => 'text'], $section);
+            $add($key . '[feature' . $i . '_text]', ['default' => BHC_Words::get('sales.feature' . $i . '_text'), 'sanitize_callback' => 'sanitize_textarea_field', 'transport' => 'postMessage'],
+                ['label' => BHC_Words::get('admin.sales.feature_text', ['n' => $i]), 'type' => 'textarea'], $section);
+        }
     }
 }
