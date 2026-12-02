@@ -16,6 +16,21 @@ class BHC_Sales_Page {
         add_filter('bh_eco_nav_items', [self::class, 'nav_items']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue']);
         add_action('wp_footer', [self::class, 'render_footer'], 5);
+        add_filter('bh_settings_transfer', [self::class, 'transfer_source']);
+    }
+
+    /**
+     * Debug Tools -> Copy settings between sites: the Sales Page option and the pictures it uses.
+     * @param array<string, array<string, mixed>> $sources
+     * @return array<string, array<string, mixed>>
+     */
+    public static function transfer_source($sources): array {
+        $sources = is_array($sources) ? $sources : [];
+        $sources['sales'] = [
+            'label' => BHC_Words::get('admin.sales.transfer_label'), 'option' => self::OPTION,
+            'image_paths' => ['header_logo', 'courses.*.purchase_image', 'courses.*.cart_image', 'courses.*.feature1_icon', 'courses.*.feature2_icon', 'courses.*.feature3_icon'],
+        ];
+        return $sources;
     }
 
     /* ---------------- settings ---------------- */

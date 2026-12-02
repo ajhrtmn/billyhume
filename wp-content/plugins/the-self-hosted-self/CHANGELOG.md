@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.26.0 - Debug Tools -> Copy settings between sites (`OUS_Settings_Transfer`, shown without developer mode, allowed on the live site): download the settings kept in the database (wording changes, Design Suite, and anything plugins add through `bh_settings_transfer`) together with the pictures they use, and upload that file on another site. Pictures are added to its Media Library and re-linked; strings are cleaned on import; one Undo restores the previous values.
+
 3.25.0 - WooCommerce's password reset pages (/my-account/lost-password/: ask, email sent, new password) match the Account login: course-site top bar and footer instead of the theme's, a centred card with the site name, "Reset your password" and a "Back to log in" link (`account-reset.css`).
 
 3.24.2 - Line spacing "Tight" is 1.0.
