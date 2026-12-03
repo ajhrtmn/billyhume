@@ -593,8 +593,9 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
 .bhc-faq-a {
     padding: 0 0 16px 42px;
     font-size: 16px;
+    font-weight: 700;
     line-height: 1.6;
-    color: var(--bh-text-dim, #b5a5c5);
+    color: #fff;
 }
 .bhc-faq-a p { margin: 0 0 .8em; }
 .bhc-faq-a p:last-child { margin-bottom: 0; }
