@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.24.4 - Jump-to links land 24px below the top (beats Automatic.css's [id] scroll offset).
+
+0.24.3 - Each Sales Page course box has a jump-to address (/courses/#<course-slug>, e.g. #low-end-theory), shown in its Customize section, for short course domains to redirect to.
+
 0.24.2 - "See all my notes" button sized like Next Lesson: fits its text, same padding and height.
 
 0.24.1 - My Notes tab uses a pencil icon; the lesson's "See all my notes" link is a solid green button like the sidebar's Downloads.

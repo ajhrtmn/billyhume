@@ -129,7 +129,8 @@ class BHC_Sales_Page {
     }
 
     private static function render_course(int $course_id): string {
-        $out = '<article class="bhc-sales-course" data-bhc-sales-course="' . $course_id . '">';
+        // id = the course's slug, so /courses/#low-end-theory jumps straight to this box.
+        $out = '<article class="bhc-sales-course" id="' . esc_attr(self::anchor($course_id)) . '" data-bhc-sales-course="' . $course_id . '">';
         // The contents sit outside the text column so, opened, they can span the whole box.
         $out .= '<div class="bhc-sales-top"><div class="bhc-sales-info">';
         $out .= '<div class="bhc-sales-head"><h2 class="bhc-sales-title">' . esc_html(get_the_title($course_id)) . '</h2>';
@@ -263,6 +264,17 @@ class BHC_Sales_Page {
         return $out;
     }
 
+    /** The course box's jump-to name: its slug (e.g. low-end-theory). */
+    public static function anchor(int $course_id): string {
+        return (string) get_post_field('post_name', $course_id) ?: 'course-' . $course_id;
+    }
+
+    /** e.g. https://billyhume.net/courses/#low-end-theory */
+    public static function anchor_url(int $course_id): string {
+        $page = (int) get_option('bhc_catalog_page_id', 0);
+        return ($page ? (string) get_permalink($page) : home_url('/courses/')) . '#' . self::anchor($course_id);
+    }
+
     /** Until the course has a WooCommerce product, Buy Now goes where the Customizer says (or the course page). */
     private static function buy_url(int $course_id): string {
         $url = (string) self::course_setting($course_id, 'buy_url');
@@ -370,7 +382,7 @@ class BHC_Sales_Page {
             $key = '[courses][' . $course_id . ']';
             $wp_customize->add_section($section, [
                 'title' => BHC_Words::get('admin.sales.course_section', ['course' => get_the_title($course_id)]),
-                'description' => BHC_Words::get('admin.sales.course_section_desc'),
+                'description' => BHC_Words::get('admin.sales.course_section_desc', ['link' => self::anchor_url($course_id)]),
                 'panel' => 'bhy_area_sales', 'priority' => $priority++,
             ]);
             $add($key . '[trailer]', ['default' => '', 'sanitize_callback' => fn($v) => preg_replace('/[^a-f0-9-]/i', '', trim((string) $v))],

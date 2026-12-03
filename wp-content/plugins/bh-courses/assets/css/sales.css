@@ -26,6 +26,10 @@
         0 1px 3px rgba(0, 0, 0, .25);
 }
 
+/* A jump-to link (/courses/#slug) lands a little below the top of the window.
+   WHY [id]: Automatic.css sets [id] { scroll-margin-top } and loads later. */
+.bhc-sales-course[id] { scroll-margin-top: 24px; }
+
 /* Text on the left, trailer on the right and a little wider.
    Row 1: text | trailer. The closed contents sit under the text (the trailer spans both rows);
    opened, they take a third row across the whole box. */
