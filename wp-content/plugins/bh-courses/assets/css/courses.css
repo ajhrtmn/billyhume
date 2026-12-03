@@ -479,6 +479,25 @@
     vertical-align: -3px;
     accent-color: var(--bh-accent);
 }
+/* "See all my notes": a solid green button sized like Next Lesson (fits its text, 10px 18px).
+   WHY data-* only: Etch blanks classes on lesson markup, so .bhc-btn can't be relied on. */
+[data-bhc-notes-all] { margin: 16px 0 0; }
+[data-bhc-notes-all] a {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: var(--bh-accent, #5d986b);
+    color: var(--bh-accent-contrast, #0a090c);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+}
+[data-bhc-notes-all] a:hover { background: var(--bh-accent-hover, color-mix(in srgb, var(--bh-accent, #5d986b) 82%, #000)); }
+[data-bhc-notes-all] a:focus-visible {
+    outline: 2px solid var(--bh-accent, #5d986b);
+    outline-offset: 2px;
+}
 [data-bhc-note-error] {
     margin: 8px 0 0;
     color: var(--bhc-danger, #b32d2e);

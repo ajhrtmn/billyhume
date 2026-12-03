@@ -248,6 +248,15 @@ return [
 
     /* ---------- Notes ---------- */
     'notes.heading'             => 'My notes',
+    'notes.see_all'             => 'See all my notes →',
+    'notes.panel_tab'           => 'My Notes',
+    'notes.panel_heading'       => 'My Notes',
+    'notes.panel_intro'         => 'Every note you\'ve written, by course and lesson. Click a time to jump to that moment in the video.',
+    'notes.panel_none'          => 'You haven\'t written any notes yet. Use the My Notes box beside any lesson video.',
+    'notes.panel_other'         => 'Other lessons',
+    'notes.pdf'                 => 'Download as PDF',
+    'notes.pdf_expired'         => 'That download link has expired. Go back and click Download as PDF again.',
+    'notes.pdf_unavailable'     => 'Downloading notes is unavailable right now.',
     // Line breaks here show on the page.
     'notes.instructions'        => 'Only you can see these.
 Clicking on a Note that has been Bookmarked will take you back to that moment in the video.

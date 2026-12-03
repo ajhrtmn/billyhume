@@ -451,6 +451,17 @@ window.BHCLessonStepDom = {
             }
             return null;
         }
+        // ?bhc_seek=<step>-<seconds> (a time in Account -> My Notes): open that step and let the
+        // resume logic below start the video there, instead of at the saved position.
+        var seekParam = /^(\d+)-(\d+)$/.exec(new URLSearchParams(window.location.search).get('bhc_seek') || '');
+        if (seekParam) {
+            var seekStep = lesson.querySelector('[data-step-index="' + seekParam[1] + '"]');
+            if (seekStep) {
+                seekStep.dataset.resumeAt = seekParam[2];
+                showStep(parseInt(seekParam[1], 10));
+                seekStep.scrollIntoView({ block: 'start' });
+            }
+        }
         // Resume: seek to the saved position once, then save it as playback moves on, on
         // pause, and when the page is left. Positions near the end are cleared, not saved.
         var positionSavers = [];

@@ -2,6 +2,12 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.24.2 - "See all my notes" button sized like Next Lesson: fits its text, same padding and height.
+
+0.24.1 - My Notes tab uses a pencil icon; the lesson's "See all my notes" link is a solid green button like the sidebar's Downloads.
+
+0.24.0 - Account page "My Notes" tab: every note the student has written, grouped by course and lesson (course order), each with its date; a bookmarked note's time opens the lesson at that moment (?bhc_seek=step-seconds, used as the resume point). The lesson notes box links to it ("See all my notes"), and the tab has Download as PDF (FPDF, the student's own notes only, nonce-checked).
+
 0.23.1 - FAQ answers in white, bold.
 
 0.23.0 - Sales Page FAQ under all the course boxes: a ? in a circle beside each question, click to open the answer (native <details>). Billy's nine questions ship in words.php as the default; Customize -> Sales Page -> FAQ edits, reorders, adds or removes them with live preview. Included in Copy settings between sites.

@@ -950,6 +950,10 @@
     -webkit-mask-image:url(../icons/pi-exit.svg);
     mask-image:url(../icons/pi-exit.svg);
 }
+.bhi-portal .dashicons-edit {
+    -webkit-mask-image:url(../icons/pi-edit.svg);
+    mask-image:url(../icons/pi-edit.svg);
+}
 .bhi-portal .dashicons-bell {
     -webkit-mask-image:url(../icons/pi-bell.svg);
     mask-image:url(../icons/pi-bell.svg);

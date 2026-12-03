@@ -14,6 +14,168 @@ class BHC_Notes {
     public static function init(): void {
         add_action('wp_ajax_bhc_add_note', [self::class, 'ajax_add']);
         add_action('wp_ajax_bhc_delete_note', [self::class, 'ajax_delete']);
+        // Account page -> My Notes: every note in one place (core's portal, when active).
+        add_filter('bhi_portal_panels', [self::class, 'register_panel']);
+        add_action('wp_enqueue_scripts', [self::class, 'enqueue_panel_style']);
+        add_action('template_redirect', [self::class, 'maybe_serve_pdf']);
+    }
+
+    /** The "Download as PDF" link on the My Notes tab (only the signed-in person's own notes). */
+    public static function pdf_url(): string {
+        return add_query_arg(['bhc_notes_pdf' => 1, '_wpnonce' => wp_create_nonce('bhc_notes_pdf')], self::panel_url() ?: home_url('/'));
+    }
+
+    public static function maybe_serve_pdf(): void {
+        if (!isset($_GET['bhc_notes_pdf'])) return;
+        $user_id = get_current_user_id();
+        if (!$user_id) {
+            wp_safe_redirect(wp_login_url(self::panel_url() ?: home_url('/')));
+            exit;
+        }
+        if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'] ?? '')), 'bhc_notes_pdf')) {
+            wp_die(esc_html(BHC_Words::get('notes.pdf_expired')), '', ['response' => 403, 'back_link' => true]);
+        }
+        if (!class_exists('FPDF')) {
+            $fpdf = OUS_PATH . 'vendor/fpdf/fpdf.php';
+            if (!file_exists($fpdf)) wp_die(esc_html(BHC_Words::get('notes.pdf_unavailable')), '', ['response' => 500, 'back_link' => true]);
+            require_once $fpdf;
+        }
+        self::stream_pdf($user_id);
+        exit;
+    }
+
+    /** FPDF's built-in fonts are Windows-1252: keep curly quotes and dashes, drop what can't print. */
+    private static function pdf_text(string $text): string {
+        $converted = @iconv('UTF-8', 'CP1252//TRANSLIT//IGNORE', $text);
+        return $converted !== false ? $converted : (string) preg_replace('/[^\x20-\x7E\n]/', '', $text);
+    }
+
+    private static function stream_pdf(int $user_id): void {
+        $user = get_userdata($user_id);
+        $name = $user ? ($user->display_name ?: $user->user_login) : '';
+        $pdf = new FPDF('P', 'mm', 'A4');
+        $pdf->SetMargins(18, 18, 18);
+        $pdf->SetAutoPageBreak(true, 18);
+        $pdf->AddPage();
+        $pdf->SetFont('Helvetica', 'B', 20);
+        $pdf->Cell(0, 10, self::pdf_text(BHC_Words::get('notes.panel_heading')), 0, 1);
+        $pdf->SetFont('Helvetica', '', 10);
+        $pdf->SetTextColor(110, 110, 110);
+        $pdf->Cell(0, 6, self::pdf_text(get_bloginfo('name') . ($name !== '' ? ' - ' . $name : '') . ' - ' . wp_date(get_option('date_format'))), 0, 1);
+        $pdf->Ln(4);
+
+        $all = self::all_for_user($user_id);
+        if (!$all) {
+            $pdf->SetTextColor(0, 0, 0);
+            $pdf->SetFont('Helvetica', '', 12);
+            $pdf->MultiCell(0, 6, self::pdf_text(BHC_Words::get('notes.panel_none')));
+        }
+        foreach ($all as $course_id => $lessons) {
+            $pdf->SetTextColor(0, 0, 0);
+            $pdf->SetFont('Helvetica', 'B', 15);
+            $pdf->Ln(2);
+            $pdf->Cell(0, 9, self::pdf_text($course_id ? html_entity_decode(get_the_title((int) $course_id), ENT_QUOTES, 'UTF-8') : BHC_Words::get('notes.panel_other')), 0, 1);
+            foreach ($lessons as $lesson_id => $notes) {
+                $pdf->SetFont('Helvetica', 'B', 12);
+                $pdf->SetTextColor(60, 110, 75);
+                $pdf->MultiCell(0, 7, self::pdf_text(html_entity_decode(get_the_title($lesson_id), ENT_QUOTES, 'UTF-8')));
+                foreach ($notes as $n) {
+                    $pdf->SetTextColor(0, 0, 0);
+                    $pdf->SetFont('Helvetica', '', 11);
+                    $time = $n['step'] >= 0 ? '[' . self::format_time((int) $n['t']) . ']  ' : '';
+                    $pdf->MultiCell(0, 6, self::pdf_text($time . $n['body']));
+                    $pdf->SetFont('Helvetica', '', 8);
+                    $pdf->SetTextColor(130, 130, 130);
+                    $pdf->Cell(0, 5, self::pdf_text(wp_date(get_option('date_format'), (int) $n['at'])), 0, 1);
+                    $pdf->Ln(1);
+                }
+                $pdf->Ln(2);
+            }
+        }
+
+        while (ob_get_level()) ob_end_clean(); // buffered output ahead of the PDF would corrupt it
+        $pdf->Output('D', 'my-notes-' . wp_date('Y-m-d') . '.pdf');
+    }
+
+    /* ---------------- Account page: all my notes ---------------- */
+
+    /**
+     * @param array<int, array<string, mixed>> $panels
+     * @return array<int, array<string, mixed>>
+     */
+    public static function register_panel($panels): array {
+        $panels = is_array($panels) ? $panels : [];
+        $panels[] = ['id' => 'notes', 'label' => BHC_Words::get('notes.panel_tab'), 'icon' => 'dashicons-edit', 'render' => [self::class, 'render_panel'], 'priority' => 35];
+        return $panels;
+    }
+
+    public static function enqueue_panel_style(): void {
+        if (class_exists('BHI_Portal') && BHI_Portal::is_portal_context()) {
+            wp_enqueue_style('bhc-notes-panel', BHC_URL . 'assets/css/notes-panel.css', [], BHC_VER);
+        }
+    }
+
+    /** Where the Account page's My Notes tab lives; the lesson notes box links to it. */
+    public static function panel_url(): string {
+        return class_exists('BHI_Portal') ? home_url('/' . BHI_Portal::REWRITE_SLUG . '/notes/') : '';
+    }
+
+    /**
+     * Every lesson this person has notes on, grouped by course in course order.
+     * @return array<int, array<int, array<int, array{id:string, step:int, t:int, body:string, at:int}>>> course => lesson => notes
+     */
+    public static function all_for_user(int $user_id): array {
+        $by_lesson = [];
+        foreach ((array) get_user_meta($user_id) as $key => $values) {
+            if (strpos((string) $key, self::META_PREFIX) !== 0) continue;
+            $lesson_id = (int) substr((string) $key, strlen(self::META_PREFIX));
+            if ($lesson_id && get_post_status($lesson_id) === 'publish') {
+                $notes = self::get($user_id, $lesson_id);
+                if ($notes) $by_lesson[$lesson_id] = $notes;
+            }
+        }
+        $out = [];
+        foreach ($by_lesson as $lesson_id => $notes) {
+            $out[BHC_PostTypes::course_for_lesson($lesson_id)][$lesson_id] = $notes;
+        }
+        // Lessons in the course's own order; unknown positions last.
+        foreach ($out as $course_id => $lessons) {
+            $order = array_flip(BHC_PostTypes::lesson_order((int) $course_id));
+            uksort($lessons, fn($a, $b) => ($order[$a] ?? PHP_INT_MAX) <=> ($order[$b] ?? PHP_INT_MAX));
+            $out[$course_id] = $lessons;
+        }
+        return $out;
+    }
+
+    public static function render_panel(): void {
+        $user_id = get_current_user_id();
+        $all = self::all_for_user($user_id);
+        echo '<h1>' . BHC_Words::e('notes.panel_heading') . '</h1>';
+        echo '<p class="bhc-notes-panel-intro">' . BHC_Words::e('notes.panel_intro') . '</p>';
+        if ($all) echo '<p class="bhc-notes-pdf"><a class="button" href="' . esc_url(self::pdf_url()) . '">' . BHC_Words::e('notes.pdf') . '</a></p>';
+        if (!$all) {
+            echo '<div class="bhi-portal-empty"><span class="dashicons dashicons-edit"></span><p>' . BHC_Words::e('notes.panel_none') . '</p></div>';
+            return;
+        }
+        echo '<div class="bhc-notes-panel">';
+        foreach ($all as $course_id => $lessons) {
+            echo '<div class="bhc-notes-course"><h2>' . esc_html($course_id ? get_the_title((int) $course_id) : BHC_Words::get('notes.panel_other')) . '</h2>';
+            foreach ($lessons as $lesson_id => $notes) {
+                $url = (string) get_permalink($lesson_id);
+                echo '<div class="bhc-notes-lesson"><h3><a href="' . esc_url($url) . '">' . esc_html(get_the_title($lesson_id)) . '</a></h3><ol>';
+                foreach ($notes as $n) {
+                    // A bookmarked note opens the lesson at that moment (courses.ts reads bhc_seek).
+                    $moment = $n['step'] >= 0
+                        ? '<a class="bhc-notes-time" href="' . esc_url(add_query_arg('bhc_seek', (int) $n['step'] . '-' . (int) $n['t'], $url)) . '">' . esc_html(self::format_time((int) $n['t'])) . '</a>'
+                        : '';
+                    echo '<li>' . $moment . '<p>' . nl2br(esc_html($n['body'])) . '</p>'
+                        . '<span class="bhc-notes-date">' . esc_html(wp_date(get_option('date_format'), (int) $n['at'])) . '</span></li>';
+                }
+                echo '</ol></div>';
+            }
+            echo '</div>';
+        }
+        echo '</div>';
     }
 
     /** @return array<int, array{id:string, step:int, t:int, body:string, at:int}> oldest first */
@@ -121,6 +283,8 @@ class BHC_Notes {
         echo '<ol data-bhc-note-list>';
         foreach ($notes as $note) echo self::render_note($note);
         echo '</ol>';
+        $all = self::panel_url();
+        if ($all !== '') echo '<p data-bhc-notes-all><a href="' . esc_url($all) . '">' . BHC_Words::e('notes.see_all') . '</a></p>';
         echo '</div>';
         return (string) ob_get_clean();
     }

@@ -1,0 +1,66 @@
+/* Account page -> My Notes (BHC_Notes::render_panel): every note, by course and lesson. */
+.bhc-notes-panel-intro {
+    margin: 0 0 20px;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhc-notes-course + .bhc-notes-course { margin-top: 32px; }
+.bhc-notes-course > h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-notes-lesson {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: 10px;
+    background: var(--bh-surface, #16131b);
+}
+.bhc-notes-lesson > h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+.bhc-notes-lesson > h3 a {
+    color: var(--bh-text, #f3eef7);
+    text-decoration: none;
+}
+.bhc-notes-lesson > h3 a:hover { color: var(--bh-accent, #5d986b); }
+.bhc-notes-lesson ol {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* Same shape as a note in the lesson: time code on top, the note under it. */
+.bhc-notes-lesson li {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bh-surface-2, #1e1924);
+}
+.bhc-notes-time {
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bh-accent, #5d986b);
+    color: var(--bh-accent-contrast, #0a090c);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+.bhc-notes-time:hover { background: color-mix(in srgb, var(--bh-accent, #5d986b) 82%, #000); }
+.bhc-notes-time:focus-visible {
+    outline: 2px solid var(--bh-accent, #5d986b);
+    outline-offset: 2px;
+}
+.bhc-notes-lesson li p {
+    margin: 0;
+    color: var(--bh-text, #f3eef7);
+    overflow-wrap: anywhere;
+}
+.bhc-notes-date {
+    font-size: 12px;
+    color: var(--bh-text-dim, #b5a5c5);
+}
