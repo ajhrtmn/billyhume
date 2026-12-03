@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.21.2
+ * Version:     0.22.6
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.21.2');
+define('BHC_VER',  '0.22.6');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -127,6 +127,10 @@ add_action('plugins_loaded', function () {
                     'buy_text'        => ['label' => BHC_Words::get('admin.design.sales_buy_text'), 'type' => 'color', 'default' => '#0a090c'],
                     'price_color'     => ['label' => BHC_Words::get('admin.design.sales_price_color'), 'type' => 'color', 'default' => '#5d986b'],
                     'feature_icon_size' => ['label' => BHC_Words::get('admin.design.sales_feature_icon_size'), 'type' => 'size', 'min' => 32, 'max' => 160, 'step' => 2, 'unit' => 'px', 'default' => 64],
+                    'testi_bg'        => ['label' => BHC_Words::get('admin.design.sales_testi_bg'), 'type' => 'color', 'default' => '#1e1924'],
+                    'testi_border'    => ['label' => BHC_Words::get('admin.design.sales_testi_border'), 'type' => 'color', 'default' => '#41704d'],
+                    'testi_text'      => ['label' => BHC_Words::get('admin.design.sales_testi_text'), 'type' => 'color', 'default' => '#f3eef7'],
+                    'testimonial_speed' => ['label' => BHC_Words::get('admin.design.sales_testi_speed'), 'type' => 'size', 'min' => 3, 'max' => 20, 'step' => 1, 'unit' => 's', 'default' => 8],
                     'price_size'      => ['label' => BHC_Words::get('admin.design.sales_price_size'), 'type' => 'size', 'min' => 18, 'max' => 72, 'step' => 1, 'unit' => 'px', 'default' => 40],
                 ],
                 'words' => [

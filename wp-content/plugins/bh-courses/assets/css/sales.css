@@ -7,11 +7,15 @@
     padding: 32px 20px 48px;
     box-sizing: border-box;
     display: grid;
+    /* WHY minmax(0, …) and min-width: 0: otherwise the testimonial row's full width
+       stretches the course box past the page. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
 }
 
 /* One framed box per course. */
 .bhc-sales-course {
+    min-width: 0;
     padding: 32px;
     background: var(--bh-surface, #16131b);
     border: 1px solid var(--bh-border, #332640);
@@ -279,6 +283,122 @@
     font-size: 15px;
     line-height: 1.55;
     color: var(--bh-text-dim, #b5a5c5);
+}
+
+/* Testimonials: one row of boxes drifting slowly left, forever (sales.ts repeats them so the
+   loop is seamless). Hover, focus or tap pauses it and shows the whole testimonial above. */
+.bhc-sales-testimonials {
+    position: relative;
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--bh-border, #332640);
+}
+.bhc-sales-testimonials-heading {
+    margin: 0 0 16px;
+    font-family: var(--bh-font-heading, inherit);
+    font-size: 22px;
+    text-align: center;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-testi-viewport {
+    overflow: hidden;
+    /* Soft fade at both ends so boxes drift in and out rather than being cut. */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+/* WHY margin, not gap: each box carries its own spacing, so two identical runs are exactly
+   half the track and the loop has no hitch. */
+.bhc-testi-track {
+    display: flex;
+    width: max-content;
+    padding: 4px 0;
+    will-change: transform;
+}
+.bhc-sales-testimonials.is-moving .bhc-testi-track {
+    animation: bhc-testi-drift calc(var(--bh-comp-sales_course-testimonial_speed, 8s) * var(--bhc-testi-count, 4)) linear infinite;
+}
+.bhc-sales-testimonials.is-paused .bhc-testi-track,
+.bhc-testi-viewport:hover .bhc-testi-track,
+.bhc-testi-viewport:focus-within .bhc-testi-track { animation-play-state: paused; }
+@keyframes bhc-testi-drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+/* WHY display: block: Automatic.css makes a <figure> holding a <blockquote> a spaced-out
+   flex column, which opened a two-line gap above the name. */
+.bhc-testi {
+    display: block;
+    box-sizing: border-box;
+    flex: 0 0 300px;
+    margin: 0 20px 0 0;
+    padding: 16px 18px;
+    /* Customize -> Course boxes -> Testimonial box colors */
+    border: 1px solid var(--bh-comp-sales_course-testi_border, #41704d);
+    border-radius: 12px;
+    background: var(--bh-comp-sales_course-testi_bg, #1e1924);
+    cursor: default;
+}
+/* Hover/focus: the same green, a step lighter. */
+.bhc-testi:hover,
+.bhc-testi:focus-visible {
+    border-color: color-mix(in srgb, var(--bh-comp-sales_course-testi_border, #41704d) 70%, #fff);
+    outline: none;
+}
+.bhc-testi blockquote { margin: 0 0 6px; }
+/* The box shows the first lines; the pop-up shows it all. */
+.bhc-testi blockquote p {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--bh-comp-sales_course-testi_text, #f3eef7);
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+.bhc-testi figcaption,
+.bhc-testi-pop figcaption {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhc-testi figcaption strong,
+.bhc-testi-pop figcaption strong { color: var(--bh-accent, #5d986b); }
+/* The opened testimonial: same width, padding and color as its box, laid over it
+   (sales.ts lines up the bottoms), so the box seems to grow upward. */
+.bhc-testi-pop {
+    position: absolute;
+    z-index: 5;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 16px 18px;
+    border: 1px solid color-mix(in srgb, var(--bh-comp-sales_course-testi_border, #41704d) 70%, #fff);
+    border-radius: 12px;
+    background: var(--bh-comp-sales_course-testi_bg, #1e1924);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, .45);
+}
+/* WHY: Automatic.css paints any <blockquote> not inside a <figure> (light background,
+   padding, side border); the pop-up's isn't, so undo that here. */
+.bhc-testi-pop blockquote {
+    margin: 0 0 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+.bhc-testi-pop blockquote p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--bh-comp-sales_course-testi_text, #f3eef7);
+}
+/* Reduced motion: no drifting; the row scrolls sideways instead. */
+@media (prefers-reduced-motion: reduce) {
+    .bhc-testi-viewport {
+        overflow-x: auto;
+        mask-image: none;
+    }
 }
 
 /* Cart panel: slides in from the right over a dimmed page. */

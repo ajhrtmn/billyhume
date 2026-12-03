@@ -83,4 +83,119 @@
     document.querySelectorAll('dialog.bhc-cart').forEach(function (d) {
         d.addEventListener('close', function () { d.classList.remove('is-open'); });
     });
+    /* ---------- testimonials: a slow, endless drift; full text on hover, focus or tap ---------- */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /**
+     * Repeats the testimonials until one run is wider than the row, then doubles that run, so
+     * sliding by exactly half (the CSS animation) loops with no visible jump.
+     */
+    function buildDrift(root) {
+        const track = root.querySelector('.bhc-testi-track');
+        const viewport = root.querySelector('.bhc-testi-viewport');
+        if (!track || !viewport)
+            return;
+        track.querySelectorAll('[data-bhc-clone]').forEach(function (c) { c.remove(); });
+        const originals = Array.from(track.children);
+        root.classList.remove('is-moving');
+        if (!originals.length || reduceMotion)
+            return;
+        function clone(el) {
+            const c = el.cloneNode(true);
+            c.dataset.bhcClone = '1';
+            c.setAttribute('aria-hidden', 'true');
+            c.tabIndex = -1;
+            return c;
+        }
+        const runWidth = track.scrollWidth || 1;
+        const repeats = Math.max(1, Math.ceil(viewport.clientWidth / runWidth));
+        for (let r = 1; r < repeats; r++)
+            originals.forEach(function (o) { track.appendChild(clone(o)); });
+        Array.from(track.children).slice(0, originals.length * repeats).forEach(function (o) { track.appendChild(clone(o)); });
+        track.style.setProperty('--bhc-testi-count', String(originals.length * repeats));
+        root.classList.add('is-moving');
+    }
+    function setupTestimonials(root) {
+        const pop = root.querySelector('.bhc-testi-pop');
+        if (!pop)
+            return;
+        let hideTimer = 0;
+        function show(box) {
+            window.clearTimeout(hideTimer);
+            pop.innerHTML = box.innerHTML;
+            pop.hidden = false;
+            root.classList.add('is-paused');
+            const r = root.getBoundingClientRect();
+            const b = box.getBoundingClientRect();
+            // Laid over the box at its width, bottoms lined up, so it grows upward from the box.
+            pop.style.width = b.width + 'px';
+            const h = pop.offsetHeight;
+            const left = Math.min(Math.max(0, b.left - r.left), Math.max(0, r.width - b.width));
+            pop.style.left = left + 'px';
+            pop.style.top = (b.bottom - r.top - h) + 'px';
+        }
+        function hideSoon() {
+            window.clearTimeout(hideTimer);
+            hideTimer = window.setTimeout(function () {
+                pop.hidden = true;
+                root.classList.remove('is-paused');
+            }, 180);
+        }
+        root.addEventListener('mouseover', function (e) {
+            const box = e.target.closest('.bhc-testi');
+            if (box)
+                show(box);
+            else if (e.target.closest('.bhc-testi-pop'))
+                window.clearTimeout(hideTimer);
+        });
+        root.addEventListener('mouseleave', hideSoon);
+        root.addEventListener('mouseout', function (e) {
+            const to = e.relatedTarget;
+            if (!to || !to.closest || !(to.closest('.bhc-testi') || to.closest('.bhc-testi-pop')))
+                hideSoon();
+        });
+        root.addEventListener('focusin', function (e) {
+            const box = e.target.closest('.bhc-testi');
+            if (box)
+                show(box);
+        });
+        root.addEventListener('focusout', hideSoon);
+        // Phones: a tap opens it, a second tap (or a tap elsewhere) closes it.
+        root.addEventListener('click', function (e) {
+            // The opened testimonial covers its box, so tapping it is the "close" tap.
+            if (e.target.closest('.bhc-testi-pop')) {
+                pop.hidden = true;
+                root.classList.remove('is-paused');
+                return;
+            }
+            const box = e.target.closest('.bhc-testi');
+            if (!box)
+                return;
+            if (!pop.hidden && pop.dataset.bhcFor === String(Array.from(box.parentElement.children).indexOf(box))) {
+                pop.hidden = true;
+                root.classList.remove('is-paused');
+            }
+            else {
+                show(box);
+                pop.dataset.bhcFor = String(Array.from(box.parentElement.children).indexOf(box));
+            }
+        });
+        root.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                pop.hidden = true;
+                root.classList.remove('is-paused');
+            }
+        });
+        buildDrift(root);
+        // The Customize preview swaps the testimonials in place and asks for a rebuild.
+        root.addEventListener('bhc:testimonials-changed', function () {
+            pop.hidden = true;
+            buildDrift(root);
+        });
+        let resizeTimer = 0;
+        window.addEventListener('resize', function () {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(function () { buildDrift(root); }, 250);
+        });
+    }
+    document.querySelectorAll('[data-bhc-testimonials]').forEach(setupTestimonials);
 })();

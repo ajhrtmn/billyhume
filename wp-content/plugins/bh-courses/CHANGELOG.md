@@ -2,6 +2,20 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.22.6 - Testimonial boxes back to three lines, with the name right under the text: Automatic.css's flex column and caption margin on a <figure> with a <blockquote> removed.
+
+0.22.5 - Testimonial boxes show one line (two fewer) and always have a darker green border (new border color picker); hover lightens it.
+
+0.22.4 - Opened testimonial no longer shows an empty white block (Automatic.css styles a <blockquote> outside a <figure>; reset inside the pop-up).
+
+0.22.3 - Opened testimonial lies over its box at the same width with the bottoms lined up (grows upward); testimonial box background and text colors in Customize -> Course boxes.
+
+0.22.2 - Testimonials no longer stretch the course box past the page (grid items min-width 0), and the drift loops without a hitch (spacing as each box's margin, so two runs are exactly half the track).
+
+0.22.1 - The testimonial pop-up opens above the box unless the window has no room there.
+
+0.22.0 - Sales Page testimonials at the end of each course box: boxes drift slowly across in an endless loop (repeated so it never jumps), showing the first lines; hover, keyboard focus or a tap pauses the row and shows the whole testimonial. Edited per course in Customize as a list (name, who they are, text) with live preview; drift speed slider under Course boxes. No drift with reduced motion (the row scrolls instead). Included in Copy settings between sites.
+
 0.21.2 - The Sales Page settings (and its logo, purchase, cart and icon pictures) are included in Debug Tools -> Copy settings between sites.
 
 0.21.1 - Billy's own icons (One-time Purchase, Lifetime Access, Money-Back Guarantee) ship in the plugin as the default three icons, replacing the placeholder SVGs.

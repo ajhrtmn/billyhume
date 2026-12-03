@@ -110,7 +110,38 @@ class BHC_Sales_Page {
         $out .= '</div>';
         $out .= self::purchase($course_id);
         $out .= self::features($course_id);
+        $out .= self::testimonials($course_id);
         return $out . '</article>';
+    }
+
+    /** @return array<int, array{name: string, detail: string, text: string}> */
+    public static function testimonial_rows(int $course_id): array {
+        $rows = json_decode((string) (self::course_setting($course_id, 'testimonials') ?? '[]'), true);
+        if (!is_array($rows)) return [];
+        $out = [];
+        foreach ($rows as $r) {
+            if (!is_array($r) || trim((string) ($r['text'] ?? '')) === '') continue;
+            $out[] = ['name' => (string) ($r['name'] ?? ''), 'detail' => (string) ($r['detail'] ?? ''), 'text' => (string) $r['text']];
+        }
+        return $out;
+    }
+
+    /**
+     * Testimonials: boxes drifting slowly across (sales.ts loops them), each showing the first
+     * lines; hovering, focusing or tapping one shows the whole thing. Hidden until one is added.
+     */
+    private static function testimonials(int $course_id): string {
+        $rows = self::testimonial_rows($course_id);
+        $items = '';
+        foreach ($rows as $r) {
+            $items .= '<figure class="bhc-testi" tabindex="0"><blockquote><p>' . nl2br(esc_html($r['text'])) . '</p></blockquote>'
+                . '<figcaption>' . ($r['name'] !== '' ? '<strong>' . esc_html($r['name']) . '</strong>' : '')
+                . ($r['detail'] !== '' ? '<span>' . esc_html($r['detail']) . '</span>' : '') . '</figcaption></figure>';
+        }
+        return '<div class="bhc-sales-testimonials" data-bhc-testimonials' . ($rows ? '' : ' hidden') . '>'
+            . '<h3 class="bhc-sales-testimonials-heading">' . BHC_Words::e('sales.testimonials_heading') . '</h3>'
+            . '<div class="bhc-testi-viewport"><div class="bhc-testi-track">' . $items . '</div></div>'
+            . '<div class="bhc-testi-pop" role="tooltip" hidden></div></div>';
     }
 
     /** The three promises under the purchase area: icon, title, two sentences each. */
@@ -326,6 +357,15 @@ class BHC_Sales_Page {
             }
             self::customize_purchase($add, $key, $section, $course_id);
             self::customize_features($add, $key, $section);
+            if (class_exists('BHY_Customize_List_Control')) {
+                $tfields = [
+                    ['key' => 'name', 'label' => BHC_Words::get('admin.sales.testi_name')],
+                    ['key' => 'detail', 'label' => BHC_Words::get('admin.sales.testi_detail')],
+                    ['key' => 'text', 'label' => BHC_Words::get('admin.sales.testi_text'), 'type' => 'textarea'],
+                ];
+                $add($key . '[testimonials]', ['default' => '[]', 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $tfields), 'transport' => 'postMessage'],
+                    ['label' => BHC_Words::get('admin.sales.testimonials'), 'description' => BHC_Words::get('admin.sales.testimonials_desc'), 'fields' => $tfields, 'add_label' => BHC_Words::get('admin.sales.testi_add')], $section, 'BHY_Customize_List_Control');
+            }
         }
 
         $wp_customize->add_section('bhc_sales_footer', [

@@ -94,6 +94,30 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
             });
         });
 
+        // Same markup as BHC_Sales_Page::testimonials(); sales.ts then rebuilds the drift.
+        api(key + '[testimonials]', function (v) {
+            v.bind(function (json) {
+                const root = box()?.querySelector<HTMLElement>('[data-bhc-testimonials]');
+                const track = root?.querySelector('.bhc-testi-track');
+                if (!root || !track) return;
+                let rows: { name?: string; detail?: string; text?: string }[] = [];
+                try {
+                    const parsed = JSON.parse(json || '[]');
+                    rows = Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return;
+                }
+                rows = rows.filter(function (r) { return (r.text || '').trim() !== ''; });
+                track.innerHTML = rows.map(function (r) {
+                    return '<figure class="bhc-testi" tabindex="0"><blockquote><p>' + esc(r.text || '').replace(/\n/g, '<br>') + '</p></blockquote>'
+                        + '<figcaption>' + (r.name ? '<strong>' + esc(r.name) + '</strong>' : '')
+                        + (r.detail ? '<span>' + esc(r.detail) + '</span>' : '') + '</figcaption></figure>';
+                }).join('');
+                root.hidden = rows.length === 0;
+                root.dispatchEvent(new CustomEvent('bhc:testimonials-changed'));
+            });
+        });
+
         api(key + '[buy_url]', function (v) {
             v.bind(function (url) {
                 const a = box()?.querySelector<HTMLAnchorElement>('.bhc-sales-buy');

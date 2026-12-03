@@ -96,6 +96,32 @@
                 });
             });
         });
+        // Same markup as BHC_Sales_Page::testimonials(); sales.ts then rebuilds the drift.
+        api(key + '[testimonials]', function (v) {
+            v.bind(function (json) {
+                var _a;
+                const root = (_a = box()) === null || _a === void 0 ? void 0 : _a.querySelector('[data-bhc-testimonials]');
+                const track = root === null || root === void 0 ? void 0 : root.querySelector('.bhc-testi-track');
+                if (!root || !track)
+                    return;
+                let rows = [];
+                try {
+                    const parsed = JSON.parse(json || '[]');
+                    rows = Array.isArray(parsed) ? parsed : [];
+                }
+                catch (e) {
+                    return;
+                }
+                rows = rows.filter(function (r) { return (r.text || '').trim() !== ''; });
+                track.innerHTML = rows.map(function (r) {
+                    return '<figure class="bhc-testi" tabindex="0"><blockquote><p>' + esc(r.text || '').replace(/\n/g, '<br>') + '</p></blockquote>'
+                        + '<figcaption>' + (r.name ? '<strong>' + esc(r.name) + '</strong>' : '')
+                        + (r.detail ? '<span>' + esc(r.detail) + '</span>' : '') + '</figcaption></figure>';
+                }).join('');
+                root.hidden = rows.length === 0;
+                root.dispatchEvent(new CustomEvent('bhc:testimonials-changed'));
+            });
+        });
         api(key + '[buy_url]', function (v) {
             v.bind(function (url) {
                 var _a;
