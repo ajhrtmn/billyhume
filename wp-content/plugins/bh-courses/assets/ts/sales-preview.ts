@@ -126,6 +126,29 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
         });
     });
 
+    // Same markup as BHC_Sales_Page::faq(); answers as plain paragraphs (links appear after saving).
+    api(data.option + '[faq]', function (v) {
+        v.bind(function (json) {
+            const root = document.querySelector<HTMLElement>('[data-bhc-faq]');
+            const list = root?.querySelector('.bhc-faq-list');
+            if (!root || !list) return;
+            let rows: { q?: string; a?: string }[] = [];
+            try {
+                const parsed = JSON.parse(json || '[]');
+                rows = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return;
+            }
+            rows = rows.filter(function (r) { return (r.q || '').trim() !== ''; });
+            list.innerHTML = rows.map(function (r) {
+                const paras = (r.a || '').split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+                return '<details class="bhc-faq-item"><summary><span class="bhc-faq-icon" aria-hidden="true">?</span>'
+                    + '<span class="bhc-faq-q">' + esc(r.q || '') + '</span></summary><div class="bhc-faq-a">' + paras + '</div></details>';
+            }).join('');
+            root.hidden = rows.length === 0;
+        });
+    });
+
     api(data.option + '[footer_copyright]', function (v) {
         v.bind(function (text) {
             const el = document.querySelector('.bhc-site-footer-inner > span');

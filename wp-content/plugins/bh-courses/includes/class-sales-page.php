@@ -93,8 +93,39 @@ class BHC_Sales_Page {
         echo '<div class="bhc-sales">';
         if (!$ids) echo '<p class="bhc-empty">' . BHC_Words::e('sales.no_courses') . '</p>';
         foreach ($ids as $course_id) echo self::render_course($course_id);
+        echo self::faq();
         echo '</div>';
         return (string) ob_get_clean();
+    }
+
+    /** @return array<int, array{q: string, a: string}> the Customizer list, or Billy's questions in words.php until it's edited */
+    public static function faq_rows(): array {
+        $saved = self::settings()['faq'] ?? null;
+        $rows = is_string($saved) ? json_decode($saved, true) : null;
+        if (!is_array($rows)) {
+            $rows = [];
+            for ($i = 1; $i <= 9; $i++) $rows[] = ['q' => BHC_Words::get('sales.faq' . $i . '_q'), 'a' => BHC_Words::get('sales.faq' . $i . '_a')];
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            if (is_array($r) && trim((string) ($r['q'] ?? '')) !== '') $out[] = ['q' => (string) $r['q'], 'a' => (string) ($r['a'] ?? '')];
+        }
+        return $out;
+    }
+
+    /** FAQ under all the course boxes: a ? in a circle beside each question; click to open the answer. */
+    private static function faq(): string {
+        $rows = self::faq_rows();
+        $items = '';
+        foreach ($rows as $r) {
+            $items .= '<details class="bhc-faq-item"><summary><span class="bhc-faq-icon" aria-hidden="true">?</span>'
+                . '<span class="bhc-faq-q">' . esc_html($r['q']) . '</span></summary>'
+                . '<div class="bhc-faq-a">' . wpautop(make_clickable(esc_html($r['a']))) . '</div></details>';
+        }
+        // <div role="region">, not <section>: Automatic.css pads every <section> (CLAUDE.md rule 10).
+        return '<div class="bhc-sales-faq" role="region" data-bhc-faq aria-labelledby="bhc-faq-title"' . ($rows ? '' : ' hidden') . '>'
+            . '<h2 class="bhc-sales-faq-heading" id="bhc-faq-title">' . BHC_Words::e('sales.faq_heading') . '</h2>'
+            . '<div class="bhc-faq-list">' . $items . '</div></div>';
     }
 
     private static function render_course(int $course_id): string {
@@ -366,6 +397,16 @@ class BHC_Sales_Page {
                 $add($key . '[testimonials]', ['default' => '[]', 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $tfields), 'transport' => 'postMessage'],
                     ['label' => BHC_Words::get('admin.sales.testimonials'), 'description' => BHC_Words::get('admin.sales.testimonials_desc'), 'fields' => $tfields, 'add_label' => BHC_Words::get('admin.sales.testi_add')], $section, 'BHY_Customize_List_Control');
             }
+        }
+
+        $wp_customize->add_section('bhc_sales_faq', [
+            'title' => BHC_Words::get('admin.sales.faq'), 'description' => BHC_Words::get('admin.sales.faq_desc'),
+            'panel' => 'bhy_area_sales', 'priority' => 80,
+        ]);
+        if (class_exists('BHY_Customize_List_Control')) {
+            $ffields = [['key' => 'q', 'label' => BHC_Words::get('admin.sales.faq_q')], ['key' => 'a', 'label' => BHC_Words::get('admin.sales.faq_a'), 'type' => 'textarea']];
+            $add('[faq]', ['default' => (string) wp_json_encode(self::faq_rows()), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $ffields), 'transport' => 'postMessage'],
+                ['label' => BHC_Words::get('admin.sales.faq_list'), 'fields' => $ffields, 'add_label' => BHC_Words::get('admin.sales.faq_add')], 'bhc_sales_faq', 'BHY_Customize_List_Control');
         }
 
         $wp_customize->add_section('bhc_sales_footer', [

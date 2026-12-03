@@ -520,6 +520,86 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
     text-decoration: none;
 }
 
+/* FAQ under all the course boxes: framed like a course box; a ? in a circle beside each
+   question, which opens its answer below (native <details>, no script). */
+.bhc-sales-faq {
+    min-width: 0;
+    padding: 32px;
+    background: var(--bh-surface, #16131b);
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: var(--bh-comp-sales_course-radius, 16px);
+}
+.bhc-sales-faq-heading {
+    margin: 0 0 16px;
+    font-family: var(--bh-font-heading, inherit);
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-faq-item + .bhc-faq-item { border-top: 1px solid var(--bh-border, #332640); }
+.bhc-faq-item > summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    list-style: none;
+    cursor: pointer;
+}
+.bhc-faq-item > summary::-webkit-details-marker { display: none; }
+/* Arrow at the right that turns when the answer is open. */
+.bhc-faq-item > summary::after {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    margin: 0 4px 0 auto;
+    border-right: 2px solid var(--bh-text-dim, #b5a5c5);
+    border-bottom: 2px solid var(--bh-text-dim, #b5a5c5);
+    content: "";
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+.bhc-faq-item[open] > summary::after { transform: rotate(-135deg); }
+.bhc-faq-icon {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--bh-accent, #5d986b);
+    border-radius: 50%;
+    color: var(--bh-accent, #5d986b);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+}
+.bhc-faq-item[open] .bhc-faq-icon {
+    background: var(--bh-accent, #5d986b);
+    color: var(--bh-accent-contrast, #0a090c);
+}
+.bhc-faq-q {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-faq-item > summary:hover .bhc-faq-q { color: var(--bh-accent, #5d986b); }
+.bhc-faq-item > summary:focus-visible {
+    outline: 2px solid var(--bh-accent, #5d986b);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+/* Answer lines up with the question text, not the circle. */
+.bhc-faq-a {
+    padding: 0 0 16px 42px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhc-faq-a p { margin: 0 0 .8em; }
+.bhc-faq-a p:last-child { margin-bottom: 0; }
+.bhc-faq-a a { color: var(--bh-accent, #5d986b); }
+
 /* Phones and narrow screens: trailer first, then the text. */
 @media (max-width: 900px) {
     .bhc-sales-top {
@@ -546,10 +626,13 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
 }
 @media (prefers-reduced-motion: reduce) {
     dialog.bhc-cart[open] { animation: none; }
+    .bhc-faq-item > summary::after { transition: none; }
 }
 @media (max-width: 600px) {
     .bhc-sales { padding: 20px 16px 32px; }
-    .bhc-sales-course { padding: 20px; }
+    .bhc-sales-course,
+    .bhc-sales-faq { padding: 20px; }
+    .bhc-faq-a { padding-left: 0; }
 }
 
 /* Footer on the Sales Page and every course, lesson and account page. */

@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.23.0 - Sales Page FAQ under all the course boxes: a ? in a circle beside each question, click to open the answer (native <details>). Billy's nine questions ship in words.php as the default; Customize -> Sales Page -> FAQ edits, reorders, adds or removes them with live preview. Included in Copy settings between sites.
+
 0.22.6 - Testimonial boxes back to three lines, with the name right under the text: Automatic.css's flex column and caption margin on a <figure> with a <blockquote> removed.
 
 0.22.5 - Testimonial boxes show one line (two fewer) and always have a darker green border (new border color picker); hover lightens it.
