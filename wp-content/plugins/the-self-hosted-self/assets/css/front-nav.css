@@ -212,6 +212,13 @@ body.admin-bar.bh-standalone .bh-eco-nav { margin-top: 32px; }
     align-items: center;
 }
 .bh-eco-nav-extra a { display: block; }
+/* With something in the slot, a 3-column grid keeps it in the true middle of the bar. */
+.bh-eco-nav-inner:has(.bh-eco-nav-extra) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+}
+.bh-eco-nav-inner:has(.bh-eco-nav-extra) .bh-eco-nav-home { justify-self: start; }
+.bh-eco-nav-inner:has(.bh-eco-nav-extra) .bh-eco-nav-links { justify-self: end; }
 .bh-eco-nav-extra img {
     display: block;
     width: auto;
@@ -265,5 +272,6 @@ body.admin-bar.bh-standalone .bh-eco-nav { margin-top: 32px; }
         margin-left: 0;
         width: 100%;
     }
+    .bh-eco-nav-inner:has(.bh-eco-nav-extra) .bh-eco-nav-links { grid-column: 1 / -1; }
     .bh-eco-nav-link { padding: 6px 10px; }
 }

@@ -2,6 +2,14 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.27.1 - Lesson page: the "← Course Home" link is 17px (1 bigger than the sidebar's Lessons heading, which is unchanged). My Notes course logo 216px wide (was 240).
+
+0.27.0 - Course page: a course with a logo shows it at the top instead of the cover photo and title (the photo stays saved as the featured image). The difficulty tag (e.g. "Advanced") no longer shows on the course page or course cards; the setting is still on the course edit screen.
+
+0.26.2 - Billy's corrected bar logo (V2, 907x211) replaces course-logo-low-end-theory-nav.png.
+
+0.26.1 - Billy's bar version of the Low End Theory logo (no tagline) ships as course-logo-low-end-theory-nav.png; used in the top bar and as the course heading on My Notes, now 240px wide (was 320).
+
 0.26.0 - The course logo shows in the top bar on the course's lessons and its Downloads page, linking to the course (not on the Sales Page or course page). On Account -> My Notes it replaces each course's name above its notes instead. A bar-only version can be added as assets/img/course-logo-<slug>-nav.png; until then the main logo is used.
 
 0.25.0 - Sales Page course boxes can show a logo instead of the title text: Billy's Low End Theory logo ships as assets/img/course-logo-low-end-theory.png (any course with a course-logo-<slug>.png gets one), replaceable per course with Customize -> Title logo; width slider under Course boxes. The logo's alt text is the course name, so the heading still reads as text. Title logos are included in Copy settings between sites.

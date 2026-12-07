@@ -126,7 +126,6 @@ class BHC_Render_Catalog {
     private static function render_course_card(\WP_Post $course, int $uid): string {
         $locked = !BHC_Gate::user_can_access_course($uid, $course->ID);
         $percent = $uid ? BHC_Progress::course_percent($uid, $course->ID) : 0;
-        $difficulty_label = BHC_PostTypes::difficulty_label($course->ID);
         $instructor = BHC_PostTypes::instructor($course->ID);
         $lesson_count = BHC_PostTypes::lesson_count($course->ID);
 
@@ -163,7 +162,6 @@ class BHC_Render_Catalog {
         }
 
         echo '<div class="bhc-card-meta">';
-        if ($difficulty_label) echo '<span class="bh-badge bhc-badge bhc-badge-difficulty bhc-difficulty-' . esc_attr(BHC_PostTypes::difficulty($course->ID)) . '">' . esc_html($difficulty_label) . '</span>';
         echo '<span class="bhc-card-lesson-count">' . (int) $lesson_count . ' lesson' . ($lesson_count === 1 ? '' : 's') . '</span>';
         echo $buy_once_badge;
         if (class_exists('BHC_Reviews') && BHC_Reviews::enabled_for($course->ID)) {

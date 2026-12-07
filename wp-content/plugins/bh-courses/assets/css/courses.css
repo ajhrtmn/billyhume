@@ -835,6 +835,21 @@ a.bhc-pagination-number:hover {
     height: 320px;
     object-fit: cover;
 }
+/* Course logo in place of the cover photo. */
+.bhc-course-hero.bhc-course-hero-logo {
+    min-height: 0;
+    padding: 36px 24px;
+    display: flex;
+    justify-content: center;
+    background: var(--bh-surface, #16131b);
+}
+.bhc-course-hero.bhc-course-hero-logo .bhc-course-title { margin: 0; }
+.bhc-course-hero.bhc-course-hero-logo img {
+    width: 560px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
 /* Same waveform-over-gradient placeholder as the catalog card, for courses without a cover. */
 .bhc-course-hero-placeholder {
     background-image:
@@ -1126,6 +1141,7 @@ a.bhc-pagination-number:hover {
     box-sizing: border-box;
 }
 .bhc-lesson-breadcrumb a {
+    font-size: 17px; /* 1px bigger than the sidebar's "Lessons" heading */
     font-weight: 600;
     color: var(--bh-text);
 }

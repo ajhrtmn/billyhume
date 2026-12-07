@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.27.1 - Top bar: whatever fills the extra slot (e.g. a course logo) sits centered in the bar; on phones the links wrap to a row beneath.
+
 3.27.0 - Top bar: a slot after the home link that plugins can fill (bh_eco_nav_extra), with a Course logo height setting (default 40px).
 
 3.26.1 - Account page icons: Lucide pencil for dashicons-edit (bh-courses' My Notes tab), instead of a filled square.

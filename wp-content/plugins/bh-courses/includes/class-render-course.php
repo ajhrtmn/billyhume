@@ -8,7 +8,6 @@ if (!defined('ABSPATH')) exit;
  */
 class BHC_Render_Course {
     private static function render_course_header(int $course_id, int $uid, bool $locked): string {
-        $difficulty_label = BHC_PostTypes::difficulty_label($course_id);
         $instructor = BHC_PostTypes::instructor($course_id);
         $lesson_count = BHC_PostTypes::lesson_count($course_id);
         $duration = BHC_PostTypes::duration_note($course_id);
@@ -16,17 +15,22 @@ class BHC_Render_Course {
         $topics = get_the_terms($course_id, 'bhc_course_topic');
 
         $has_cover = has_post_thumbnail($course_id);
+        // A course with its own logo shows that instead of the cover photo (the photo stays saved).
+        $logo = class_exists('BHC_Sales_Page') ? BHC_Sales_Page::logo_img($course_id) : '';
 
         ob_start();
         echo '<div class="bhc-course-header">';
-        // Every course gets the hero; no cover means the catalog's gradient placeholder.
-        echo '<div class="bhc-course-hero' . ($has_cover ? '' : ' bhc-course-hero-placeholder') . '">';
-        if ($has_cover) echo get_the_post_thumbnail($course_id, 'large');
-        echo '<div class="bhc-course-hero-scrim"><div class="bhc-course-hero-content">';
-        echo '<h1 class="bhc-course-title">' . esc_html(get_the_title($course_id)) . '</h1>';
-        if ($difficulty_label) echo '<span class="bh-badge bhc-badge bhc-badge-difficulty bhc-difficulty-' . esc_attr(BHC_PostTypes::difficulty($course_id)) . '">' . esc_html($difficulty_label) . '</span>';
-        echo '</div></div>';
-        echo '</div>';
+        if ($logo !== '') {
+            echo '<div class="bhc-course-hero bhc-course-hero-logo"><h1 class="bhc-course-title">' . $logo . '</h1></div>';
+        } else {
+            // Every course gets the hero; no cover means the catalog's gradient placeholder.
+            echo '<div class="bhc-course-hero' . ($has_cover ? '' : ' bhc-course-hero-placeholder') . '">';
+            if ($has_cover) echo get_the_post_thumbnail($course_id, 'large');
+            echo '<div class="bhc-course-hero-scrim"><div class="bhc-course-hero-content">';
+            echo '<h1 class="bhc-course-title">' . esc_html(get_the_title($course_id)) . '</h1>';
+            echo '</div></div>';
+            echo '</div>';
+        }
 
         // Instructor row, only when there is one.
         if ($instructor) {
