@@ -28,7 +28,7 @@ class BHC_Sales_Page {
         $sources = is_array($sources) ? $sources : [];
         $sources['sales'] = [
             'label' => BHC_Words::get('admin.sales.transfer_label'), 'option' => self::OPTION,
-            'image_paths' => ['header_logo', 'courses.*.purchase_image', 'courses.*.cart_image', 'courses.*.feature1_icon', 'courses.*.feature2_icon', 'courses.*.feature3_icon'],
+            'image_paths' => ['header_logo', 'courses.*.title_logo', 'courses.*.purchase_image', 'courses.*.cart_image', 'courses.*.feature1_icon', 'courses.*.feature2_icon', 'courses.*.feature3_icon'],
         ];
         return $sources;
     }
@@ -133,7 +133,7 @@ class BHC_Sales_Page {
         $out = '<article class="bhc-sales-course" id="' . esc_attr(self::anchor($course_id)) . '" data-bhc-sales-course="' . $course_id . '">';
         // The contents sit outside the text column so, opened, they can span the whole box.
         $out .= '<div class="bhc-sales-top"><div class="bhc-sales-info">';
-        $out .= '<div class="bhc-sales-head"><h2 class="bhc-sales-title">' . esc_html(get_the_title($course_id)) . '</h2>';
+        $out .= '<div class="bhc-sales-head">' . self::title($course_id);
         $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url(self::buy_url($course_id)) . '">' . BHC_Words::e('sales.buy_now') . '</a></div>';
         $out .= '<div class="bhc-sales-desc">' . self::description($course_id) . '</div>';
         $out .= '</div>';
@@ -264,6 +264,29 @@ class BHC_Sales_Page {
         return $out;
     }
 
+    /**
+     * The course title: its logo when there is one (the Customize "Title logo", else a file
+     * shipped as assets/img/course-logo-<slug>.png), otherwise plain text. The logo's alt text
+     * is the course name, so the heading still reads "Low End Theory" to search engines and
+     * screen readers.
+     */
+    private static function title(int $course_id): string {
+        $name = get_the_title($course_id);
+        $chosen = (int) self::course_setting($course_id, 'title_logo');
+        $img = $chosen ? (string) wp_get_attachment_image($chosen, 'large', false, ['alt' => $name]) : '';
+        if ($img === '') {
+            $file = 'assets/img/course-logo-' . sanitize_file_name(self::anchor($course_id)) . '.png';
+            if (file_exists(BHC_PATH . $file)) {
+                $size = @getimagesize(BHC_PATH . $file); // width/height so the page doesn't jump as it loads
+                $dims = $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '';
+                $img = '<img src="' . esc_url(BHC_URL . $file) . '?ver=' . BHC_VER . '" alt="' . esc_attr($name) . '"' . $dims . '>';
+            }
+        }
+        return $img !== ''
+            ? '<h2 class="bhc-sales-title bhc-sales-title-logo">' . $img . '</h2>'
+            : '<h2 class="bhc-sales-title">' . esc_html($name) . '</h2>';
+    }
+
     /** The course box's jump-to name: its slug (e.g. low-end-theory). */
     public static function anchor(int $course_id): string {
         return (string) get_post_field('post_name', $course_id) ?: 'course-' . $course_id;
@@ -385,6 +408,8 @@ class BHC_Sales_Page {
                 'description' => BHC_Words::get('admin.sales.course_section_desc', ['link' => self::anchor_url($course_id)]),
                 'panel' => 'bhy_area_sales', 'priority' => $priority++,
             ]);
+            $add($key . '[title_logo]', ['default' => 0, 'sanitize_callback' => 'absint'],
+                ['label' => BHC_Words::get('admin.sales.title_logo'), 'description' => BHC_Words::get('admin.sales.title_logo_desc'), 'mime_type' => 'image'], $section, 'WP_Customize_Media_Control');
             $add($key . '[trailer]', ['default' => '', 'sanitize_callback' => fn($v) => preg_replace('/[^a-f0-9-]/i', '', trim((string) $v))],
                 ['label' => BHC_Words::get('admin.sales.trailer'), 'description' => BHC_Words::get('admin.sales.trailer_desc'), 'type' => 'text'], $section);
             $add($key . '[buy_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw', 'transport' => 'postMessage'],

@@ -92,6 +92,14 @@
 .bhc-sales-buy.bhc-btn:hover {
     background: color-mix(in srgb, var(--bh-comp-sales_course-buy_bg, var(--bh-accent, #5d986b)) 82%, #000);
 }
+/* A course logo in place of the title (BHC_Sales_Page::title()). */
+.bhc-sales-title-logo { line-height: 0; }
+.bhc-sales-title-logo img {
+    display: block;
+    width: var(--bh-comp-sales_course-title_logo_width, 420px);
+    max-width: 100%;
+    height: auto;
+}
 .bhc-sales-desc {
     color: var(--bh-text, #f3eef7);
     line-height: 1.6;

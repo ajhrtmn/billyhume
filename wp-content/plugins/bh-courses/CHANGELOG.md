@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.25.0 - Sales Page course boxes can show a logo instead of the title text: Billy's Low End Theory logo ships as assets/img/course-logo-low-end-theory.png (any course with a course-logo-<slug>.png gets one), replaceable per course with Customize -> Title logo; width slider under Course boxes. The logo's alt text is the course name, so the heading still reads as text. Title logos are included in Copy settings between sites.
+
 0.24.4 - Jump-to links land 24px below the top (beats Automatic.css's [id] scroll offset).
 
 0.24.3 - Each Sales Page course box has a jump-to address (/courses/#<course-slug>, e.g. #low-end-theory), shown in its Customize section, for short course domains to redirect to.
