@@ -206,6 +206,18 @@ body.admin-bar.bh-standalone .bh-eco-nav { margin-top: 32px; }
 }
 .bh-eco-nav-home:hover,
 .bh-eco-nav-home:focus-visible { color: var(--bh-text, #EDDFCB); }
+/* Extra slot after the home link (bh_eco_nav_extra), e.g. a course logo. */
+.bh-eco-nav-extra {
+    display: inline-flex;
+    align-items: center;
+}
+.bh-eco-nav-extra a { display: block; }
+.bh-eco-nav-extra img {
+    display: block;
+    width: auto;
+    max-width: 60vw;
+    height: var(--bh-comp-eco_nav-course_logo_height, 40px);
+}
 .bh-eco-nav-arrow {
     font-size: 15px;
     line-height: 1;

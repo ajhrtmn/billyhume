@@ -257,6 +257,7 @@ return [
     'admin.eco_nav.description'                              => 'The bar across the top of the course, lesson, contest and account pages, with your logo and the Courses / Support / Account links.',
     'admin.eco_nav.bg'                                       => 'Background color',
     'admin.eco_nav.logo_height'                              => 'Logo height',
+    'admin.eco_nav.course_logo_height'                       => 'Course logo height (on lessons, My Notes and Downloads)',
     'admin.customize_richtext.line_spacing'                  => 'Line spacing',
     'admin.customize_richtext.tight'                         => 'Tight',
     'admin.customize_richtext.normal'                        => 'Normal',

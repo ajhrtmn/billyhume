@@ -159,7 +159,11 @@ class BHC_Notes {
         }
         echo '<div class="bhc-notes-panel">';
         foreach ($all as $course_id => $lessons) {
-            echo '<div class="bhc-notes-course"><h2>' . esc_html($course_id ? get_the_title((int) $course_id) : BHC_Words::get('notes.panel_other')) . '</h2>';
+            // The course's logo stands in for its name when it has one (alt text keeps the name).
+            $logo = ($course_id && class_exists('BHC_Sales_Page')) ? BHC_Sales_Page::logo_img((int) $course_id) : '';
+            echo '<div class="bhc-notes-course">' . ($logo !== ''
+                ? '<h2 class="bhc-notes-course-logo">' . $logo . '</h2>'
+                : '<h2>' . esc_html($course_id ? get_the_title((int) $course_id) : BHC_Words::get('notes.panel_other')) . '</h2>');
             foreach ($lessons as $lesson_id => $notes) {
                 $url = (string) get_permalink($lesson_id);
                 echo '<div class="bhc-notes-lesson"><h3><a href="' . esc_url($url) . '">' . esc_html(get_the_title($lesson_id)) . '</a></h3><ol>';

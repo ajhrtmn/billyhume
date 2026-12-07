@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.27.0 - Top bar: a slot after the home link that plugins can fill (bh_eco_nav_extra), with a Course logo height setting (default 40px).
+
 3.26.1 - Account page icons: Lucide pencil for dashicons-edit (bh-courses' My Notes tab), instead of a filled square.
 
 3.26.0 - Debug Tools -> Copy settings between sites (`OUS_Settings_Transfer`, shown without developer mode, allowed on the live site): download the settings kept in the database (wording changes, Design Suite, and anything plugins add through `bh_settings_transfer`) together with the pictures they use, and upload that file on another site. Pictures are added to its Media Library and re-linked; strings are cleaned on import; one Undo restores the previous values.

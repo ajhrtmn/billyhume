@@ -102,6 +102,9 @@ class OUS_MenuSync {
         $brand = (string) apply_filters('bh_eco_nav_brand', '');
         echo '<a class="bh-eco-nav-home' . ($brand !== '' ? ' bh-eco-nav-has-logo' : '') . '" href="' . esc_url(home_url('/')) . '" rel="home">'
             . ($brand !== '' ? wp_kses_post($brand) : '<span class="bh-eco-nav-arrow" aria-hidden="true">&larr;</span> ' . esc_html(get_bloginfo('name'))) . '</a>';
+        // A plugin can add something beside it for this page (bh-courses: the course's logo on its lessons).
+        $extra = (string) apply_filters('bh_eco_nav_extra', '');
+        if ($extra !== '') echo '<span class="bh-eco-nav-extra">' . wp_kses_post($extra) . '</span>';
         if ($items) {
             echo '<span class="bh-eco-nav-links">';
             foreach ($items as $it) {

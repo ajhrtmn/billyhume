@@ -2,14 +2,14 @@
 /**
  * Plugin Name: Site Core (The Self-Hosted Self)
  * Description: The required base for Billy Hume's site: accounts and the member portal, the Design Suite (colors, fonts, spacing), Debug Tools, logs, tests, email, background jobs and GitHub Updates. The Courses, Contests, Sales, Support, People and Mailing-list plugins all build on it.
- * Version:     3.26.1
+ * Version:     3.27.0
  * Requires PHP: 8.2
  */
 if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('OUS_VER', '3.26.1');
+define('OUS_VER', '3.27.0');
 
 define('OUS_PATH', plugin_dir_path(__FILE__));
 define('OUS_URL',  plugin_dir_url(__FILE__));
@@ -88,6 +88,7 @@ add_filter('bhy_style_component_tokens', function ($components) {
         'tokens' => [
             'bg'          => ['label' => OUS_Words::get('admin.eco_nav.bg'), 'type' => 'color', 'default' => '#08070a'],
             'logo_height' => ['label' => OUS_Words::get('admin.eco_nav.logo_height'), 'type' => 'size', 'min' => 20, 'max' => 90, 'step' => 1, 'unit' => 'px', 'default' => 36],
+            'course_logo_height' => ['label' => OUS_Words::get('admin.eco_nav.course_logo_height'), 'type' => 'size', 'min' => 20, 'max' => 90, 'step' => 1, 'unit' => 'px', 'default' => 40],
         ],
     ];
     return $components;

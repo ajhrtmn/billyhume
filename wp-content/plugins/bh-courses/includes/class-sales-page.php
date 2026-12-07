@@ -14,6 +14,7 @@ class BHC_Sales_Page {
         add_action('customize_preview_init', [self::class, 'enqueue_preview']);
         add_filter('bh_eco_nav_brand', [self::class, 'nav_logo']);
         add_filter('bh_eco_nav_items', [self::class, 'nav_items']);
+        add_filter('bh_eco_nav_extra', [self::class, 'nav_course_logo']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue']);
         add_action('wp_footer', [self::class, 'render_footer'], 5);
         add_filter('bh_settings_transfer', [self::class, 'transfer_source']);
@@ -272,19 +273,47 @@ class BHC_Sales_Page {
      */
     private static function title(int $course_id): string {
         $name = get_the_title($course_id);
-        $chosen = (int) self::course_setting($course_id, 'title_logo');
-        $img = $chosen ? (string) wp_get_attachment_image($chosen, 'large', false, ['alt' => $name]) : '';
-        if ($img === '') {
-            $file = 'assets/img/course-logo-' . sanitize_file_name(self::anchor($course_id)) . '.png';
-            if (file_exists(BHC_PATH . $file)) {
-                $size = @getimagesize(BHC_PATH . $file); // width/height so the page doesn't jump as it loads
-                $dims = $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '';
-                $img = '<img src="' . esc_url(BHC_URL . $file) . '?ver=' . BHC_VER . '" alt="' . esc_attr($name) . '"' . $dims . '>';
-            }
-        }
+        $img = self::logo_img($course_id);
         return $img !== ''
             ? '<h2 class="bhc-sales-title bhc-sales-title-logo">' . $img . '</h2>'
             : '<h2 class="bhc-sales-title">' . esc_html($name) . '</h2>';
+    }
+
+    /** The course's logo as an <img> (Customize "Title logo", else the shipped file), or ''. */
+    public static function logo_img(int $course_id, string $variant = ''): string {
+        $name = get_the_title($course_id);
+        $chosen = $variant === '' ? (int) self::course_setting($course_id, 'title_logo') : 0;
+        if ($chosen) {
+            $img = (string) wp_get_attachment_image($chosen, 'large', false, ['alt' => $name]);
+            if ($img !== '') return $img;
+        }
+        $base = 'assets/img/course-logo-' . sanitize_file_name(self::anchor($course_id));
+        $file = $base . ($variant !== '' ? '-' . $variant : '') . '.png';
+        if (!file_exists(BHC_PATH . $file)) {
+            if ($variant === '') return '';
+            return self::logo_img($course_id); // no bar version yet: use the main logo
+        }
+        $size = @getimagesize(BHC_PATH . $file); // width/height so the page doesn't jump as it loads
+        $dims = $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '';
+        return '<img src="' . esc_url(BHC_URL . $file) . '?ver=' . BHC_VER . '" alt="' . esc_attr($name) . '"' . $dims . '>';
+    }
+
+    /**
+     * The course logo in the top bar, linking to the course, on the course's lessons, its
+     * Downloads page (not the Sales Page, the course page or My Notes, which shows it per course).
+     */
+    public static function nav_course_logo(string $html): string {
+        $course_id = self::bar_course();
+        if (!$course_id) return $html;
+        $img = self::logo_img($course_id, 'nav'); // course-logo-<slug>-nav.png if there is one
+        return $img === '' ? $html : $html . '<a href="' . esc_url((string) get_permalink($course_id)) . '" class="bh-eco-nav-course">' . $img . '</a>';
+    }
+
+    /** Which course's logo the top bar shows on this page; 0 for none. */
+    private static function bar_course(): int {
+        if (is_singular('bh_lesson')) return BHC_PostTypes::course_for_lesson((int) get_queried_object_id());
+        if (is_singular('bh_course') && class_exists('BHC_Downloads') && BHC_Downloads::is_requested()) return (int) get_queried_object_id();
+        return 0;
     }
 
     /** The course box's jump-to name: its slug (e.g. low-end-theory). */
