@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.28.0 - Sales Page loads the fonts picked with the text boxes' new Font menu (only those used; all of them while editing in Customize).
+
 0.27.1 - Lesson page: the "← Course Home" link is 17px (1 bigger than the sidebar's Lessons heading, which is unchanged). My Notes course logo 216px wide (was 240).
 
 0.27.0 - Course page: a course with a logo shows it at the top instead of the cover photo and title (the photo stays saved as the featured image). The difficulty tag (e.g. "Advanced") no longer shows on the course page or course cards; the setting is still on the course edit screen.

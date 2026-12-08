@@ -885,6 +885,39 @@ class BHY_Style {
         return 'https://fonts.googleapis.com/css2?' . implode('&', array_map(fn($p) => 'family=' . $p, array_keys($params))) . '&display=swap';
     }
 
+    /**
+     * The text editor's Font menu: label => CSS font-family, the curated fonts only, so
+     * whatever is picked can be loaded. "Site font" (inherit) undoes a pick.
+     * @return array<string, string>
+     */
+    public static function editor_font_menu(): array {
+        $menu = [OUS_Words::get('admin.customize_richtext.site_font') => 'inherit'];
+        foreach (self::FONT_OPTIONS as $name => $param) {
+            if ($param === null) continue;
+            $generic = $name === 'Playfair Display' ? 'serif' : ($name === 'Roboto Mono' ? 'monospace' : 'sans-serif');
+            $menu[$name] = "'" . $name . "', " . $generic;
+        }
+        return $menu;
+    }
+
+    /**
+     * Google Fonts URL for the curated fonts named in font-family styles inside $text
+     * (rich text, or a JSON-encoded option holding it); '' when none.
+     */
+    public static function fonts_url_for_text(string $text): string {
+        // WHY: saving stores quotes as &#039;, whose ';' would cut the name short.
+        $text = html_entity_decode($text, ENT_QUOTES);
+        if (!preg_match_all('/font-family:\s*([^;"\\\\]+)/i', $text, $m)) return '';
+        $params = [];
+        foreach ($m[1] as $value) {
+            foreach (self::FONT_OPTIONS as $name => $param) {
+                if ($param !== null && stripos($value, $name) !== false) $params[$param] = true;
+            }
+        }
+        if (!$params) return '';
+        return 'https://fonts.googleapis.com/css2?' . implode('&', array_map(fn($p) => 'family=' . $p, array_keys($params))) . '&display=swap';
+    }
+
     // All curated fonts at once; gallery preview only, never seen by visitors.
     public static function preview_all_fonts_url(): string {
         $params = array_filter(self::FONT_OPTIONS);
