@@ -52,7 +52,9 @@
 .bhc-sales-toc {
     grid-column: 1;
     grid-row: 2;
-    border: 1px solid var(--bh-border, #332640);
+    /* 2px and a lighter edge than other boxes so it reads as something to click; brightens on hover. */
+    border: 2px solid color-mix(in srgb, var(--bh-border, #332640) 60%, var(--bh-text, #f3eef7));
+    transition: border-color .15s ease;
     border-radius: 10px;
     background: var(--bh-surface-2, #1e1924);
 }
@@ -107,6 +109,8 @@
 .bhc-sales-desc > :first-child { margin-top: 0; }
 .bhc-sales-desc p { margin: 0 0 .8em; }
 
+.bhc-sales-toc:hover,
+.bhc-sales-toc:has(> summary:focus-visible) { border-color: var(--bh-comp-sales_course-buy_bg, #5d986b); }
 .bhc-sales-toc > summary {
     padding: 12px 16px;
     font-weight: 600;

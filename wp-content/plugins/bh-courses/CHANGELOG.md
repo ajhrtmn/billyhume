@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.29.1 - Sales Page "What's in it?" box: 2px lighter border, turning the Buy Now color on hover, so it reads as clickable.
+
 0.29.0 - Sales Page: Page width slider (Customize -> Sales Page -> Course boxes, 1000-1600px, default 1600). Course title and Buy Now centred over the text column at any width. The top bar and footer follow it on the Sales Page only (body class bhc-sales-page-body); lesson pages stay 1200px. The course-site footer (copyright and links) now actually shows: it is marked data-bh-keep so core no longer hides it with the theme footer.
 
 0.28.1 - Sales Page "What's in it?": each chapter's description opens and closes on its own (click the title; one open at a time) instead of all showing at once.
