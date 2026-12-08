@@ -129,8 +129,30 @@
 .bhc-sales-toc li { padding: 8px 0; }
 .bhc-sales-toc li + li { border-top: 1px solid var(--bh-border, #332640); }
 .bhc-sales-toc li strong { color: var(--bh-text, #f3eef7); }
+/* A chapter with a description: click the title to show it, click again to hide it. */
+.bhc-sales-toc-item > summary {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+}
+.bhc-sales-toc-item > summary::-webkit-details-marker { display: none; }
+.bhc-sales-toc-item > summary::before {
+    content: "+";
+    flex: 0 0 auto;
+    width: 1em;
+    font-weight: 700;
+    color: var(--bh-accent, #8b5cf6);
+}
+.bhc-sales-toc-item[open] > summary::before { content: "\2013"; }
+.bhc-sales-toc-item > summary:hover strong { color: var(--bh-accent-soft, #c4b5fd); }
+.bhc-sales-toc li > strong {
+    display: block;
+    padding-left: calc(1em + 8px);
+}
 .bhc-sales-toc li p {
-    margin: 4px 0 0;
+    margin: 4px 0 0 calc(1em + 8px);
     font-size: 16px;
     color: var(--bh-text-dim, #b5a5c5);
 }

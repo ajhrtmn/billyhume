@@ -363,8 +363,13 @@ class BHC_Sales_Page {
         $rows = self::contents_rows($course_id);
         if (!$rows) return '';
         $items = '';
+        // Each chapter with a description opens on its own; the shared name keeps one open at a time.
+        $group = 'bhc-toc-' . $course_id;
         foreach ($rows as $r) {
-            $items .= '<li><strong>' . esc_html($r['title']) . '</strong>' . ($r['text'] !== '' ? '<p>' . nl2br(esc_html($r['text'])) . '</p>' : '') . '</li>';
+            $title = '<strong>' . esc_html($r['title']) . '</strong>';
+            $items .= $r['text'] !== ''
+                ? '<li><details class="bhc-sales-toc-item" name="' . esc_attr($group) . '"><summary>' . $title . '</summary><p>' . nl2br(esc_html($r['text'])) . '</p></details></li>'
+                : '<li>' . $title . '</li>';
         }
         // <details>: closed by default so the description stays in view; opens on click, no script.
         return '<details class="bhc-sales-toc"><summary>' . BHC_Words::e('sales.contents')

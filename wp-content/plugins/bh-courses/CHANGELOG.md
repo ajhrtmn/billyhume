@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.28.1 - Sales Page "What's in it?": each chapter's description opens and closes on its own (click the title; one open at a time) instead of all showing at once.
+
 0.28.0 - Sales Page loads the fonts picked with the text boxes' new Font menu (only those used; all of them while editing in Customize).
 
 0.27.1 - Lesson page: the "← Course Home" link is 17px (1 bigger than the sidebar's Lessons heading, which is unchanged). My Notes course logo 216px wide (was 240).
