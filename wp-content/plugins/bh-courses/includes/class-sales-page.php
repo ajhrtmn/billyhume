@@ -16,6 +16,7 @@ class BHC_Sales_Page {
         add_filter('bh_eco_nav_items', [self::class, 'nav_items']);
         add_filter('bh_eco_nav_extra', [self::class, 'nav_course_logo']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue']);
+        add_filter('body_class', [self::class, 'body_class']);
         add_action('wp_footer', [self::class, 'render_footer'], 5);
         add_filter('bh_settings_transfer', [self::class, 'transfer_source']);
     }
@@ -77,6 +78,12 @@ class BHC_Sales_Page {
         $items = is_array($items) ? $items : [];
         if (!(self::settings()['hide_contests'] ?? true)) return $items;
         return array_values(array_filter($items, fn($it) => ($it['match'] ?? '') !== 'Contests'));
+    }
+
+    /** @param string[] $classes */
+    public static function body_class(array $classes): array {
+        if (self::is_sales_page()) $classes[] = 'bhc-sales-page-body';
+        return $classes;
     }
 
     public static function enqueue(): void {
@@ -404,7 +411,7 @@ class BHC_Sales_Page {
                 $links .= '<a href="' . esc_url((string) get_permalink($page)) . '">' . BHC_Words::e('footer.' . $word) . '</a>';
             }
         }
-        echo '<footer class="bhc-site-footer"><div class="bhc-site-footer-inner"><span>' . esc_html($copyright) . '</span>'
+        echo '<footer class="bhc-site-footer" data-bh-keep><div class="bhc-site-footer-inner"><span>' . esc_html($copyright) . '</span>'
             . ($links !== '' ? '<nav aria-label="' . esc_attr(BHC_Words::get('footer.nav_label')) . '">' . $links . '</nav>' : '') . '</div></footer>';
     }
 

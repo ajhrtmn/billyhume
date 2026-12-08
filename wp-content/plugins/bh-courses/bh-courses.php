@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Courses
  * Description: Courses for Billy Hume's site: lessons with video, text, quizzes and downloads, student progress, notes, sales pages and certificates. Sold through BH Monetization when it is active.
- * Version:     0.28.1
+ * Version:     0.29.0
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHC_VER',  '0.28.1');
+define('BHC_VER',  '0.29.0');
 
 define('BHC_PATH', plugin_dir_path(__FILE__));
 define('BHC_URL',  plugin_dir_url(__FILE__));
@@ -120,6 +120,7 @@ add_action('plugins_loaded', function () {
                 'area' => 'sales', 'priority' => 20,
                 'selector' => '.bhc-sales-course',
                 'tokens' => [
+                    'page_width'      => ['label' => BHC_Words::get('admin.design.sales_page_width'), 'type' => 'size', 'min' => 1000, 'max' => 1600, 'step' => 20, 'unit' => 'px', 'default' => 1600],
                     'title_font_size' => ['label' => BHC_Words::get('admin.design.sales_title_size'), 'type' => 'size', 'min' => 20, 'max' => 72, 'step' => 1, 'unit' => 'px', 'default' => 40],
                     'title_logo_width' => ['label' => BHC_Words::get('admin.design.sales_title_logo_width'), 'type' => 'size', 'min' => 200, 'max' => 600, 'step' => 10, 'unit' => 'px', 'default' => 420],
                     'radius'          => ['label' => 'Corner radius', 'type' => 'size', 'min' => 0, 'max' => 32, 'step' => 1, 'unit' => 'px', 'default' => 16],

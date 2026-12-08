@@ -153,8 +153,9 @@ li.ous-menu-account-cta {
    and portal pages hide the theme nav/footer and show a slim bar of their own. */
 body.bh-standalone > header,
 body.bh-standalone > header.navigation,
-body.bh-standalone > footer,
-body.bh-standalone > footer.footer {
+/* A plugin's own footer opts out with data-bh-keep (bh-courses' course-site footer). */
+body.bh-standalone > footer:not([data-bh-keep]),
+body.bh-standalone > footer.footer:not([data-bh-keep]) {
     display: none !important;
 }
 /* Small top spacing below the eco-nav, shared by every ecosystem surface. */

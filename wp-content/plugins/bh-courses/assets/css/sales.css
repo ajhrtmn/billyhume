@@ -2,7 +2,7 @@
    Sales Page tokens (--bh-comp-sales_course-*); fallbacks match their defaults. */
 
 .bhc-sales {
-    max-width: 1200px;
+    max-width: var(--bh-comp-sales_course-page_width, 1600px);
     margin: 0 auto;
     padding: 32px 20px 48px;
     box-sizing: border-box;
@@ -60,9 +60,9 @@
     grid-column: 1 / -1;
     grid-row: 3;
 }
-/* Title with Buy Now centred under it. */
+/* Title with Buy Now centred under it, both centred over the text column at any page width. */
 .bhc-sales-head {
-    display: inline-flex;
+    display: flex;
     flex-direction: column;
     align-items: center;
     max-width: 100%;
@@ -671,6 +671,12 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
 }
 
 /* Footer on the Sales Page and every course, lesson and account page. */
+/* On the Sales Page the top bar and footer follow its Page width, so the edges line up.
+   WHY body class: these bars appear on lesson pages too, which stay at 1200px. */
+.bhc-sales-page-body .bh-eco-nav-inner,
+.bhc-sales-page-body .bhc-site-footer-inner {
+    max-width: var(--bh-comp-sales_course-page_width, 1600px);
+}
 .bhc-site-footer {
     border-top: 1px solid var(--bh-border, #332640);
     background: var(--bh-comp-eco_nav-bg, #08070a);
