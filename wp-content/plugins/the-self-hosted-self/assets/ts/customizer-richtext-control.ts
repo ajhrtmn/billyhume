@@ -28,7 +28,7 @@ interface BhyWpEditor {
         if (!editorApi || !area) return;
         root.dataset.ready = '1';
         const settingId = root.dataset.settingId || '';
-        const words = JSON.parse(root.dataset.words || '{}') as { lineSpacing: string; tight: string; snug: string; normal: string; relaxed: string; double: string };
+        const words = JSON.parse(root.dataset.words || '{}') as { lineSpacing: string; siteFont: string; sizeNormal: string; tight: string; snug: string; normal: string; relaxed: string; double: string };
         // WHY: TinyMCE splits this list on spaces, so spaces inside labels become no-break spaces.
         const sizes = JSON.parse(root.dataset.sizes || '{}') as Record<string, string>;
         const sizeFormats = Object.keys(sizes).map(function (label) { return label.replace(/ /g, '\u00a0') + '=' + sizes[label]; }).join(' ');
@@ -61,7 +61,12 @@ interface BhyWpEditor {
                             { title: words.double + ' (2.2)', selector: 'p,li,h1,h2,h3,h4', styles: { lineHeight: '2.2' } },
                         ],
                     }],
+                    bhy_labels: true,
+                    bhy_label_font: words.siteFont,
+                    bhy_label_size: words.sizeNormal,
                     setup: function (ed: BhyRtEditor) {
+                        const wireLabels = (window as unknown as { bhyWireEditorLabels?: (e: BhyRtEditor) => void }).bhyWireEditorLabels;
+                        if (wireLabels) wireLabels(ed);
                         ed.on('change keyup undo redo', function () { setting.set(ed.getContent()); });
                     },
                 },

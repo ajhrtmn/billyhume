@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.29.0 - BHY_Style::editor_size_menu() and editor_line_spacing(): the text-tool size and spacing lists, shared so other editors (bh-courses' course screen) match the Customize text boxes. New editor-menu-labels.js: on unstyled text the Font and Size menus read "Site font" / "Normal" instead of the edit box's own default (Georgia, 12pt).
+
 3.28.1 - Course pages: a footer marked data-bh-keep is no longer hidden with the theme's footer (bh-courses' course-site footer was never showing).
 
 3.28.0 - Customizer text boxes get a Font menu: "Site font" plus the Design Suite's curated Google fonts, shown in the box as you edit. Line spacing gains Snug (1.3). The size menu is relative to the page's text (Small 85% to Huge 200%; Normal undoes it) instead of fixed px, so sized text scales on phones. BHY_Style::editor_font_menu() and fonts_url_for_text() let a page load the fonts its text uses.

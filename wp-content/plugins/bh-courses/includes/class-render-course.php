@@ -9,8 +9,6 @@ if (!defined('ABSPATH')) exit;
 class BHC_Render_Course {
     private static function render_course_header(int $course_id, int $uid, bool $locked): string {
         $instructor = BHC_PostTypes::instructor($course_id);
-        $lesson_count = BHC_PostTypes::lesson_count($course_id);
-        $duration = BHC_PostTypes::duration_note($course_id);
         $categories = get_the_terms($course_id, 'bhc_course_category');
         $topics = get_the_terms($course_id, 'bhc_course_topic');
 
@@ -39,16 +37,13 @@ class BHC_Render_Course {
                 . '<div><span class="bhc-course-instructor-label">' . BHC_Words::e('course.taught_by') . '</span><span class="bhc-course-instructor-name">' . esc_html($inst_name) . '</span></div></div>';
         }
 
-        echo '<div class="bhc-course-meta">';
-        echo '<span>' . BHC_Words::e($lesson_count === 1 ? 'course.lesson_count_one' : 'course.lesson_count', ['count' => (int) $lesson_count]) . '</span>';
-        if ($duration) echo '<span>' . esc_html($duration) . '</span>';
+        // Billy's call: no lesson count or duration note under the course logo; the star rating stays.
         if (class_exists('BHC_Reviews') && BHC_Reviews::enabled_for($course_id)) {
             $rating = BHC_Reviews::average_rating($course_id);
             if ($rating['count'] > 0) {
-                echo '<span class="bhc-course-rating">' . self::render_stars($rating['average']) . ' <span class="bhc-rating-number">' . esc_html((string) $rating['average']) . '</span> <span class="bhc-rating-count">(' . BHC_Words::e($rating['count'] === 1 ? 'reviews.count_one' : 'reviews.count', ['count' => (int) $rating['count']]) . ')</span></span>';
+                echo '<div class="bhc-course-meta"><span class="bhc-course-rating">' . self::render_stars($rating['average']) . ' <span class="bhc-rating-number">' . esc_html((string) $rating['average']) . '</span> <span class="bhc-rating-count">(' . BHC_Words::e($rating['count'] === 1 ? 'reviews.count_one' : 'reviews.count', ['count' => (int) $rating['count']]) . ')</span></span></div>';
             }
         }
-        echo '</div>';
 
         if (!empty($categories) && !is_wp_error($categories)) {
             echo '<div class="bhc-course-terms">';

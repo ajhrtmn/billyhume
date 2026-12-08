@@ -47,7 +47,13 @@
                                 { title: words.double + ' (2.2)', selector: 'p,li,h1,h2,h3,h4', styles: { lineHeight: '2.2' } },
                             ],
                         }],
+                    bhy_labels: true,
+                    bhy_label_font: words.siteFont,
+                    bhy_label_size: words.sizeNormal,
                     setup: function (ed) {
+                        const wireLabels = window.bhyWireEditorLabels;
+                        if (wireLabels)
+                            wireLabels(ed);
                         ed.on('change keyup undo redo', function () { setting.set(ed.getContent()); });
                     },
                 },

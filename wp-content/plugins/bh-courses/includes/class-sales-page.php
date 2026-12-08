@@ -91,7 +91,7 @@ class BHC_Sales_Page {
         wp_enqueue_style('bhc-sales', BHC_URL . 'assets/css/sales.css', [], BHC_VER);
         // Fonts picked with the text boxes' Font menu (all of them while editing in Customize).
         if (self::is_sales_page() && class_exists('BHY_Style')) {
-            $fonts = is_customize_preview() ? BHY_Style::preview_all_fonts_url() : BHY_Style::fonts_url_for_text((string) wp_json_encode(self::settings()));
+            $fonts = is_customize_preview() ? BHY_Style::preview_all_fonts_url() : BHY_Style::fonts_url_for_text((string) wp_json_encode(self::settings()) . implode('', array_map(fn($id) => (string) get_post_field('post_content', $id), self::course_ids())));
             if ($fonts !== '') wp_enqueue_style('bhc-sales-fonts', $fonts, [], null);
         }
         // The cart panel and PayPal window (sales.ts).

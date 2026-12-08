@@ -901,6 +901,33 @@ class BHY_Style {
     }
 
     /**
+     * Text editor size menu: label => size relative to the page's text, so sized text scales
+     * with it on phones and tablets (fixed px wouldn't). "Normal" undoes a size.
+     * @return array<string, string>
+     */
+    public static function editor_size_menu(): array {
+        $sizes = ['small' => '0.85em', 'normal' => '1em', 'large' => '1.15em', 'larger' => '1.3em', 'big' => '1.6em', 'huge' => '2em'];
+        $menu = [];
+        foreach ($sizes as $key => $em) {
+            $pct = (int) round((float) $em * 100);
+            $menu[OUS_Words::get('admin.customize_richtext.size_' . $key) . ($key === 'normal' ? '' : ' (' . $pct . '%)')] = $em;
+        }
+        return $menu;
+    }
+
+    /**
+     * Text editor Line spacing choices, as TinyMCE style formats (for editors set up in PHP).
+     * @return array<int, array<string, mixed>>
+     */
+    public static function editor_line_spacing(): array {
+        $out = [];
+        foreach (['tight' => '1', 'snug' => '1.3', 'normal' => '1.6', 'relaxed' => '1.9', 'double' => '2.2'] as $key => $lh) {
+            $out[] = ['title' => OUS_Words::get('admin.customize_richtext.' . $key) . ' (' . ($lh === '1' ? '1.0' : $lh) . ')', 'selector' => 'p,li,h1,h2,h3,h4', 'styles' => ['lineHeight' => $lh]];
+        }
+        return $out;
+    }
+
+    /**
      * Google Fonts URL for the curated fonts named in font-family styles inside $text
      * (rich text, or a JSON-encoded option holding it); '' when none.
      */
