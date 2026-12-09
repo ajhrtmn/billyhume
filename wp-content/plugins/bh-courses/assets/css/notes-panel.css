@@ -106,3 +106,8 @@
     height: 100%;
     object-fit: contain;
 }
+/* A logo made for this box (course-logo-<slug>-card.png) fills it; #141414 matches its built-in border. */
+.bhi-portal-course-thumb[data-bhc-card-logo]:has(img[src*="-card.png"]) {
+    padding: 0;
+    background: #141414;
+}
