@@ -234,7 +234,7 @@ class BHC_Downloads {
         $options = [['id' => 0, 'title' => 'Whole course']];
         foreach ($lessons as $id) $options[] = ['id' => (int) $id, 'title' => get_the_title($id)];
         echo '<p class="description">Files students can download from this course\'s Downloads page. Pick several at once; give each a friendly name and choose whether it belongs to the whole course or one lesson. Drag to reorder. Resource steps inside lessons are listed there automatically too.</p>';
-        echo '<ul class="bhc-dl-rows" id="bhc-dl-rows" data-lessons="' . esc_attr((string) wp_json_encode($options)) . '">';
+        echo '<ul class="bhc-dl-rows" id="bhc-dl-rows" data-lessons="' . esc_attr((string) wp_json_encode($options)) . '" data-label-name="' . BHC_Words::e('admin.downloads.name_shown_students') . '" data-label-lesson="' . BHC_Words::e('admin.downloads.shows_with') . '" data-placeholder="' . BHC_Words::e('admin.downloads.name_placeholder') . '">';
         foreach (self::course_files($post->ID) as $i => $f) {
             if (!get_post($f['attachment_id'])) continue;
             self::render_admin_row($i, (int) $f['attachment_id'], (string) $f['label'], (int) $f['lesson_id'], $options);
@@ -252,12 +252,12 @@ class BHC_Downloads {
         echo '<span class="bhc-order-drag-handle dashicons dashicons-menu" aria-hidden="true" title="Drag to reorder"></span>';
         echo '<span class="bhc-dl-file"><strong>' . esc_html($file) . '</strong> <span class="description">' . esc_html(trim($meta['ext'] . ' ' . $meta['size'])) . '</span></span>';
         echo '<input type="hidden" name="bhc_downloads[' . $i . '][id]" value="' . (int) $attachment_id . '">';
-        echo '<label class="screen-reader-text" for="bhc-dl-label-' . $i . ('">' . BHC_Words::get('admin.downloads.name_shown_students') . '</label>');
-        echo '<input type="text" id="bhc-dl-label-' . $i . '" name="bhc_downloads[' . $i . '][label]" value="' . esc_attr($label) . '" placeholder="Name shown to students (optional)">';
-        echo '<label class="screen-reader-text" for="bhc-dl-lesson-' . $i . '">Shows with</label>';
-        echo '<select id="bhc-dl-lesson-' . $i . '" name="bhc_downloads[' . $i . '][lesson]">';
+        echo '<label class="bhc-dl-field"><span class="bhc-dl-field-label">' . BHC_Words::e('admin.downloads.name_shown_students') . '</span>';
+        echo '<input type="text" name="bhc_downloads[' . $i . '][label]" value="' . esc_attr($label) . '" placeholder="' . BHC_Words::e('admin.downloads.name_placeholder') . '"></label>';
+        echo '<label class="bhc-dl-field"><span class="bhc-dl-field-label">' . BHC_Words::e('admin.downloads.shows_with') . '</span>';
+        echo '<select name="bhc_downloads[' . $i . '][lesson]">';
         foreach ($options as $o) echo '<option value="' . (int) $o['id'] . '"' . selected($lesson_id, $o['id'], false) . '>' . esc_html($o['title']) . '</option>';
-        echo '</select>';
+        echo '</select></label>';
         echo '<button type="button" class="button-link bhc-dl-remove" aria-label="Remove ' . esc_attr($file) . ('">' . BHC_Words::get('admin.downloads.remove') . '</button>');
         echo '</li>';
     }

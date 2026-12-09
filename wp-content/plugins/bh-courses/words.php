@@ -472,6 +472,8 @@ Make sure to click Save Note when you are done.',
     /* ---------- downloads (includes/class-downloads.php) ---------- */
     'admin.downloads.name_shown_students' => 'Name shown to students',
     'admin.downloads.remove'              => 'Remove',
+    'admin.downloads.shows_with'          => 'Shows with',
+    'admin.downloads.name_placeholder'    => 'Name shown to students (optional)',
 
     /* ---------- drip nudges (includes/class-drip-nudges.php) ---------- */
     'admin.drip_nudges.new_lesson_unlocked' => 'New lesson unlocked:',

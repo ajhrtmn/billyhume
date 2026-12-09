@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.31.3 - Course edit → Downloads box: each file's name and "Shows with" fields have visible labels and stack on their own lines when the box is narrow (side column).
+
 0.31.2 - Course description picture captions (editor's Caption field) show small and centred under the picture, wrap with it when aligned, and enlarge the picture when clicked.
 
 0.31.1 - Course description pictures follow the editor's Align left/right/center (text wraps around them on computers; stacked full width on phones). Alignment is carried in data-bhc-align so it survives Etch on the live site.

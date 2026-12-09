@@ -272,6 +272,7 @@
     margin: 12px 0;
     display: grid;
     gap: 6px;
+    container-type: inline-size;
 }
 .bhc-dl-row {
     display: grid;
@@ -297,8 +298,21 @@
     width: 100%;
     max-width: none;
 }
+.bhc-dl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.bhc-dl-field-label {
+    color: var(--bhy-ink-dim, #646970);
+    font-size: 11px;
+}
 .bhc-dl-remove { color: #b32d2e; }
-@media (max-width: 960px) {
+
+/* Narrow box (e.g. the side column): file name, then each field on its own line. */
+@container (max-width: 700px) {
     .bhc-dl-row { grid-template-columns: auto 1fr; }
     .bhc-dl-row > :nth-child(n+3) { grid-column: 2; }
+    .bhc-dl-remove { justify-self: start; }
 }

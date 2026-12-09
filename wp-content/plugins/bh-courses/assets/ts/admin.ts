@@ -90,10 +90,16 @@ declare const wp: { media?: (opts: Record<string, unknown>) => BHCMediaFrame } |
             file.appendChild(el('span', { class: 'description' }, ((a.subtype || '').toUpperCase() + ' ' + (a.filesizeHumanReadable || '')).trim()));
             li.appendChild(file);
             li.appendChild(el('input', { type: 'hidden', name: 'bhc_downloads[' + i + '][id]', value: String(a.id) }));
-            li.appendChild(el('input', { type: 'text', name: 'bhc_downloads[' + i + '][label]', value: a.title || '', placeholder: 'Name shown to students (optional)', 'aria-label': 'Name shown to students' }));
-            const select = el('select', { name: 'bhc_downloads[' + i + '][lesson]', 'aria-label': 'Shows with' });
+            const nameField = el('label', { class: 'bhc-dl-field' });
+            nameField.appendChild(el('span', { class: 'bhc-dl-field-label' }, rows!.dataset.labelName || ''));
+            nameField.appendChild(el('input', { type: 'text', name: 'bhc_downloads[' + i + '][label]', value: a.title || '', placeholder: rows!.dataset.placeholder || '' }));
+            li.appendChild(nameField);
+            const lessonField = el('label', { class: 'bhc-dl-field' });
+            lessonField.appendChild(el('span', { class: 'bhc-dl-field-label' }, rows!.dataset.labelLesson || ''));
+            const select = el('select', { name: 'bhc_downloads[' + i + '][lesson]' });
             lessons.forEach(function (o) { select.appendChild(el('option', { value: String(o.id) }, o.title)); });
-            li.appendChild(select);
+            lessonField.appendChild(select);
+            li.appendChild(lessonField);
             li.appendChild(el('button', { type: 'button', class: 'button-link bhc-dl-remove', 'aria-label': 'Remove ' + a.filename }, 'Remove'));
             rows!.appendChild(li);
         }
