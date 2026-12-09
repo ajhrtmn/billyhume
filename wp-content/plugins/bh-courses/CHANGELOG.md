@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.31.4 - Account → My Notes is more compact: each note is one line (time code, note, date) with tighter spacing; on phones the time and date sit above the note.
+
 0.31.3 - Course edit → Downloads box: each file's name and "Shows with" fields have visible labels and stack on their own lines when the box is narrow (side column).
 
 0.31.2 - Course description picture captions (editor's Caption field) show small and centred under the picture, wrap with it when aligned, and enlarge the picture when clicked.
