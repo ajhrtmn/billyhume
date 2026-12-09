@@ -77,12 +77,14 @@ class BHC_Render_Lesson {
 
         echo '<div class="bhc-lesson" data-lesson-id="' . (int) $lesson_id . '" data-step-count="' . count($steps) . '" data-start-index="' . (int) $start_index . '"'
             . ($next_lesson_id ? ' data-next-lesson-url="' . esc_url((string) get_permalink($next_lesson_id)) . '"' : '') . '>';
+        // Counter and step dots only when there's more than one step ("Step 1 of 1" says nothing).
+        $multi = count($steps) > 1;
         // aria-live so the step counter change is announced.
-        echo '<div class="bhc-step-progress" role="status" aria-live="polite">' . BHC_Words::html('lesson.step_counter', ['n' => '<span class="bhc-step-current">' . ($start_index + 1) . '</span>', 'total' => (string) count($steps)]) . '</div>';
+        if ($multi) echo '<div class="bhc-step-progress" role="status" aria-live="polite">' . BHC_Words::html('lesson.step_counter', ['n' => '<span class="bhc-step-current">' . ($start_index + 1) . '</span>', 'total' => (string) count($steps)]) . '</div>';
 
         // Type-tagged stepper; only completed/current steps are clickable, never ahead.
-        echo '<div class="bhc-stepper" role="tablist">';
-        foreach ($steps as $i => $step) {
+        if ($multi) echo '<div class="bhc-stepper" role="tablist">';
+        foreach ($multi ? $steps : [] as $i => $step) {
             $is_done = in_array($i, $completed, true);
             $is_current = $i === $start_index;
             $reachable = $is_done || $i <= $start_index;
@@ -95,7 +97,7 @@ class BHC_Render_Lesson {
                 . ' aria-label="Step ' . (int) ($i + 1) . ': ' . esc_attr(ucfirst($step['type'])) . ($is_done ? ' (completed)' : '') . '"'
                 . ' aria-current="' . ($is_current ? 'step' : 'false') . '"></button>';
         }
-        echo '</div>';
+        if ($multi) echo '</div>';
 
         foreach ($steps as $i => $step) {
             $is_done = in_array($i, $completed, true);

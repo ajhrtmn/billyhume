@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.30.2 - Lesson page: no "Step 1 of 1" counter or lone step dot when a lesson has a single step (they still show for lessons with several steps).
+
 0.30.1 - Course page: no "12 lessons" / duration note ("Forever") under the logo; the star rating still shows once there are reviews.
 
 0.30.0 - Course edit screen: the description editor gets the Font, Size (relative) and Line spacing menus from the Customize text boxes (new BHC_Course_Editor; only that box, not lessons/pages/posts). The course page and Sales Page load the fonts the description uses.
