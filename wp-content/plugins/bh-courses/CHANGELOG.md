@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.31.8 - Course page: the Downloads button moved from above the Lessons heading to below the lessons list.
+
+0.31.7 - Course page: half the space above and below the course logo (box padding 36px to 18px, gap under it 12px to 6px).
+
 0.31.6 - My Courses card uses the new course-logo-low-end-theory-card.png (Billy's 16:9-ish logo), edge to edge with no extra padding.
 
 0.31.5 - Account → My Courses: the course card shows the course logo instead of the photo (course-logo-<slug>-card.png if there is one, else the main logo; no title under it) and no Downloads link.

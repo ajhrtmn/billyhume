@@ -858,7 +858,8 @@ a.bhc-pagination-number:hover {
 /* Course logo in place of the cover photo. */
 .bhc-course-hero.bhc-course-hero-logo {
     min-height: 0;
-    padding: 36px 24px;
+    padding: 18px 24px;
+    margin-bottom: -6px; /* WHY: halves the header's 12px gap below the logo box only */
     display: flex;
     justify-content: center;
     background: var(--bh-surface, #16131b);
@@ -948,8 +949,8 @@ a.bhc-pagination-number:hover {
     color: var(--bh-text);
     line-height: 1.6;
 }
-.bhc-course-downloads-cta {
-    margin: 4px 0 0;
+[data-bhc-downloads-cta] {
+    margin: 20px 0 0;
 }
 .bhc-course-downloads-cta .bhc-btn { margin-top: 0; }
 .bhc-syllabus-preview { margin-top: 16px; }

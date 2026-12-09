@@ -171,9 +171,6 @@ class BHC_Render_Course {
 
             // Skipped on the orientation screen, which already shows the syllabus and a Start CTA.
             if (!$just_enrolled) {
-                // Downloads sits under the description (and its music credits), above the lessons.
-                $downloads = $uid ? BHC_Downloads::render_link($course_id, 'bhc-btn', false) : '';
-                if ($downloads) echo '<div class="bhc-course-downloads-cta">' . $downloads . '</div>';
                 echo '<h2 class="bhc-course-lessons-heading">' . BHC_Words::e('course.lessons_heading') . '</h2>';
                 if ($uid) {
                     $percent = BHC_Progress::course_percent($uid, $course_id);
@@ -185,6 +182,9 @@ class BHC_Render_Course {
                     }
                 }
                 echo self::render_grouped_lesson_list($course_id, $uid, null, false);
+                // Billy's call: Downloads sits under the lessons list.
+                $downloads = $uid ? BHC_Downloads::render_link($course_id, 'bhc-btn', false) : '';
+                if ($downloads) echo '<div class="bhc-course-downloads-cta" data-bhc-downloads-cta>' . $downloads . '</div>';
             }
         }
         if (!$locked && class_exists('BHC_Leaderboard')) echo BHC_Leaderboard::render($course_id);
