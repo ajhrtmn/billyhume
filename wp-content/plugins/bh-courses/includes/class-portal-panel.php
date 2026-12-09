@@ -161,13 +161,17 @@ class BHC_PortalPanel {
             $accessible = !class_exists('BHC_Gate') || BHC_Gate::user_can_access_course($user_id, $course_id);
 
             echo '<div class="bhi-portal-course-card">';
-            // Featured image or placeholder, same as the catalog card.
-            if (has_post_thumbnail($course_id)) {
+            // The course logo when it has one (course-logo-<slug>-card.png if made, else the main
+            // logo); its alt text carries the name, so no title under it. Else photo + title.
+            $logo = class_exists('BHC_Sales_Page') ? BHC_Sales_Page::logo_img((int) $course_id, 'card') : '';
+            if ($logo !== '') {
+                echo '<div class="bhi-portal-course-thumb" data-bhc-card-logo>' . $logo . '</div>';
+            } elseif (has_post_thumbnail($course_id)) {
                 echo '<div class="bhi-portal-course-thumb">' . get_the_post_thumbnail($course_id, 'medium') . '</div>';
             } else {
                 echo '<div class="bhi-portal-course-thumb bhi-portal-course-thumb-placeholder" aria-hidden="true"></div>';
             }
-            echo '<h3>' . esc_html($course->post_title) . '</h3>';
+            if ($logo === '') echo '<h3>' . esc_html($course->post_title) . '</h3>';
             // The % is a designed .bhi-datum figure at the end of the track.
             echo '<div class="bhi-progress-row">';
             echo '<div class="bhi-portal-progress-bar"><div class="bhi-portal-progress-fill" style="width:' . (int) $percent . '%;"></div></div>';
@@ -179,8 +183,8 @@ class BHC_PortalPanel {
             } else {
                 // Same Start / Continue / Review rule as the catalog card.
                 $cta = class_exists('BHC_Render_Course') ? BHC_Render_Course::render_continue_cta($user_id, $course_id, (int) $percent) : '';
-                $downloads = class_exists('BHC_Downloads') ? BHC_Downloads::render_link($course_id, 'bhi-portal-course-downloads') : '';
-                echo '<p class="bhi-portal-course-actions">' . ($cta !== '' ? $cta : '<a class="bhc-btn bhc-continue-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('portal.view_course') . '</a>') . $downloads . '</p>';
+                // Billy's call: no Downloads link here; it's in every lesson's sidebar and on the course page.
+                echo '<p class="bhi-portal-course-actions">' . ($cta !== '' ? $cta : '<a class="bhc-btn bhc-continue-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('portal.view_course') . '</a>') . '</p>';
             }
             echo '</div>';
         }

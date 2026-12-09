@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.31.5 - Account → My Courses: the course card shows the course logo instead of the photo (course-logo-<slug>-card.png if there is one, else the main logo; no title under it) and no Downloads link.
+
 0.31.4 - Account → My Notes is more compact: each note is one line (time code, note, date) with tighter spacing; on phones the time and date sit above the note.
 
 0.31.3 - Course edit → Downloads box: each file's name and "Shows with" fields have visible labels and stack on their own lines when the box is narrow (side column).
