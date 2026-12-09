@@ -2,6 +2,12 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.31.2 - Course description picture captions (editor's Caption field) show small and centred under the picture, wrap with it when aligned, and enlarge the picture when clicked.
+
+0.31.1 - Course description pictures follow the editor's Align left/right/center (text wraps around them on computers; stacked full width on phones). Alignment is carried in data-bhc-align so it survives Etch on the live site.
+
+0.31.0 - Course page: a picture in the description that links to its full-size file opens enlarged over the page (click/tap anywhere, ✕ or Esc closes). Thumbnail gets a border that lights up on hover.
+
 0.30.3 - Lesson notes: Save button has a 2px lighter border (styled by data selector so it holds on the live site, where Etch blanks classes).
 
 0.30.2 - Lesson page: no "Step 1 of 1" counter or lone step dot when a lesson has a single step (they still show for lessons with several steps).

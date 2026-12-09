@@ -55,9 +55,31 @@ class BHC_Render_Course {
         }
 
         $content = get_post_field('post_content', $course_id);
-        if ($content) echo '<div class="bhc-course-description">' . apply_filters('the_content', $content) . '</div>';
+        if ($content) echo '<div class="bhc-course-description" data-bhc-course-description>' . self::mark_alignment(apply_filters('the_content', $content)) . '</div>';
         echo '</div>';
         return ob_get_clean();
+    }
+
+    /**
+     * Copies the editor's alignleft/alignright/aligncenter onto data-bhc-align (picture, its link, or its caption box). WHY: Etch blanks class="" on the live site, so the align class is lost.
+     */
+    private static function mark_alignment(string $html): string {
+        // A captioned picture: WordPress puts the align class on the <figure> box around it.
+        $html = (string) preg_replace_callback(
+            '/<(figure|div)\b([^>]*\bclass="[^"]*\bwp-caption\b[^"]*\balign(left|right|center)\b[^>]*)>/i',
+            static fn(array $m): string => '<' . $m[1] . ' data-bhc-align="' . strtolower($m[3]) . '"' . $m[2] . '>',
+            $html
+        );
+        $html = (string) preg_replace_callback(
+            '/<a\b([^>]*)>(\s*<img\b[^>]*\bclass="[^"]*\balign(left|right|center)\b)/i',
+            static fn(array $m): string => '<a' . $m[1] . ' data-bhc-align="' . strtolower($m[3]) . '">' . $m[2],
+            $html
+        );
+        return (string) preg_replace_callback(
+            '/<img\b([^>]*\bclass="[^"]*\balign(left|right|center)\b[^>]*)>/i',
+            static fn(array $m): string => '<img data-bhc-align="' . strtolower($m[2]) . '"' . $m[1] . '>',
+            $html
+        );
     }
 
     /**

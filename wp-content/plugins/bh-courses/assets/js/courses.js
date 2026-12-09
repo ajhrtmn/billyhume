@@ -1359,3 +1359,71 @@ window.BHCLessonStepDom = {
         });
     });
 })();
+// Course description pictures that link to their own full-size file open enlarged over the page.
+// Click/tap anywhere, the ✕ or Esc closes it. No hover-to-close: phones have no hover.
+(function () {
+    var IMG_LINK = /\.(jpe?g|png|webp|gif)(\?.*)?$/i;
+    function open(link, img) {
+        var overlay = document.createElement('div');
+        overlay.setAttribute('data-bhc-lightbox', '');
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', img.alt || bhcWord('lightbox.label'));
+        var big = document.createElement('img');
+        big.src = link.href;
+        big.alt = img.alt || '';
+        big.setAttribute('data-bhc-lightbox-img', '');
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('data-bhc-lightbox-close', '');
+        close.setAttribute('aria-label', bhcWord('lightbox.close'));
+        close.textContent = '✕';
+        overlay.appendChild(big);
+        overlay.appendChild(close);
+        document.body.appendChild(overlay);
+        document.documentElement.setAttribute('data-bhc-lightbox-open', '');
+        close.focus();
+        function shut() {
+            document.removeEventListener('keydown', onKey);
+            overlay.remove();
+            document.documentElement.removeAttribute('data-bhc-lightbox-open');
+            link.focus();
+        }
+        function onKey(e) {
+            if (e.key === 'Escape')
+                shut();
+            else if (e.key === 'Tab') {
+                e.preventDefault();
+                close.focus();
+            }
+        }
+        overlay.addEventListener('click', shut);
+        document.addEventListener('keydown', onKey);
+    }
+    function zoomLink(link) {
+        var img = link.querySelector('img');
+        return img && IMG_LINK.test(link.pathname) ? img : null;
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-bhc-course-description] a[href]').forEach(function (link) {
+            if (zoomLink(link))
+                link.setAttribute('data-bhc-zoom', '');
+        });
+    });
+    // WHY: delegated, so pictures added after page load (e.g. by Etch) still enlarge.
+    document.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)
+            return; // keep "open in new tab"
+        var target = e.target;
+        var link = target.closest('[data-bhc-course-description] a[href]');
+        // Clicking a picture's caption enlarges the picture too.
+        var caption = link ? null : target.closest('[data-bhc-course-description] figcaption');
+        if (caption && caption.parentElement)
+            link = caption.parentElement.querySelector('a[href]');
+        var img = link ? zoomLink(link) : null;
+        if (!link || !img)
+            return;
+        e.preventDefault();
+        open(link, img);
+    });
+})();

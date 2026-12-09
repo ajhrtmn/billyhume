@@ -247,6 +247,8 @@ return [
     'downloads.zip_failed'      => 'Could not build the zip. Please download the files one at a time.',
 
     /* ---------- Notes ---------- */
+    'lightbox.close'            => 'Close',
+    'lightbox.label'            => 'Enlarged picture',
     'notes.heading'             => 'My notes',
     'notes.see_all'             => 'See all my notes →',
     'notes.panel_tab'           => 'My Notes',

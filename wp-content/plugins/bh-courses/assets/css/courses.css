@@ -2769,3 +2769,134 @@ a.bhc-pagination-number:active,
     color: var(--bh-accent);
     text-decoration: underline;
 }
+
+/* Click-to-enlarge pictures in the course description (built by courses.ts). */
+[data-bhc-course-description] img {
+    max-width: 100%;
+    height: auto;
+}
+[data-bhc-zoom] {
+    display: inline-block;
+    cursor: zoom-in;
+}
+
+/* Editor's Align left/right/center on description pictures; data-bhc-align is set in PHP. */
+[data-bhc-course-description] {
+    display: flow-root;
+}
+[data-bhc-course-description] [data-bhc-align="left"] {
+    float: left;
+    max-width: 50%;
+    margin: 6px 28px 12px 0;
+}
+[data-bhc-course-description] [data-bhc-align="right"] {
+    float: right;
+    max-width: 50%;
+    margin: 6px 0 12px 28px;
+}
+[data-bhc-course-description] [data-bhc-align="center"] {
+    display: block;
+    width: fit-content;
+    margin: 12px auto;
+}
+[data-bhc-course-description] a[data-bhc-align] > img[data-bhc-align] {
+    float: none;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* Picture caption box (editor's Caption field): small centred text under the picture. */
+[data-bhc-course-description] figure {
+    max-width: 100%;
+    margin: 12px 0;
+}
+[data-bhc-course-description] figure > a {
+    display: block;
+}
+[data-bhc-course-description] figure img {
+    display: block;
+    margin: 0 auto;
+}
+[data-bhc-course-description] figcaption {
+    margin-top: 6px;
+    color: var(--bh-text-dim, #b5a5c5);
+    font-size: 0.85em;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: center;
+}
+[data-bhc-course-description] figure:has([data-bhc-zoom]) figcaption {
+    cursor: zoom-in;
+}
+
+/* Phones: no wrapping, so the text beside the picture isn't squeezed into a thin column. */
+@media (width <= 640px) {
+    [data-bhc-course-description] [data-bhc-align] {
+        float: none;
+        display: block;
+        max-width: 100%;
+        margin: 12px 0;
+    }
+
+    /* WHY: inline-block stops underline/strike styling of surrounding text reaching the caption. */
+    [data-bhc-course-description] figure[data-bhc-align] {
+        display: inline-block;
+    }
+}
+[data-bhc-zoom] img {
+    border: 2px solid var(--bh-border, #332640);
+    border-radius: 6px;
+    transition: border-color 0.15s ease;
+}
+[data-bhc-zoom]:hover img,
+[data-bhc-zoom]:focus-visible img {
+    border-color: var(--bh-accent, #6fbf73);
+}
+html[data-bhc-lightbox-open] {
+    overflow: hidden;
+}
+[data-bhc-lightbox] {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2vh 2vw;
+    background: rgb(0 0 0 / 90%);
+    cursor: zoom-out;
+    animation: bhc-lightbox-in 0.18s ease-out;
+}
+[data-bhc-lightbox-img] {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+}
+[data-bhc-lightbox-close] {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 2px solid rgb(255 255 255 / 50%);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 60%);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+[data-bhc-lightbox-close]:hover,
+[data-bhc-lightbox-close]:focus-visible {
+    border-color: #fff;
+}
+@keyframes bhc-lightbox-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-bhc-lightbox] { animation: none; }
+}
