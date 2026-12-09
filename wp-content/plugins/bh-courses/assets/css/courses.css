@@ -479,6 +479,26 @@
     vertical-align: -3px;
     accent-color: var(--bh-accent);
 }
+/* Save button: outlined, with a 2px edge lighter than the box so it stands out.
+   WHY data-* selector: Etch blanks classes on lesson markup, so .bhc-btn styles may not apply. */
+[data-bhc-note-actions] button[type="submit"] {
+    display: inline-block;
+    margin: 0;
+    padding: 10px 18px;
+    border: 2px solid color-mix(in srgb, var(--bh-border, #332640) 60%, var(--bh-text, #f3eef7));
+    border-radius: 6px;
+    background: transparent;
+    color: var(--bh-text, #f3eef7);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+[data-bhc-note-actions] button[type="submit"]:hover { background: var(--bh-border, #332640); }
+[data-bhc-note-actions] button[type="submit"]:focus-visible {
+    outline: 2px solid var(--bh-accent, #5d986b);
+    outline-offset: 2px;
+}
 /* "See all my notes": a solid green button sized like Next Lesson (fits its text, 10px 18px).
    WHY data-* only: Etch blanks classes on lesson markup, so .bhc-btn can't be relied on. */
 [data-bhc-notes-all] { margin: 16px 0 0; }

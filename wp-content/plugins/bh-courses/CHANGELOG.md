@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.30.3 - Lesson notes: Save button has a 2px lighter border (styled by data selector so it holds on the live site, where Etch blanks classes).
+
 0.30.2 - Lesson page: no "Step 1 of 1" counter or lone step dot when a lesson has a single step (they still show for lessons with several steps).
 
 0.30.1 - Course page: no "12 lessons" / duration note ("Forever") under the logo; the star rating still shows once there are reviews.
