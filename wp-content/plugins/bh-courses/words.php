@@ -305,7 +305,7 @@ Make sure to click Save Note when you are done.',
 
     /* ---------- Private feedback form ---------- */
     'feedback.heading'          => 'Send feedback',
-    'feedback.intro'            => 'Tell us what\'s working and what isn\'t. Only the course team sees this.',
+    'feedback.intro'            => 'I\'d love to hear what you think! Tell me what\'s working, what isn\'t, or what you\'d like to see next. Only my team and I will see it.',
     'feedback.label'            => 'Your feedback',
     'feedback.send'             => 'Send feedback',
     'feedback.sent'             => 'Thanks, your feedback was sent.',

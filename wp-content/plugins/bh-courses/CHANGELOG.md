@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.31.10 - Course page Send feedback box: friendlier line under the heading.
+
 0.31.9 - Sales Page FAQ: opening a question closes the one that was open (one answer at a time).
 
 0.31.8 - Course page: the Downloads button moved from above the Lessons heading to below the lessons list.
