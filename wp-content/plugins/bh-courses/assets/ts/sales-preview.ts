@@ -142,7 +142,7 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
             rows = rows.filter(function (r) { return (r.q || '').trim() !== ''; });
             list.innerHTML = rows.map(function (r) {
                 const paras = (r.a || '').split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
-                return '<details class="bhc-faq-item"><summary><span class="bhc-faq-icon" aria-hidden="true">?</span>'
+                return '<details class="bhc-faq-item" name="bhc-faq"><summary><span class="bhc-faq-icon" aria-hidden="true">?</span>'
                     + '<span class="bhc-faq-q">' + esc(r.q || '') + '</span></summary><div class="bhc-faq-a">' + paras + '</div></details>';
             }).join('');
             root.hidden = rows.length === 0;

@@ -131,7 +131,8 @@ class BHC_Sales_Page {
         $rows = self::faq_rows();
         $items = '';
         foreach ($rows as $r) {
-            $items .= '<details class="bhc-faq-item"><summary><span class="bhc-faq-icon" aria-hidden="true">?</span>'
+            // name="": the browser keeps one answer open at a time (opening one closes the last).
+            $items .= '<details class="bhc-faq-item" name="bhc-faq"><summary><span class="bhc-faq-icon" aria-hidden="true">?</span>'
                 . '<span class="bhc-faq-q">' . esc_html($r['q']) . '</span></summary>'
                 . '<div class="bhc-faq-a">' . wpautop(make_clickable(esc_html($r['a']))) . '</div></details>';
         }
