@@ -1512,3 +1512,20 @@ window.BHCLessonStepDom = {
         open(link, img);
     });
 })();
+// Lessons sidebar: each lesson is a new page, so its scrolling list would start back at the
+// top. Scroll the list (not the page) so the current lesson sits in the middle of it.
+(function () {
+    document.addEventListener('DOMContentLoaded', function () {
+        // aria-current, not a class: Etch blanks classes on the live site.
+        var link = document.querySelector('ol a[aria-current="page"]');
+        var row = link ? link.closest('li') : null;
+        var list = row ? row.closest('ol') : null;
+        while (list && list.scrollHeight <= list.clientHeight && list.parentElement) {
+            list = list.parentElement.closest('ol'); // a module group's inner list doesn't scroll
+        }
+        if (!row || !list || list.scrollHeight <= list.clientHeight)
+            return; // phones: list doesn't scroll
+        var offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+        list.scrollTop = Math.max(0, offset - (list.clientHeight - row.offsetHeight) / 2);
+    });
+})();
