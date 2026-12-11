@@ -536,6 +536,7 @@ function bhcSetVisibleStep(root: ParentNode, index: number): number {
             var seekStep = lesson.querySelector<HTMLElement>('[data-step-index="' + seekParam[1] + '"]');
             if (seekStep) {
                 seekStep.dataset.resumeAt = seekParam[2];
+                seekStep.dataset.resumeExact = '1';
                 showStep(parseInt(seekParam[1]!, 10));
                 seekStep.scrollIntoView({ block: 'start' });
             }
@@ -563,8 +564,11 @@ function bhcSetVisibleStep(root: ParentNode, index: number): number {
                 if (!d) return;
                 resumed = true;
                 if (resumeAt < d - 10) {
-                    media!.seek(resumeAt);
-                    var m = Math.floor(resumeAt / 60), s = resumeAt % 60;
+                    // Billy's call: back up a few seconds so they remember where they were
+                    // (a note's time from My Notes stays exact).
+                    var startAt = step!.dataset.resumeExact === '1' ? resumeAt : Math.max(0, resumeAt - 5);
+                    media!.seek(startAt);
+                    var m = Math.floor(startAt / 60), s = startAt % 60;
                     if (typeof BHCoreToast !== 'undefined') BHCoreToast!.show(bhcWord('video.resuming', { time: m + ':' + (s < 10 ? '0' : '') + s }), 'info');
                 }
             }
@@ -777,6 +781,82 @@ function bhcSetVisibleStep(root: ParentNode, index: number): number {
                     if (gatePct) gatePct.textContent = lastShown + '%';
                 }
                 sendProgress(percent);
+            });
+        });
+
+        // Light watch tracking for videos with no watch threshold (Billy's lessons): feeds the
+        // sidebar's small per-lesson bar and ticks the step off at 95%. About every 5% is plenty.
+        var currentRow = (function () {
+            // aria-current, not a class: Etch blanks classes on the live site.
+            var link = document.querySelector('ol a[aria-current="page"]');
+            return link ? link.closest('li') : null;
+        })();
+        var singleVideo = lesson.querySelectorAll('.bhc-step-video').length === 1;
+
+        function setSidebarWatch(percent: number) {
+            // Only a one-video lesson's bar can be set from this one video; others update on reload.
+            if (!currentRow || !singleVideo || currentRow.querySelector('.bhc-check')) return;
+            var bar = currentRow.querySelector<HTMLElement>('[data-bhc-lesson-watch]');
+            if (!bar) {
+                bar = document.createElement('span');
+                bar.setAttribute('data-bhc-lesson-watch', '');
+                bar.setAttribute('role', 'img');
+                var fillEl = document.createElement('span');
+                fillEl.setAttribute('data-bhc-lesson-watch-fill', '');
+                bar.appendChild(fillEl);
+                currentRow.appendChild(bar);
+            }
+            bar.setAttribute('aria-label', bhcWord('lesson.watched_about', { pct: percent }));
+            var fill = bar.querySelector<HTMLElement>('[data-bhc-lesson-watch-fill]');
+            if (fill) fill.style.width = percent + '%';
+        }
+
+        function setSidebarDone() {
+            if (!currentRow || currentRow.querySelector('.bhc-check')) return;
+            var bar = currentRow.querySelector('[data-bhc-lesson-watch]');
+            if (bar) bar.remove();
+            var check = document.createElement('span');
+            check.className = 'bhc-check';
+            check.setAttribute('aria-label', bhcWord('lesson.complete_title'));
+            check.textContent = '\u2713';
+            currentRow.appendChild(check);
+            currentRow.classList.add('bhc-lesson-done');
+        }
+
+        lesson.querySelectorAll<HTMLElement>('.bhc-step-video:not([data-watch-threshold])').forEach(function (video) {
+            var media = mediaFor(video);
+            var step = video.closest('[data-step-index]') as HTMLElement | null;
+            if (!media || !step || typeof BHCData === 'undefined' || !BHCData.loggedIn) return;
+            var index = parseInt(step.dataset.stepIndex ?? '-1', 10);
+            var lastSent = 0;
+            var done = false;
+
+            media.on('timeupdate', function () {
+                var duration = media!.duration();
+                if (!duration || done) return;
+                var percent = Math.min(100, Math.floor((media!.currentTime() / duration) * 100));
+                var crossedEnd = percent >= 95 && lastSent < 95;
+                if (percent < 1 || (percent < lastSent + 5 && !crossedEnd)) return;
+                lastSent = percent;
+                setSidebarWatch(percent);
+                var body = new URLSearchParams({
+                    action: 'bhc_update_watch_progress',
+                    nonce: BHCData.nonce,
+                    lesson_id: lessonId,
+                    step_index: String(index),
+                    percent: String(percent),
+                });
+                fetch(BHCData.ajaxUrl, { method: 'POST', body: body })
+                    .then(function (r) { return r.json() as Promise<BHCAjaxResponse<BHCQuizSubmitResult>>; })
+                    .then(function (res) {
+                        if (!res.success || !res.data || !res.data.auto_completed) return;
+                        done = true;
+                        step!.classList.add('bhc-step-done');
+                        markStepDone(index);
+                        updateSidebarProgress(res.data);
+                        if (stepCount === 1) setSidebarDone();
+                    })
+                    .catch(function () { /* the next 5% retries */ });
             });
         });
 

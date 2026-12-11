@@ -1271,6 +1271,27 @@ a.bhc-pagination-number:hover {
     color: var(--bh-text);
     opacity: 1;
 }
+/* Lessons sidebar: a thin, approximate "how much I've watched" bar under a started,
+   unfinished lesson (BHC_Render_Course::lesson_watch_bar, updated live by courses.ts). */
+[data-bhc-lesson-watch] {
+    display: block;
+    flex: 0 0 100%;
+    height: 3px;
+    margin: -6px 0 0;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--bh-text, #f3eef7) 14%, transparent);
+}
+[data-bhc-lesson-watch-fill] {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bh-accent, #5d986b);
+    transition: width 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-bhc-lesson-watch-fill] { transition: none; }
+}
 /* Reuses the stepper's entrance and pop keyframes. */
 .bhc-lesson-list .bhc-check {
     /* keep the chip layout from .bhc-check above — just add the pop */

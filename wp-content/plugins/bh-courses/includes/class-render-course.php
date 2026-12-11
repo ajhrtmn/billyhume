@@ -327,9 +327,21 @@ class BHC_Render_Course {
             $html .= ' <span class="bhc-lesson-progress"><b>' . (int) $done_count . '</b>/' . (int) $step_count . '</span>';
         }
         if ($complete) $html .= ' <span class="bhc-check" aria-label="' . esc_attr(BHC_Words::get('lesson.complete_title')) . '">&#10003;</span>';
+        // Sidebar: a small, approximate "how much I've watched" bar on started, unfinished lessons.
+        if ($is_sidebar && $open && $uid && !$complete && $step_count) {
+            $watched = BHC_Progress::lesson_watched_percent($uid, $lesson_id);
+            if ($watched >= 1) $html .= self::lesson_watch_bar($watched);
+        }
         if (!$is_sidebar) $html .= self::lesson_description($lesson_id);
         $html .= '</li>';
         return ['html' => $html, 'complete' => $complete, 'is_current' => $is_current];
+    }
+
+    /** The sidebar's per-lesson watch bar. data-* only: Etch blanks classes on lesson markup. */
+    public static function lesson_watch_bar(int $percent): string {
+        $percent = max(0, min(100, $percent));
+        return '<span data-bhc-lesson-watch role="img" aria-label="' . esc_attr(BHC_Words::get('lesson.watched_about', ['pct' => $percent])) . '">'
+            . '<span data-bhc-lesson-watch-fill style="width:' . $percent . '%"></span></span>';
     }
 
     // Module groups render as <details>, open unless complete and not holding the current

@@ -128,6 +128,31 @@ class BHC_Progress {
         }
     }
 
+    /** A video with no watch threshold of its own counts as watched at this point (end credits). */
+    const AUTO_COMPLETE_PERCENT = 95;
+
+    /**
+     * Roughly how much of a lesson's video has been watched: the furthest point reached,
+     * averaged over its video steps. Feeds the sidebar's small per-lesson bar.
+     */
+    public static function lesson_watched_percent(int $user_id, int $lesson_id): int {
+        global $wpdb;
+        if (!$user_id) return 0;
+        $videos = [];
+        foreach (BHC_Steps::get($lesson_id) as $i => $step) {
+            if (($step['type'] ?? '') === 'video') $videos[(int) $i] = 0;
+        }
+        if (!$videos) return 0;
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT step_index, watched_percent FROM " . self::table() . " WHERE user_id = %d AND lesson_id = %d AND sub_index = 0",
+            $user_id, $lesson_id
+        ), ARRAY_A);
+        foreach ((array) $rows as $r) {
+            if (array_key_exists((int) $r['step_index'], $videos)) $videos[(int) $r['step_index']] = (int) $r['watched_percent'];
+        }
+        return (int) round(array_sum($videos) / count($videos));
+    }
+
     public static function watched_percent(int $user_id, int $lesson_id, int $step_index, int $sub_index = 0): int {
         $row = self::step_status($user_id, $lesson_id, $step_index, $sub_index);
         return $row && $row['watched_percent'] !== null ? (int) $row['watched_percent'] : 0;
@@ -150,7 +175,8 @@ class BHC_Progress {
         ));
 
         $step = BHC_Steps::get_step($lesson_id, $step_index);
-        $threshold = (int) ($step['watch_threshold'] ?? 0);
+        // No threshold set: the video still ticks itself off once it's basically finished.
+        $threshold = (int) ($step['watch_threshold'] ?? 0) ?: self::AUTO_COMPLETE_PERCENT;
         if ($threshold > 0 && $percent >= $threshold && !self::is_step_complete($user_id, $lesson_id, $step_index)) {
             self::mark_step_complete($user_id, $lesson_id, $step_index);
             return true; // tells the AJAX caller the step just auto-completed

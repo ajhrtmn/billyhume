@@ -48,6 +48,7 @@ return [
     'lesson.back_to_course'     => '← {course} Home',
     'lesson.sidebar_heading'    => 'Lessons',
     'lesson.next_lesson'        => 'Next Lesson →',
+    'lesson.watched_about'      => 'Watched about {pct}%',
 
     /* Buttons under each step */
     'step.next'                 => 'Next →',
