@@ -576,6 +576,11 @@
     color: var(--bh-text-dim);
     background: color-mix(in srgb, var(--bh-accent) 6%, transparent);
 }
+/* Sidebar: finished lessons a touch brighter on top of the tint (Customize -> Lesson list ->
+   Finished lesson brightness), still below the current lesson's highlight. */
+.bhc-sidebar-lesson-list li.bhc-lesson-done:not(.bhc-lesson-current) {
+    background: color-mix(in srgb, var(--bh-text) var(--bh-comp-course_sidebar-done_highlight, 6%), color-mix(in srgb, var(--bh-accent) 6%, transparent));
+}
 .bhc-lesson-list li.bhc-lesson-done > a,
 .bhc-lesson-list li.bhc-lesson-done > span:first-child {
     color: var(--bh-text);

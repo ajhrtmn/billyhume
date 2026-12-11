@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.32.1 - Lessons sidebar: finished lessons are a little brighter than unwatched ones (new Customize slider "Finished lesson brightness", default 6%), still below the current lesson.
+
 0.32.0 - Lessons sidebar: a small bar under each started, unfinished lesson shows roughly how much of its video has been watched (furthest point reached). Lesson videos with no watch threshold now report progress about every 5% and tick themselves off at 95% (BHC_Progress::AUTO_COMPLETE_PERCENT). Resuming a video starts 5 seconds before where it was left (My Notes times stay exact).
 
 0.31.10 - Course page Send feedback box: friendlier line under the heading.
