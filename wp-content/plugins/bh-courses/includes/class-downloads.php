@@ -25,8 +25,11 @@ class BHC_Downloads {
         return add_query_arg('view', 'downloads', (string) get_permalink($course_id));
     }
 
-    public static function file_url(int $course_id, int $attachment_id): string {
-        return add_query_arg(['bhc_file' => $attachment_id, 'course' => $course_id], home_url('/'));
+    // $view: show a PDF in the browser instead of saving it (same access check).
+    public static function file_url(int $course_id, int $attachment_id, bool $view = false): string {
+        $args = ['bhc_file' => $attachment_id, 'course' => $course_id];
+        if ($view) $args['view'] = 1;
+        return add_query_arg($args, home_url('/'));
     }
 
     /* ---------- data ---------- */
@@ -105,16 +108,19 @@ class BHC_Downloads {
             if ($lesson_id === null || ($lesson_id && !BHC_Gate::lesson_is_open($uid, $lesson_id))) wp_die(BHC_Words::e('downloads.not_yet'), '', ['response' => 403]);
             $path = (string) get_attached_file($file);
             if (!$path || !file_exists($path)) wp_die(BHC_Words::e('downloads.file_missing'), '', ['response' => 404]);
-            self::stream($path, basename($path), (string) (get_post_mime_type($file) ?: 'application/octet-stream'));
+            $mime = (string) (get_post_mime_type($file) ?: 'application/octet-stream');
+            // WHY: PDFs only. Showing other types in the browser (HTML, SVG) could run scripts on this site.
+            $view = !empty($_GET['view']) && $mime === 'application/pdf';
+            self::stream($path, basename($path), $mime, $view);
         }
         self::serve_zip($course_id, $uid);
     }
 
-    private static function stream(string $path, string $name, string $mime): void {
+    private static function stream(string $path, string $name, string $mime, bool $view = false): void {
         while (ob_get_level()) ob_end_clean();
         nocache_headers();
         header('Content-Type: ' . $mime);
-        header('Content-Disposition: attachment; filename="' . str_replace('"', '', $name) . '"');
+        header('Content-Disposition: ' . ($view ? 'inline' : 'attachment') . '; filename="' . str_replace('"', '', $name) . '"');
         header('Content-Length: ' . filesize($path));
         header('X-Content-Type-Options: nosniff');
         if (function_exists('set_time_limit')) @set_time_limit(0);
@@ -178,9 +184,10 @@ class BHC_Downloads {
 
     /**
      * One download row, also used by lesson Resource steps so both look the same.
+     * $viewable: a PDF gets a View button (opens over the page) and a smaller Download link.
      * @param array<string, mixed> $file
      */
-    public static function render_file(int $course_id, array $file, bool $open): string {
+    public static function render_file(int $course_id, array $file, bool $open, bool $viewable = false): string {
         $meta = self::file_meta($file['attachment_id']);
         $facts = trim($meta['ext'] . ($meta['size'] ? ' · ' . $meta['size'] : ''));
         $name = self::display_name($file);
@@ -190,6 +197,14 @@ class BHC_Downloads {
         if ($facts !== '') $out .= '<span class="bhc-file-facts">' . esc_html($facts) . '</span>';
         if (!empty($file['description'])) $out .= '<span class="bhc-file-desc">' . wp_kses_post($file['description']) . '</span>';
         $out .= '</span>';
+        if ($open && $viewable && $meta['ext'] === 'PDF') {
+            $out .= '<span class="bhc-file-actions" data-bhc-file-actions>'
+                . '<a class="bhc-btn bhc-file-button" href="' . esc_url(self::file_url($course_id, $file['attachment_id'], true)) . '" target="_blank" rel="noopener"'
+                . ' data-bhc-pdf-view data-bhc-pdf-title="' . esc_attr($name) . '" aria-label="' . esc_attr(BHC_Words::get('downloads.view_named', ['name' => $name])) . '">' . BHC_Words::e('downloads.view') . '</a>'
+                . '<a class="bhc-file-download-link" data-bhc-file-download href="' . esc_url(self::file_url($course_id, $file['attachment_id'])) . '" aria-label="' . esc_attr(BHC_Words::get('downloads.download_named', ['name' => $name])) . '">' . BHC_Words::e('downloads.download') . '</a>'
+                . '</span>';
+            return $out . '</li>';
+        }
         $out .= $open
             ? '<a class="bhc-btn bhc-file-button" href="' . esc_url(self::file_url($course_id, $file['attachment_id'])) . '" aria-label="' . esc_attr(BHC_Words::get('downloads.download_named', ['name' => $name])) . '">' . BHC_Words::e('downloads.download') . '</a>'
             : '<span class="bhc-file-button bhc-file-button-locked">&#128274; ' . BHC_Words::e('downloads.locked') . '</span>';

@@ -1529,3 +1529,77 @@ window.BHCLessonStepDom = {
         list.scrollTop = Math.max(0, offset - (list.clientHeight - row.offsetHeight) / 2);
     });
 })();
+// PDF View button under a lesson video: opens the PDF over the lesson in the browser's own
+// viewer. Phones (and browsers without a viewer) follow the link to a new tab instead.
+(function () {
+    function canShowInPage() {
+        // WHY: Android can't show a PDF inside a page and iPhones show only page 1.
+        var nav = navigator;
+        return nav.pdfViewerEnabled !== false && !window.matchMedia('(pointer: coarse)').matches;
+    }
+    function open(link) {
+        var title = link.getAttribute('data-bhc-pdf-title') || bhcWord('downloads.pdf_label');
+        var overlay = document.createElement('div');
+        overlay.setAttribute('data-bhc-pdf-overlay', '');
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', title);
+        var panel = document.createElement('div');
+        panel.setAttribute('data-bhc-pdf-panel', '');
+        var bar = document.createElement('div');
+        bar.setAttribute('data-bhc-pdf-bar', '');
+        var name = document.createElement('span');
+        name.setAttribute('data-bhc-pdf-title', '');
+        name.textContent = title;
+        bar.appendChild(name);
+        var row = link.closest('[data-bhc-file-actions]');
+        var dl = row ? row.querySelector('[data-bhc-file-download]') : null;
+        if (dl) {
+            var save = document.createElement('a');
+            save.href = dl.href;
+            save.textContent = bhcWord('downloads.download');
+            save.setAttribute('data-bhc-pdf-save', '');
+            bar.appendChild(save);
+        }
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('data-bhc-pdf-close', '');
+        close.setAttribute('aria-label', bhcWord('lightbox.close'));
+        close.textContent = '✕';
+        bar.appendChild(close);
+        var frame = document.createElement('iframe');
+        frame.src = link.href;
+        frame.title = title;
+        frame.setAttribute('data-bhc-pdf-frame', '');
+        panel.appendChild(bar);
+        panel.appendChild(frame);
+        overlay.appendChild(panel);
+        document.body.appendChild(overlay);
+        document.documentElement.setAttribute('data-bhc-lightbox-open', '');
+        close.focus();
+        function shut() {
+            document.removeEventListener('keydown', onKey);
+            overlay.remove();
+            document.documentElement.removeAttribute('data-bhc-lightbox-open');
+            link.focus();
+        }
+        function onKey(e) {
+            if (e.key === 'Escape')
+                shut();
+        }
+        // Only a click on the dark backdrop closes it, not one inside the panel.
+        overlay.addEventListener('click', function (e) { if (e.target === overlay)
+            shut(); });
+        close.addEventListener('click', shut);
+        document.addEventListener('keydown', onKey);
+    }
+    document.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)
+            return; // keep "open in new tab"
+        var link = e.target.closest('a[data-bhc-pdf-view]');
+        if (!link || !canShowInPage())
+            return;
+        e.preventDefault();
+        open(link);
+    });
+})();

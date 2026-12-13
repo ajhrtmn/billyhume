@@ -26,7 +26,7 @@ class BHC_Render_Lesson {
             return self::stop_notice($course_id, $lesson_id, $uid, '&#128274; ' . BHC_Gate::drip_notice($uid, $lesson_id), 'bhc-drip-locked');
         }
 
-        $steps = BHC_Steps::get($lesson_id);
+        $steps = BHC_Steps::for_students($lesson_id);
         if (!$steps) return self::stop_notice($course_id, $lesson_id, $uid, BHC_Words::e('lesson.coming_soon'), 'bhc-empty');
 
         $completed = $uid ? BHC_Progress::completed_steps($uid, $lesson_id) : [];
@@ -232,6 +232,21 @@ class BHC_Render_Lesson {
     }
 
     /** @param array<string, mixed> $step */
+    /**
+     * Resource steps placed right after a video, shown under it (see BHC_Steps::for_students()).
+     * @param array<int, array<string, mixed>> $downloads
+     */
+    private static function video_downloads(int $lesson_id, array $downloads): string {
+        $course_id = BHC_PostTypes::course_for_lesson($lesson_id);
+        if (!$downloads || !$course_id) return '';
+        $rows = '';
+        foreach ($downloads as $d) {
+            if (!get_post((int) $d['attachment_id'])) continue;
+            $rows .= BHC_Downloads::render_file($course_id, ['attachment_id' => (int) $d['attachment_id'], 'label' => (string) $d['label'], 'description' => (string) ($d['description'] ?? '')], true, true);
+        }
+        return $rows ? '<ul class="bhc-file-list" data-bhc-video-downloads>' . $rows . '</ul>' : '';
+    }
+
     private static function render_step(int $lesson_id, int $index, $step, bool $is_done): string {
         ob_start();
         if ($step['type'] === 'text') {
@@ -322,6 +337,7 @@ class BHC_Render_Lesson {
                 }
             }
             if (!empty($step['caption'])) echo '<div class="bhc-step-caption bhc-step-text">' . wp_kses_post($step['caption']) . '</div>';
+            echo self::video_downloads($lesson_id, (array) ($step['downloads'] ?? []));
 
             $uid = get_current_user_id();
             $watched = ($uid && $trackable) ? BHC_Progress::watched_percent($uid, $lesson_id, $index) : 0;

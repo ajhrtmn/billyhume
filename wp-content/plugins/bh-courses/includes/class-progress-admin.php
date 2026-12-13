@@ -108,7 +108,7 @@ class BHC_ProgressAdmin {
     // Null when the lesson has no quizzes.
     /** @param array<string, mixed> $matrix */
     private static function lesson_avg_quiz_score(int $lesson_id, array $matrix): ?float {
-        $steps = BHC_Steps::get($lesson_id);
+        $steps = BHC_Steps::for_students($lesson_id);
         $quiz_indexes = [];
         foreach ($steps as $i => $step) if (($step['type'] ?? '') === 'quiz') $quiz_indexes[] = $i;
         if (!$quiz_indexes) return null;
@@ -155,7 +155,7 @@ class BHC_ProgressAdmin {
 
     // Returns how many steps were force-marked. Quiz steps get 100/passed so they read as done.
     private static function force_complete_lesson(int $user_id, int $lesson_id): int {
-        $steps = BHC_Steps::get($lesson_id);
+        $steps = BHC_Steps::for_students($lesson_id);
         $count = 0;
         foreach ($steps as $i => $step) {
             if (BHC_Progress::is_step_complete($user_id, $lesson_id, $i)) continue;

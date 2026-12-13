@@ -205,12 +205,31 @@ class BHC_Steps {
 
     /** @return array<string, mixed>|null */
     public static function get_step(int $lesson_id, int $step_index): ?array {
-        $steps = self::get($lesson_id);
+        $steps = self::for_students($lesson_id);
         return $steps[$step_index] ?? null;
     }
 
     public static function count(int $lesson_id): int {
-        return count(self::get($lesson_id));
+        return count(self::for_students($lesson_id));
+    }
+
+    /**
+     * Steps as students take them. A Resource right after a video shows under that video
+     * (its 'downloads'), not as a step of its own, so it never holds up finishing a lesson.
+     * WHY: progress rows and the lesson page's step numbers use THESE indexes, not get()'s.
+     * @return array<int, array<string, mixed>>
+     */
+    public static function for_students(int $lesson_id): array {
+        $out = [];
+        foreach (self::get($lesson_id) as $step) {
+            $last = count($out) - 1;
+            if (($step['type'] ?? '') === 'resource' && $last >= 0 && ($out[$last]['type'] ?? '') === 'video') {
+                $out[$last]['downloads'][] = $step;
+                continue;
+            }
+            $out[] = $step;
+        }
+        return $out;
     }
 
     // Scores a quiz: $answers is [question_index => chosen_index]. Returns score (0-100), passed,

@@ -139,7 +139,7 @@ class BHC_Progress {
         global $wpdb;
         if (!$user_id) return 0;
         $videos = [];
-        foreach (BHC_Steps::get($lesson_id) as $i => $step) {
+        foreach (BHC_Steps::for_students($lesson_id) as $i => $step) {
             if (($step['type'] ?? '') === 'video') $videos[(int) $i] = 0;
         }
         if (!$videos) return 0;

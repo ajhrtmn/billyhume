@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.32.4 - Lessons: a PDF shown under a video gets a View button that opens it over the lesson in the browser's PDF viewer (phones open it in a new tab), with a smaller Download link beside it. The Downloads page is unchanged.
+
+0.32.3 - Lessons: a Resource (download) step placed right after a video now shows under that video instead of as its own step, so it never holds up finishing the lesson. (Progress and step numbers use the steps as students see them.)
+
 0.32.2 - Lessons sidebar: opening a lesson scrolls the lesson list (not the page) so the current lesson sits in the middle, instead of the list jumping back to the top.
 
 0.32.1 - Lessons sidebar: finished lessons are a little brighter than unwatched ones (new Customize slider "Finished lesson brightness", default 6%), still below the current lesson.

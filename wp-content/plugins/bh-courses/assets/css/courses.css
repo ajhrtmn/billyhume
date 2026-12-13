@@ -377,6 +377,10 @@
     color: var(--bh-text-dim);
 }
 .bhc-file-locked { opacity: .7; }
+/* Downloads placed right after a video, shown under it. */
+[data-bhc-video-downloads] {
+    margin: 14px 0;
+}
 .bhc-file-more {
     margin: 8px 0 0;
     font-size: 14px;
@@ -2920,10 +2924,95 @@ html[data-bhc-lightbox-open] {
 [data-bhc-lightbox-close]:focus-visible {
     border-color: #fff;
 }
+/* PDF View button under a lesson video, and the viewer that opens over the lesson. */
+[data-bhc-file-actions] {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+/* WHY: Automatic.css marks new-tab links "external site"; this one opens the PDF over the lesson. */
+a[data-bhc-pdf-view][target]::after { content: none; }
+[data-bhc-file-download] {
+    font-size: 13px;
+    color: var(--bh-text-dim);
+}
+[data-bhc-file-download]:hover,
+[data-bhc-file-download]:focus-visible { color: var(--bh-accent); }
+[data-bhc-pdf-overlay] {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2vh 2vw;
+    background: rgb(0 0 0 / 85%);
+    animation: bhc-lightbox-in 0.18s ease-out;
+}
+[data-bhc-pdf-panel] {
+    display: flex;
+    flex-direction: column;
+    width: min(1200px, 100%);
+    height: 100%;
+    border: 1px solid var(--bh-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bh-surface);
+}
+[data-bhc-pdf-bar] {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid var(--bh-border);
+}
+[data-bhc-pdf-title] {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+[data-bhc-pdf-save] {
+    font-size: 14px;
+    color: var(--bh-accent);
+}
+[data-bhc-pdf-close] {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--bh-border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bh-text);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+[data-bhc-pdf-close]:hover,
+[data-bhc-pdf-close]:focus-visible { border-color: var(--bh-text); }
+[data-bhc-pdf-frame] {
+    flex: 1 1 auto;
+    width: 100%;
+    border: 0;
+    background: #525659;
+}
+@media (max-width: 480px) {
+    [data-bhc-file-actions] {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
 @keyframes bhc-lightbox-in {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    [data-bhc-lightbox] { animation: none; }
+    [data-bhc-lightbox],
+    [data-bhc-pdf-overlay] { animation: none; }
 }
