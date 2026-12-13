@@ -21,8 +21,11 @@ class BHC_Downloads {
         return isset($_GET['view']) && $_GET['view'] === 'downloads';
     }
 
-    public static function url(int $course_id): string {
-        return add_query_arg('view', 'downloads', (string) get_permalink($course_id));
+    // $from_lesson: the lesson the student came from, so the page can offer a way back to it.
+    public static function url(int $course_id, int $from_lesson = 0): string {
+        $args = ['view' => 'downloads'];
+        if ($from_lesson) $args['from'] = $from_lesson;
+        return add_query_arg($args, (string) get_permalink($course_id));
     }
 
     // $view: show a PDF in the browser instead of saving it (same access check).
@@ -180,23 +183,25 @@ class BHC_Downloads {
 
     /* ---------- student view ---------- */
 
-    public static function render_link(int $course_id, string $class = 'bhc-btn bhc-btn-secondary', bool $arrow = true): string {
+    public static function render_link(int $course_id, string $class = 'bhc-btn bhc-btn-secondary', bool $arrow = true, int $from_lesson = 0): string {
         if (!self::for_course($course_id)) return '';
-        return '<a class="' . esc_attr($class) . ' bhc-downloads-link" href="' . esc_url(self::url($course_id)) . '">' . ($arrow ? '&#8681; ' : '') . BHC_Words::e('downloads.link') . '</a>';
+        return '<a class="' . esc_attr($class) . ' bhc-downloads-link" href="' . esc_url(self::url($course_id, $from_lesson)) . '">' . ($arrow ? '&#8681; ' : '') . BHC_Words::e('downloads.link') . '</a>';
     }
 
     /**
      * One download row, also used by lesson Resource steps so both look the same.
      * $viewable: a PDF gets a View button (opens over the page) and a smaller Download link.
+     * $shown_key: a words.php key with {name} to change only the visible name.
      * @param array<string, mixed> $file
      */
-    public static function render_file(int $course_id, array $file, bool $open, bool $viewable = false): string {
+    public static function render_file(int $course_id, array $file, bool $open, bool $viewable = false, string $shown_key = ''): string {
         $meta = self::file_meta($file['attachment_id']);
         $facts = trim($meta['ext'] . ($meta['size'] ? ' · ' . $meta['size'] : ''));
         $name = self::display_name($file);
         $out = '<li class="bhc-file' . ($open ? '' : ' bhc-file-locked') . '">';
         $out .= '<span class="bhc-file-icon" aria-hidden="true">' . esc_html($meta['ext'] ?: 'FILE') . '</span>';
-        $out .= '<span class="bhc-file-body"><span class="bhc-file-name">' . esc_html($name) . '</span>';
+        $shown = $shown_key ? BHC_Words::get($shown_key, ['name' => $name]) : $name;
+        $out .= '<span class="bhc-file-body"><span class="bhc-file-name">' . esc_html($shown) . '</span>';
         if ($facts !== '') $out .= '<span class="bhc-file-facts">' . esc_html($facts) . '</span>';
         if (!empty($file['description'])) $out .= '<span class="bhc-file-desc">' . wp_kses_post($file['description']) . '</span>';
         $out .= '</span>';
@@ -217,7 +222,13 @@ class BHC_Downloads {
     public static function render(int $course_id, int $uid): string {
         ob_start();
         echo '<div class="bhc-downloads">';
-        echo '<a class="ous-back-link" href="' . esc_url((string) get_permalink($course_id)) . '"><span aria-hidden="true">&larr;</span> ' . esc_html(get_the_title($course_id)) . '</a>';
+        echo '<div class="bhc-downloads-back" data-bhc-downloads-back>';
+        echo '<a class="ous-back-link" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('lesson.back_to_course', ['course' => get_the_title($course_id)]) . '</a>';
+        $from = isset($_GET['from']) ? (int) $_GET['from'] : 0;
+        if ($from && BHC_PostTypes::course_for_lesson($from) === $course_id && get_post_status($from) === 'publish' && BHC_Gate::lesson_is_open($uid, $from)) {
+            echo '<a class="ous-back-link" data-bhc-downloads-back-lesson href="' . esc_url((string) get_permalink($from)) . '">' . BHC_Words::e('downloads.back_to_lesson') . '</a>';
+        }
+        echo '</div>';
         echo '<div class="bhc-downloads-head"><h1>' . BHC_Words::e('downloads.heading') . '</h1>';
         if ($uid && self::can_zip($course_id, $uid)) {
             echo '<a class="bhc-btn" href="' . esc_url(add_query_arg('bhc_zip', $course_id, home_url('/'))) . '">&#8681; ' . BHC_Words::e('downloads.zip') . '</a>';

@@ -239,6 +239,8 @@ return [
     'downloads.download'        => 'Download',
     'downloads.download_named'  => 'Download {name}',
     'downloads.view'            => 'View',
+    'downloads.under_video'     => 'Additional content – {name}',
+    'downloads.back_to_lesson'  => '← Back To Lesson',
     'downloads.view_named'      => 'View {name}',
     'downloads.pdf_label'       => 'PDF viewer',
     'downloads.locked'          => 'Locked',

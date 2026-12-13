@@ -302,6 +302,18 @@
     padding-inline: 20px;
     box-sizing: border-box;
 }
+/* Downloads page: course home link and the lesson they came from, a size up. */
+[data-bhc-downloads-back] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: var(--bh-header-clearance, 72px) 0 10px;
+}
+[data-bhc-downloads-back] .ous-back-link {
+    min-height: 36px;
+    margin: 0;
+    font-size: 16px;
+}
 .bhc-downloads-head {
     display: flex;
     flex-wrap: wrap;
@@ -381,6 +393,13 @@
 [data-bhc-video-downloads] {
     margin: 14px 0;
 }
+/* Smaller than the video's title line above, so the file name doesn't read as a heading. */
+[data-bhc-video-downloads] .bhc-file-name {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--bh-text-dim);
+}
+[data-bhc-video-downloads] .bhc-file-facts { display: none; }
 .bhc-file-more {
     margin: 8px 0 0;
     font-size: 14px;

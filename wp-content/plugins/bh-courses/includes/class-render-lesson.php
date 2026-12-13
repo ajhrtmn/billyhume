@@ -242,7 +242,7 @@ class BHC_Render_Lesson {
         $rows = '';
         foreach ($downloads as $d) {
             if (!get_post((int) $d['attachment_id'])) continue;
-            $rows .= BHC_Downloads::render_file($course_id, ['attachment_id' => (int) $d['attachment_id'], 'label' => (string) $d['label'], 'description' => (string) ($d['description'] ?? '')], true, true);
+            $rows .= BHC_Downloads::render_file($course_id, ['attachment_id' => (int) $d['attachment_id'], 'label' => (string) $d['label'], 'description' => (string) ($d['description'] ?? '')], true, true, 'downloads.under_video');
         }
         return $rows ? '<ul class="bhc-file-list" data-bhc-video-downloads>' . $rows . '</ul>' : '';
     }
@@ -406,7 +406,7 @@ class BHC_Render_Lesson {
                 // Same row as the Downloads page, through the access-checked link.
                 $file = ['attachment_id' => (int) $step['attachment_id'], 'label' => (string) $step['label'], 'description' => (string) ($step['description'] ?? '')];
                 echo '<ul class="bhc-file-list">' . BHC_Downloads::render_file($course_id, $file, true) . '</ul>';
-                echo '<p class="bhc-file-more"><a href="' . esc_url(BHC_Downloads::url($course_id)) . '">' . BHC_Words::e('downloads.all_for_course') . '</a></p>';
+                echo '<p class="bhc-file-more"><a href="' . esc_url(BHC_Downloads::url($course_id, $lesson_id)) . '">' . BHC_Words::e('downloads.all_for_course') . '</a></p>';
             } else {
                 echo '<p class="bhc-empty">' . BHC_Words::e('downloads.file_missing') . '</p>';
             }
