@@ -48,8 +48,10 @@ class BHC_Downloads {
     public static function for_course(int $course_id): array {
         if (isset(self::$cache[$course_id])) return self::$cache[$course_id];
         $groups = [];
+        $boxed = []; // files already in the Downloads box
         foreach (self::course_files($course_id) as $f) {
             if (!get_post($f['attachment_id'])) continue;
+            $boxed[(int) $f['attachment_id']] = true;
             $groups[(int) $f['lesson_id']][] = ['attachment_id' => (int) $f['attachment_id'], 'label' => (string) $f['label'], 'description' => ''];
         }
         $out = isset($groups[0]) ? [0 => $groups[0]] : [];
@@ -57,7 +59,8 @@ class BHC_Downloads {
             if (get_post_status($lesson_id) !== 'publish') continue;
             $files = $groups[$lesson_id] ?? [];
             foreach (BHC_Steps::get($lesson_id) as $s) {
-                if (($s['type'] ?? '') === 'resource' && get_post($s['attachment_id'])) {
+                // A lesson's Resource step that's also in the Downloads box is listed (and zipped) once.
+                if (($s['type'] ?? '') === 'resource' && empty($boxed[(int) $s['attachment_id']]) && get_post($s['attachment_id'])) {
                     $files[] = ['attachment_id' => (int) $s['attachment_id'], 'label' => (string) $s['label'], 'description' => (string) ($s['description'] ?? '')];
                 }
             }

@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.32.5 - Downloads page and zip: a lesson's download step whose file is also in the course Downloads box is listed once, not twice.
+
 0.32.4 - Lessons: a PDF shown under a video gets a View button that opens it over the lesson in the browser's PDF viewer (phones open it in a new tab), with a smaller Download link beside it. The Downloads page is unchanged.
 
 0.32.3 - Lessons: a Resource (download) step placed right after a video now shows under that video instead of as its own step, so it never holds up finishing the lesson. (Progress and step numbers use the steps as students see them.)
