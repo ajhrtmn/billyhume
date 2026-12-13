@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.32.7 - Copy settings between sites now also copies course and lesson TEXT (course titles, descriptions, Sales/Details text fields; lesson titles, excerpts and the text inside steps), matched by slug. Files, pictures and videos are never touched; a lesson whose steps differ between the sites keeps its own step text and is listed. Undo puts it all back.
+
 0.32.6 - Downloads page: the top link reads "← Low End Theory Home" and, when you came from a lesson, "← Back To Lesson" sits under it; both a size bigger. Lessons: a download under a video reads "Additional content – {name}", smaller, non-bold and dimmer (no type/size line) so it doesn't look like the video title.
 
 0.32.5 - Downloads page and zip: a lesson's download step whose file is also in the course Downloads box is listed once, not twice.

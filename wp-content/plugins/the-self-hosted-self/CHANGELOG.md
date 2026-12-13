@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.29.2 - Copy settings between sites: plugins can add data that isn't a single option (export/import/restore callbacks), with notes in the result and Undo support; the intro now mentions course and lesson text.
+
 3.29.1 - Account pages are wider: content area up to 1020px (was 820), whole page up to 1320px (was 1120).
 
 3.29.0 - BHY_Style::editor_size_menu() and editor_line_spacing(): the text-tool size and spacing lists, shared so other editors (bh-courses' course screen) match the Customize text boxes. New editor-menu-labels.js: on unstyled text the Font and Size menus read "Site font" / "Normal" instead of the edit box's own default (Georgia, 12pt).

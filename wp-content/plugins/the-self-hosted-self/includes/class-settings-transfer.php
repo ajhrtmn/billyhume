@@ -31,6 +31,8 @@ class OUS_Settings_Transfer {
     /**
      * Each source: label, option (name), image_paths (dot paths to attachment ids; * matches any key),
      * optional sanitize (callable(array): array; default: every string through wp_kses_post).
+     * Or, for data that isn't one option: export (callable(): array), import (callable(array):
+     * array{backup:mixed, notes:string[]}) and restore (callable(mixed): void) for Undo.
      * @return array<string, array<string, mixed>>
      */
     public static function sources(): array {
@@ -45,6 +47,10 @@ class OUS_Settings_Transfer {
         $options = [];
         $images = [];
         foreach (self::sources() as $key => $src) {
+            if (is_callable($src['export'] ?? null)) {
+                $options[$key] = (array) call_user_func($src['export']);
+                continue;
+            }
             $value = get_option((string) $src['option'], null);
             if ($value === null || $value === false) continue;
             $options[$key] = $value;
@@ -89,11 +95,19 @@ class OUS_Settings_Transfer {
         $sources = self::sources();
         $map = self::import_images(is_array($data['images'] ?? null) ? $data['images'] : []);
 
-        $backup = ['saved' => time(), 'options' => []];
+        $backup = ['saved' => time(), 'options' => [], 'custom' => []];
         $done = [];
+        $notes = [];
         foreach ($data['options'] as $key => $value) {
             if (!isset($sources[$key]) || !is_array($value)) continue;
             $src = $sources[$key];
+            if (is_callable($src['import'] ?? null)) {
+                $result = (array) call_user_func($src['import'], $value);
+                $backup['custom'][$key] = $result['backup'] ?? null;
+                $notes = array_merge($notes, array_map('strval', (array) ($result['notes'] ?? [])));
+                $done[] = (string) $src['label'];
+                continue;
+            }
             $value = is_callable($src['sanitize'] ?? null) ? (array) call_user_func($src['sanitize'], $value) : self::clean($value);
             $value = self::remap_images($value, (array) ($src['image_paths'] ?? []), $map);
             $backup['options'][(string) $src['option']] = get_option((string) $src['option'], null);
@@ -104,7 +118,8 @@ class OUS_Settings_Transfer {
         update_option(self::BACKUP, $backup, false);
         if (class_exists('BHC_Words')) do_action('bh_props_changed', '*', '*');
         if (class_exists('OUS_Audit')) OUS_Audit::log('settings_imported', 'settings', 0, ['from' => (string) ($data['site'] ?? ''), 'parts' => $done, 'images' => count($map)]);
-        return OUS_Words::get('admin.settings_transfer.imported', ['parts' => implode(', ', $done), 'images' => count($map)]);
+        $summary = OUS_Words::get('admin.settings_transfer.imported', ['parts' => implode(', ', $done), 'images' => count($map)]);
+        return $notes ? $summary . ' ' . implode(' ', $notes) : $summary;
     }
 
     /**
@@ -143,10 +158,14 @@ class OUS_Settings_Transfer {
 
     public static function undo(): string {
         $backup = get_option(self::BACKUP, null);
-        if (!is_array($backup) || empty($backup['options'])) return OUS_Words::get('admin.settings_transfer.no_backup');
-        foreach ($backup['options'] as $option => $value) {
+        if (!is_array($backup) || (empty($backup['options']) && empty($backup['custom']))) return OUS_Words::get('admin.settings_transfer.no_backup');
+        foreach ((array) ($backup['options'] ?? []) as $option => $value) {
             if ($value === null) delete_option((string) $option);
             else update_option((string) $option, $value);
+        }
+        $sources = self::sources();
+        foreach ((array) ($backup['custom'] ?? []) as $key => $saved) {
+            if (is_callable($sources[$key]['restore'] ?? null)) call_user_func($sources[$key]['restore'], $saved);
         }
         delete_option(self::BACKUP);
         if (class_exists('BHC_Words')) do_action('bh_props_changed', '*', '*');

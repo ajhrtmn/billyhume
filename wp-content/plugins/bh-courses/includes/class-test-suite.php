@@ -65,6 +65,18 @@ class BHC_TestSuite {
         /* ---------- save() sanitization ---------- */
 
         $rows[] = OUS_TestRunner::assert_same([], BHC_Steps::save(1, [['type' => 'not_a_real_type', 'content' => 'hi']]), 'Unknown step type is dropped entirely');
+
+        // Copy settings: lesson text only, never video ids or files.
+        $lesson = "<!-- wp:bhc/video {\"source\":\"bunny_stream\",\"bunny_guid\":\"abc-123\",\"caption\":\"Old caption\"} /-->\n\n<!-- wp:bhc/resource {\"attachment_id\":42,\"label\":\"Old name\"} /-->";
+        $text = BHC_Text_Transfer::lesson_text($lesson);
+        $rows[] = OUS_TestRunner::assert_same($lesson, BHC_Text_Transfer::overlay($lesson, $text), 'Text copy: the same text leaves the lesson exactly as it was');
+        $text[0]['text']['caption'] = 'New caption';
+        $text[1]['text']['label'] = 'New name';
+        $text[1]['text']['attachment_id'] = 999; // not a text field: must be ignored
+        $copied = parse_blocks((string) BHC_Text_Transfer::overlay($lesson, $text));
+        $rows[] = OUS_TestRunner::assert_same(['New caption', 'abc-123'], [$copied[0]['attrs']['caption'] ?? null, $copied[0]['attrs']['bunny_guid'] ?? null], 'Text copy: a new caption comes across and the video id stays');
+        $rows[] = OUS_TestRunner::assert_same(['New name', 42], [$copied[2]['attrs']['label'] ?? null, $copied[2]['attrs']['attachment_id'] ?? null], 'Text copy: a new download name comes across and the file stays');
+        $rows[] = OUS_TestRunner::assert_same(null, BHC_Text_Transfer::overlay($lesson, [$text[0]]), 'Text copy: a lesson whose steps differ is skipped, not guessed');
         $rows[] = OUS_TestRunner::assert_same([], BHC_Steps::save(1, [['content' => 'no type key']]), 'Step with no type key at all is dropped');
 
         $result = BHC_Steps::save(1, [['type' => 'text', 'content' => '<p>Safe</p><script>alert(1)</script>']]);

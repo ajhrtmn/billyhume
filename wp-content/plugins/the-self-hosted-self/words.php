@@ -233,7 +233,7 @@ return [
     'admin.customizer.plugin_adjustments'                    => 'Plugin adjustments',
     'admin.customizer.custom_css'                            => 'Custom CSS',
     'admin.settings_transfer.label'                          => 'Copy settings between sites',
-    'admin.settings_transfer.intro'                          => 'Settings you make in Customize and the wording you change are saved in this site\'s database, not in the code, so pushing code doesn\'t carry them. Use this to copy them: download the file here, then upload it in this same section on the other site.',
+    'admin.settings_transfer.intro'                          => 'Settings you make in Customize, the wording you change and the text you type into courses and lessons are saved in this site\'s database, not in the code, so pushing code doesn\'t carry them. Use this to copy them: download the file here, then upload it in this same section on the other site.',
     'admin.settings_transfer.includes'                       => 'Included: {parts}, and the pictures they use (logo, purchase and cart pictures, icons).',
     'admin.settings_transfer.words'                          => 'Wording changes',
     'admin.settings_transfer.design'                         => 'Design Suite (colors, sizes, fonts)',
