@@ -144,6 +144,9 @@ class BHC_ContentBridge {
             'video_url' => ['type' => 'url', 'default' => ''],
             // Cloudflare Stream UID; real validation/rendering is class-steps.php/class-render-lesson.php.
             'stream_uid' => ['type' => 'string', 'default' => ''],
+            // WHY: listed so rebuilding a lesson (Debug Tools repair, Studio save) keeps its Bunny/R2 video.
+            'bunny_guid' => ['type' => 'string', 'default' => ''],
+            'r2_key' => ['type' => 'string', 'default' => ''],
             'caption' => ['type' => 'string', 'default' => ''],
             'watch_threshold' => ['type' => 'int', 'default' => 0],
             // This renderer is only BH_Content's generic preview; the interactive behavior lives

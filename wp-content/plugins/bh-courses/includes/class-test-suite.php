@@ -66,6 +66,9 @@ class BHC_TestSuite {
 
         $rows[] = OUS_TestRunner::assert_same([], BHC_Steps::save(1, [['type' => 'not_a_real_type', 'content' => 'hi']]), 'Unknown step type is dropped entirely');
 
+        // Rebuilding a lesson's content keeps which Bunny video it plays.
+        $rebuilt = BH_Content::validate([['type' => 'bhc/video', 'attrs' => ['source' => 'bunny_stream', 'bunny_guid' => 'abc-123'], 'children' => []]]);
+        $rows[] = OUS_TestRunner::assert_same('abc-123', $rebuilt[0]['attrs']['bunny_guid'] ?? null, 'Rebuilding a lesson keeps its Bunny video id');
         // Copy settings: lesson text only, never video ids or files.
         $lesson = "<!-- wp:bhc/video {\"source\":\"bunny_stream\",\"bunny_guid\":\"abc-123\",\"caption\":\"Old caption\"} /-->\n\n<!-- wp:bhc/resource {\"attachment_id\":42,\"label\":\"Old name\"} /-->";
         $text = BHC_Text_Transfer::lesson_text($lesson);
