@@ -2,6 +2,8 @@
 
 Newest first, one short entry per release. The full detail of each change is in git.
 
+1.2.3 - People who left the EU/UK "Send me news" box empty are no longer added to the MailPoet list.
+
 1.2.2 - Shorter plugin description; condensed changelog.
 
 1.2.1 - Core now lists this plugin (with MailPoet as its dependency); its own registry entry was removed.

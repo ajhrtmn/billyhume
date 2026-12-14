@@ -125,6 +125,18 @@
     }
     if (registerForm) {
         var regForm = registerForm;
+        // WHY time zone: the sign-up form has no country, and EU/UK law wants an empty opt-in box.
+        var optinField = document.getElementById('bhi-reg-optin-field');
+        var tz = '';
+        try {
+            tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        }
+        catch (err) {
+            tz = '';
+        }
+        var askOptin = tz.indexOf('Europe/') === 0 || tz === 'Atlantic/Reykjavik' || tz === 'Atlantic/Canary' || tz === 'Atlantic/Madeira' || tz === 'Atlantic/Azores';
+        if (optinField && askOptin)
+            optinField.hidden = false;
         regForm.addEventListener('submit', function (e) {
             e.preventDefault();
             clearError();
@@ -142,6 +154,9 @@
                 email: email.value.trim(),
                 password: password.value,
             };
+            var optin = document.getElementById('bhi-reg-optin');
+            if (optin && askOptin)
+                body.marketing_optin = optin.checked ? '1' : '0';
             var trap = regForm.querySelector('.bhi-login-trap input');
             if (trap)
                 body[trap.name] = trap.value;

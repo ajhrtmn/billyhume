@@ -274,6 +274,8 @@ class BHI_Auth {
             return new WP_Error('email_taken', OUS_Words::get('signup.email_taken'), ['status' => 409]);
         }
 
+        $optin = (string) $req->get_param('marketing_optin');
+        if ($optin === '1' || $optin === '0') OUS_MarketingConsent::expect($optin === '1');
         $id = wp_create_user($username, $password, $email);
         if (is_wp_error($id)) {
             if (class_exists('OUS_DebugLog')) {

@@ -517,6 +517,8 @@ class BHI_Portal {
     <div class="bhi-login-field"><label for="bhi-reg-email"><?php echo OUS_Words::e('signup.email'); ?></label><input type="email" id="bhi-reg-email" name="email" autocomplete="email" maxlength="100" required></div>
     <div class="bhi-login-field"><label for="bhi-reg-password"><?php echo OUS_Words::e('signup.password'); ?></label><input type="password" id="bhi-reg-password" name="password" autocomplete="new-password" minlength="8" maxlength="200" required>
       <p class="bhi-login-hint"><?php echo OUS_Words::e('signup.password_hint'); ?></p></div>
+    <?php // WHY hidden: portal-auth.js shows this only on a European time zone, where the law asks for opt-in. ?>
+    <label class="bhi-login-check" id="bhi-reg-optin-field" hidden><input type="checkbox" id="bhi-reg-optin" name="marketing_optin"> <?php echo OUS_Words::e('signup.marketing_optin'); ?></label>
     <div class="bhi-login-trap" aria-hidden="true"><label for="bhi-reg-<?php echo esc_attr($honeypot); ?>"><?php echo OUS_Words::get('admin.portal.leave_empty'); ?></label><input type="text" id="bhi-reg-<?php echo esc_attr($honeypot); ?>" name="<?php echo esc_attr($honeypot); ?>" tabindex="-1" autocomplete="off"></div>
     <button type="submit" class="bhi-login-submit"><?php echo OUS_Words::e('signup.submit'); ?></button>
   </form>

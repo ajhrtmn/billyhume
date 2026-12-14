@@ -41,6 +41,7 @@ return [
     'signup.password'           => 'Password',
     'signup.password_hint'      => 'At least 8 characters. A short phrase of a few words works well.',
     'signup.submit'             => 'Create account',
+    'signup.marketing_optin'    => 'Send me news about new courses and offers. You can unsubscribe anytime.',
     'signup.welcome'            => 'Welcome! Your account is ready. We emailed you a link to confirm your address.',
     'signup.need_all'           => 'Fill in a username, email, and password.',
     'signup.need_username'      => 'Choose a username.',

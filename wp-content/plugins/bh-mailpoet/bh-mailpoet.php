@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH MailPoet
  * Description: Copies People (CRM) contacts into a MailPoet list so newsletters reach them. Does nothing without MailPoet.
- * Version:     1.2.2
+ * Version:     1.2.3
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHMP_VER',  '1.2.2');
+define('BHMP_VER',  '1.2.3');
 
 define('BHMP_PATH', plugin_dir_path(__FILE__));
 define('BHMP_URL',  plugin_dir_url(__FILE__));

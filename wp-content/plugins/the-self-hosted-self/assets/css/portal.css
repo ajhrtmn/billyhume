@@ -1148,6 +1148,7 @@
     text-decoration:none;
 }
 .bhi-login-panel[hidden] { display:none; }
+.bhi-login-check[hidden] { display:none; }
 .bhi-login-hint {
     margin: 4px 0 0;
     font-size: 12px;

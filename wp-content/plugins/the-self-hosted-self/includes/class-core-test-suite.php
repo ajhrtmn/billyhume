@@ -92,8 +92,45 @@ class OUS_CoreTestSuite {
 
         if (class_exists('BH_Mail')) {
             $rows = array_merge($rows, self::run_mail_tests());
+            $rows = array_merge($rows, self::run_marketing_consent_tests());
         }
 
+        return $rows;
+    }
+
+    /**
+     * OUS_MarketingConsent: which countries are asked, and that a sign-up's answer is stored
+     * before the mailing-list sync runs on user_register.
+     *
+     * @return array<int, mixed>
+     */
+    private static function run_marketing_consent_tests(): array {
+        $rows = [];
+        if (!class_exists('OUS_MarketingConsent')) return [['name' => 'OUS_MarketingConsent loaded', 'pass' => false, 'message' => 'Class not found.']];
+        $rows[] = OUS_TestRunner::assert_true(OUS_MarketingConsent::country_needs_consent('DE'), 'Germany (EU) is asked for email opt-in');
+        $rows[] = OUS_TestRunner::assert_true(OUS_MarketingConsent::country_needs_consent('gb'), 'UK is asked for email opt-in (lowercase code too)');
+        $rows[] = OUS_TestRunner::assert_false(OUS_MarketingConsent::country_needs_consent('US'), 'US is not asked (added automatically)');
+        $rows[] = OUS_TestRunner::assert_false(OUS_MarketingConsent::country_needs_consent(''), 'No country is not asked');
+        if (!class_exists('OUS_Debug')) return $rows;
+
+        OUS_MarketingConsent::expect(false);
+        $declined = OUS_Debug::get_or_create_test_user('consent', false);
+        $seen_at_sync = null;
+        $rows[] = OUS_TestRunner::assert_same('no', get_user_meta($declined, OUS_MarketingConsent::META, true), 'An unticked box at sign-up is saved on the new account');
+        $rows[] = OUS_TestRunner::assert_false(OUS_MarketingConsent::allows($declined), 'Someone who left the box empty is not allowed on the mailing list');
+        OUS_MarketingConsent::set($declined, true);
+        $rows[] = OUS_TestRunner::assert_true(OUS_MarketingConsent::allows($declined), 'Ticking the box later allows them');
+
+        $never_asked = OUS_Debug::get_or_create_test_user('consent', false);
+        $rows[] = OUS_TestRunner::assert_true(OUS_MarketingConsent::allows($never_asked), 'Someone never asked (US and others) is allowed, as before');
+
+        // The pending answer is applied at priority 1, before a priority-10 user_register listener.
+        OUS_MarketingConsent::expect(false);
+        $probe = function ($user_id) use (&$seen_at_sync) { $seen_at_sync = get_user_meta((int) $user_id, OUS_MarketingConsent::META, true); };
+        add_action('user_register', $probe, 10);
+        OUS_Debug::get_or_create_test_user('consent', false);
+        remove_action('user_register', $probe, 10);
+        $rows[] = OUS_TestRunner::assert_same('no', $seen_at_sync, 'The answer is already saved when the mailing-list sync runs');
         return $rows;
     }
 

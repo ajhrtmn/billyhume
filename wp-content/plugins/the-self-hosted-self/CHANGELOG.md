@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.29.5 - Email opt-in for Europe: sign-up shows an empty "Send me news" box on European time zones; the answer is saved on the account (OUS_MarketingConsent) before the mailing-list sync runs. Other visitors see no box and are added as before.
+
 3.29.4 - Privacy: the "bh_cid" visitor ID cookie is off (and erased from browsers that have it) until a cookie banner exists; the bh_identity_cookie_enabled filter turns it back on.
 
 3.29.3 - Account area: the referral code on the "Refer a Friend" tab is shown as a large boxed code.

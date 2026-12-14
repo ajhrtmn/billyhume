@@ -47,6 +47,9 @@ return [
     'paywall.tier'              => 'This content is for {tier} supporters and above.',
     'paywall.button'            => 'Become a supporter',
 
+    /* ---------- Checkout ---------- */
+    'checkout.marketing_optin'  => 'Send me news about new courses and offers. You can unsubscribe anytime.',
+
     /* ---------- Tip jar and buy buttons ---------- */
     'tip.label'                 => 'Send a tip:',
     'tip.send'                  => 'Send Tip',

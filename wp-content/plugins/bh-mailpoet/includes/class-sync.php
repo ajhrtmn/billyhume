@@ -56,6 +56,11 @@ class BHMP_Sync {
 
         $user = get_userdata((int) $user_id);
         if (!$user || !$user->user_email) return false;
+        // WHY: EU/UK people who left the "send me news" box empty must not be added (opt-in law).
+        if (class_exists('OUS_MarketingConsent') && !OUS_MarketingConsent::allows((int) $user_id)) {
+            self::log('info', 'Skipped a contact who did not opt in to marketing email.', ['user_id' => $user_id]);
+            return true;
+        }
 
         $list_id = self::get_or_create_list_id();
         if (!$list_id) return false;
