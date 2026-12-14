@@ -87,13 +87,16 @@ class BHC_Render_Landing {
     /** Start/Continue for students, Buy for everyone else, log-in for returning buyers. */
     private static function cta(int $course_id, int $uid): string {
         $has_access = $uid && BHC_Gate::user_can_access_course($uid, $course_id);
+        $product_id = (int) get_post_meta($course_id, '_bhm_purchase_wc_product_id', true);
+        $for_sale = BHC_Gate::has_purchase_option($course_id) && $product_id && function_exists('wc_get_cart_url');
+        // "Buy it as a gift" (bh-monetization-woo), for owners too; '' when that plugin is off.
+        $gift = $for_sale ? (string) apply_filters('bhm_gift_form', '', $product_id) : '';
         if ($has_access) {
             $cta = BHC_Render_Course::render_continue_cta($uid, $course_id, BHC_Progress::course_percent($uid, $course_id));
-            return '<div class="bhc-landing-cta">' . ($cta ?: '<a class="bhc-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('landing.go_to_course') . '</a>') . '</div>';
+            return '<div class="bhc-landing-cta">' . ($cta ?: '<a class="bhc-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('landing.go_to_course') . '</a>') . $gift . '</div>';
         }
         $out = '<div class="bhc-landing-cta">';
-        $product_id = (int) get_post_meta($course_id, '_bhm_purchase_wc_product_id', true);
-        if (BHC_Gate::has_purchase_option($course_id) && $product_id && function_exists('wc_get_cart_url')) {
+        if ($for_sale) {
             $price = function_exists('wc_price') ? wc_price(BHC_Gate::purchase_price_cents($course_id) / 100) : '';
             // An automatic launch coupon (bh-monetization-woo), if one applies; null otherwise.
             $offer = apply_filters('bhm_product_offer', null, $product_id);
@@ -106,6 +109,7 @@ class BHC_Render_Landing {
                     ? BHC_Words::e((int) $offer['remaining'] === 1 ? 'landing.offer_one_left' : 'landing.offer_left', ['count' => (int) $offer['remaining']])
                     : BHC_Words::e('landing.offer')) . '</p>';
             }
+            $out .= $gift;
         } elseif (self::is_free($course_id)) {
             $first = BHC_PostTypes::lesson_order($course_id)[0] ?? 0;
             $out .= '<a class="bhc-btn" href="' . esc_url((string) get_permalink($first ?: $course_id)) . '">' . BHC_Words::e('landing.start_free') . '</a>';

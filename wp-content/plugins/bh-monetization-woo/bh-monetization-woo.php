@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Monetization (WooCommerce)
  * Description: Sales for Billy's site through WooCommerce: course products, supporter tiers, gift access, launch coupons, tips, guest checkout and refund/fraud flagging. WooCommerce owns the cart and payments.
- * Version:     0.7.3
+ * Version:     0.8.0
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHM_VER',  '0.7.3');
+define('BHM_VER',  '0.8.0');
 
 define('BHM_PATH', plugin_dir_path(__FILE__));
 define('BHM_URL',  plugin_dir_url(__FILE__));
@@ -37,11 +37,11 @@ add_action('plugins_loaded', function () {
 
     BHM_Activator::maybe_upgrade();
 
-    // The tiers page uses the ecosystem's standalone chrome.
+    // The tiers page and the "Claim your gift" page use the ecosystem's standalone chrome.
     add_filter('bh_standalone_surface', function ($is) {
         if ($is) return true;
-        $tiers_page = (int) get_option('bhm_tiers_page_id', 0);
-        return $tiers_page && is_page($tiers_page);
+        $pages = array_filter([(int) get_option('bhm_tiers_page_id', 0), (int) get_option('bhm_gift_redeem_page_id', 0)]);
+        return $pages && is_page($pages);
     });
 
     add_action('init',          ['BHM_Tiers', 'init']);

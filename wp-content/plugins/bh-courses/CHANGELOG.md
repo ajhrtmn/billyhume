@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.32.9 - Course page and paywall show bh-monetization-woo's "Buy it as a gift" box under the Buy button (through the `bhm_gift_form` filter). Sales Page FAQ answers 1 and 3 match the Terms: no "own it forever"; lifetime access means for as long as the course is offered, with 60 days' notice before it's retired. FAQ answer 7 (refunds) no longer says "no questions asked".
+
 0.32.8 - Lesson video blocks now list bunny_guid and r2_key, so rebuilding a lesson's content (Debug Tools repair, Studio save) no longer drops which Bunny/R2 video it plays.
 
 0.32.7 - Copy settings between sites now also copies course and lesson TEXT (course titles, descriptions, Sales/Details text fields; lesson titles, excerpts and the text inside steps), matched by slug. Files, pictures and videos are never touched; a lesson whose steps differ between the sites keeps its own step text and is listed. Undo puts it all back.

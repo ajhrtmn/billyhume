@@ -173,6 +173,10 @@ class BHM_TestSuite {
             $rows = array_merge($rows, self::run_wallet_hold_tests());
         }
 
+        if (class_exists('BHM_Gifts') && class_exists('OUS_Debug') && BH_Commerce::available()) {
+            $rows = array_merge($rows, self::run_course_gift_tests());
+        }
+
         return $rows;
     }
 
@@ -304,21 +308,20 @@ class BHM_TestSuite {
         $rows = [];
         global $wpdb;
 
-        $referrer_id = OUS_Debug::get_or_create_test_user('bhm_referral_suite_referrer', false);
-        $customer_id = OUS_Debug::get_or_create_test_user('bhm_referral_suite_customer', false);
+        $referrer_id = self::test_user('bhm_referral_suite_referrer');
+        $customer_id = self::test_user('bhm_referral_suite_customer');
         $wpdb->delete(BHM_Tables::referral_codes(), ['user_id' => $referrer_id]);
-        $wpdb->delete(BHM_Tables::wallet(), ['user_id' => $referrer_id]);
-        $wpdb->delete(BHM_Tables::wallet_ledger(), ['user_id' => $referrer_id]);
+        $wallet_before = class_exists('BHM_Wallet') ? BHM_Wallet::balance_cents($referrer_id) : 0;
+        $original_user = get_current_user_id();
 
-        /* ---------- calculate_commission_cents() — pure ---------- */
-        $rows[] = OUS_TestRunner::assert_same(1000, BHM_Referrals::calculate_commission_cents(100), 'A $100.00 order at the default 10% commission credits exactly $10.00 (1000 cents)');
-        $rows[] = OUS_TestRunner::assert_same(0, BHM_Referrals::calculate_commission_cents(0), 'A $0 order credits nothing');
+        /* ---------- calculate_reward_cents() — pure ---------- */
+        $rows[] = OUS_TestRunner::assert_same(1000, BHM_Referrals::calculate_reward_cents(100), 'A $100.00 order earns the referrer a $10.00 reward coupon (10%)');
+        $rows[] = OUS_TestRunner::assert_same(0, BHM_Referrals::calculate_reward_cents(0), 'A $0 order earns no reward');
 
         /* ---------- get_or_create_code() ---------- */
         $code = BHM_Referrals::get_or_create_code($referrer_id);
         $rows[] = OUS_TestRunner::assert_true((bool) preg_match('/^[A-Z0-9]{6}$/', $code), 'get_or_create_code() returns a 6-char uppercase alphanumeric code');
-        $again = BHM_Referrals::get_or_create_code($referrer_id);
-        $rows[] = OUS_TestRunner::assert_same($code, $again, 'Calling get_or_create_code() again for the same user returns the SAME code, not a new one');
+        $rows[] = OUS_TestRunner::assert_same($code, BHM_Referrals::get_or_create_code($referrer_id), 'Calling get_or_create_code() again for the same user returns the SAME code, not a new one');
         $coupon_id = wc_get_coupon_id_by_code($code);
         $rows[] = OUS_TestRunner::assert_true($coupon_id > 0, 'A real WC_Coupon exists for the generated code');
 
@@ -334,39 +337,64 @@ class BHM_TestSuite {
         $order->calculate_totals();
         $order->update_status('completed'); // fires the real woocommerce_order_status_completed path
 
-        $order_total = (float) $order->get_total();
-        $expected_cents = BHM_Referrals::calculate_commission_cents($order_total);
-        $balance = class_exists('BHM_Wallet') ? BHM_Wallet::balance_cents($referrer_id) : 0;
-        $rows[] = OUS_TestRunner::assert_same($expected_cents, $balance, 'A completed order using the referral code credits the referrer exactly ' . BHM_Referrals::COMMISSION_PERCENT . '% of the (post-discount) order total');
+        $expected_cents = BHM_Referrals::calculate_reward_cents((float) $order->get_total());
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . BHM_Tables::referrals() . " WHERE wc_order_id = %d", $order->get_id()), ARRAY_A);
+        $reward = $row && (int) $row['reward_coupon_id'] ? new WC_Coupon((int) $row['reward_coupon_id']) : null;
+        $rows[] = OUS_TestRunner::assert_true($reward && $reward->get_id() > 0, 'A completed order using the referral code creates a reward coupon for the referrer');
+        if ($reward) {
+            $rows[] = OUS_TestRunner::assert_same(BHM_Money::price($expected_cents), BHM_Money::price(BHM_Money::parse($reward->get_amount())), 'The reward coupon is worth ' . BHM_Referrals::REWARD_PERCENT . '% of what the friend actually paid');
+            $rows[] = OUS_TestRunner::assert_true($reward->get_discount_type() === 'fixed_cart' && $reward->get_usage_limit() === 1, 'The reward coupon is a fixed amount off and works only once');
+            $expires = $reward->get_date_expires();
+            $days = $expires ? (int) round(($expires->getTimestamp() - time()) / DAY_IN_SECONDS) : 0;
+            $rows[] = OUS_TestRunner::assert_true($days >= 360 && $days <= 370, 'The reward coupon expires in about 12 months (' . $days . ' days)');
+            $rows[] = OUS_TestRunner::assert_same($referrer_id, (int) $reward->get_meta(BHM_Referrals::REWARD_OWNER_META), 'The reward coupon belongs to the referrer only');
+        }
+        $wallet_after = class_exists('BHM_Wallet') ? BHM_Wallet::balance_cents($referrer_id) : 0;
+        $rows[] = OUS_TestRunner::assert_same($wallet_before, $wallet_after, 'No wallet credit is given any more');
 
-        $redemption_count = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM " . BHM_Tables::referrals() . " WHERE wc_order_id = %d", $order->get_id()
-        ));
-        $rows[] = OUS_TestRunner::assert_same(1, $redemption_count, 'Exactly one bhm_referrals redemption row is written for the order');
-
-        // Replay must not double-credit (UNIQUE KEY on wc_order_id).
+        // Replay must not reward twice (UNIQUE KEY on wc_order_id).
         BHM_Referrals::on_order_completed($order->get_id());
-        $balance_after_replay = class_exists('BHM_Wallet') ? BHM_Wallet::balance_cents($referrer_id) : 0;
-        $rows[] = OUS_TestRunner::assert_same($expected_cents, $balance_after_replay, 'Re-firing on_order_completed() for the same order does NOT credit the referrer a second time');
+        $reward_count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_bhm_referral_order_id' AND meta_value = %d", $order->get_id()
+        ));
+        $rows[] = OUS_TestRunner::assert_same(1, $reward_count, 'Re-firing on_order_completed() for the same order does NOT make a second reward coupon');
 
-        /* ---------- self-referral guard ---------- */
+        /* ---------- who may use which code (the checkout check) ---------- */
+        $blocked = function (string $coupon_code, int $as_user): bool {
+            wp_set_current_user($as_user);
+            try { BHM_Referrals::check_coupon(true, new WC_Coupon($coupon_code)); return false; } catch (\Exception $e) { return true; }
+        };
+        $rows[] = OUS_TestRunner::assert_true($blocked($code, $referrer_id), 'Checkout refuses a referrer\'s own referral code');
+        $rows[] = OUS_TestRunner::assert_true(!$blocked($code, $customer_id), 'Checkout accepts a friend\'s referral code');
+        if ($reward) {
+            $rows[] = OUS_TestRunner::assert_true($blocked($reward->get_code(), $customer_id), 'Checkout refuses a reward coupon on someone else\'s account');
+            $rows[] = OUS_TestRunner::assert_true(!$blocked($reward->get_code(), $referrer_id), 'Checkout accepts a reward coupon on the referrer\'s own account');
+        }
+        wp_set_current_user($original_user);
+
+        /* ---------- self-referral guard (order completed anyway) ---------- */
         $self_order = wc_create_order(['customer_id' => $referrer_id]);
         $self_order->add_product($product, 1);
         $self_order->apply_coupon($code);
         $self_order->calculate_totals();
         $self_order->update_status('completed');
-        $balance_after_self = class_exists('BHM_Wallet') ? BHM_Wallet::balance_cents($referrer_id) : 0;
-        $rows[] = OUS_TestRunner::assert_same($expected_cents, $balance_after_self, 'A referrer using their own code on their own order earns NO additional commission (self-referral guard)');
         $self_redemption_count = (int) $wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*) FROM " . BHM_Tables::referrals() . " WHERE wc_order_id = %d", $self_order->get_id()
         ));
-        $rows[] = OUS_TestRunner::assert_same(0, $self_redemption_count, 'A self-referral order writes no redemption row at all');
+        $rows[] = OUS_TestRunner::assert_same(0, $self_redemption_count, 'A referrer buying with their own code gets no reward');
+
+        /* ---------- refund cancels an unused reward ---------- */
+        $order->update_status('refunded');
+        $status = $wpdb->get_var($wpdb->prepare("SELECT status FROM " . BHM_Tables::referrals() . " WHERE wc_order_id = %d", $order->get_id()));
+        $rows[] = OUS_TestRunner::assert_same('cancelled', $status, 'Refunding the friend\'s order cancels the reward');
+        if ($reward) {
+            $rows[] = OUS_TestRunner::assert_same('trash', get_post_status($reward->get_id()), 'The unused reward coupon is taken back (moved to the trash)');
+            wp_delete_post($reward->get_id(), true);
+        }
 
         $wpdb->delete(BHM_Tables::referrals(), ['wc_order_id' => $order->get_id()]);
         $wpdb->delete(BHM_Tables::referrals(), ['wc_order_id' => $self_order->get_id()]);
         $wpdb->delete(BHM_Tables::referral_codes(), ['user_id' => $referrer_id]);
-        $wpdb->delete(BHM_Tables::wallet(), ['user_id' => $referrer_id]);
-        $wpdb->delete(BHM_Tables::wallet_ledger(), ['user_id' => $referrer_id]);
         if ($coupon_id) wp_delete_post($coupon_id, true);
         $order->delete(true);
         $self_order->delete(true);
@@ -407,6 +435,77 @@ class BHM_TestSuite {
         $wpdb->delete(BHM_Tables::entitlements(), ['user_id' => $recipient->ID, 'object_id' => $track_id]);
         if ($product_id) wp_delete_post($product_id, true);
         wp_delete_post($track_id, true);
+        return $rows;
+    }
+
+    // The same test account each run, so repeated runs don't pile up users.
+    private static function test_user(string $tag): int {
+        $pool = get_users(['meta_key' => 'bhcore_is_test', 'meta_value' => $tag, 'fields' => 'ID', 'number' => 1]);
+        return $pool ? (int) $pool[0] : OUS_Debug::get_or_create_test_user($tag, false);
+    }
+
+    // A paid order for $buyer with one gift line of $product, completed through the real hooks.
+    private static function gift_order(int $buyer, \WC_Product $product, string $email): \WC_Order {
+        $order = wc_create_order(['customer_id' => $buyer]);
+        $order->add_product($product, 1);
+        foreach ($order->get_items() as $item) { $item->add_meta_data('_bhm_gift_email', $email, true); $item->save(); }
+        $order->calculate_totals();
+        $order->update_status('completed');
+        return $order;
+    }
+
+    /** Buying a one-time course as a gift: code, claim, refund-before-claim, already-owned. */
+    /** @return array<int, array<string, mixed>> */
+    private static function run_course_gift_tests(): array {
+        global $wpdb;
+        $rows = [];
+        $t = BHM_Tables::gift_redemptions();
+        $course_id = wp_insert_post([
+            'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'BHM Course Gift Suite Fixture',
+            'meta_input' => ['bhcore_is_test' => 'bhm_course_gift_suite'],
+        ], true);
+        if (is_wp_error($course_id)) return [['name' => 'Course-gift fixture creation failed', 'pass' => false, 'message' => 'Could not create the fixture post.']];
+        $product_id = BHM_ProductSync::sync_object_purchase_product($course_id, 'bh_course', 4900);
+        $product = $product_id ? wc_get_product($product_id) : null;
+        $buyer = self::test_user('bhm_course_gift_buyer');
+        $recipient = get_userdata(self::test_user('bhm_course_gift_recipient'));
+        if (!$product || !$recipient) return [['name' => 'Course-gift fixtures missing', 'pass' => false, 'message' => 'No product or recipient.']];
+        $wpdb->delete(BHM_Tables::entitlements(), ['object_id' => $course_id]);
+        $orders = [];
+
+        $orders[] = $order = self::gift_order($buyer, $product, $recipient->user_email);
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE wc_order_id = %d", $order->get_id()), ARRAY_A);
+        $rows[] = OUS_TestRunner::assert_true($row && $row['status'] === 'pending' && (int) $row['object_id'] === $course_id && $row['scope'] === 'course', 'A paid gift order makes one unclaimed course gift code');
+        $rows[] = OUS_TestRunner::assert_true(!BHM_Gate::user_owns_object($buyer, $course_id), 'The gift buyer does not get the course themselves');
+        BHM_Entitlements::on_order_completed($order->get_id());
+        $rows[] = OUS_TestRunner::assert_same(1, (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE wc_order_id = %d", $order->get_id())), 'Completing the same order again does not make a second code');
+        $code = $row ? (string) $row['code'] : '';
+        $claim = BHM_Gifts::claim($code, $recipient->ID);
+        $rows[] = OUS_TestRunner::assert_true(!is_wp_error($claim) && BHM_Gate::user_owns_object($recipient->ID, $course_id), 'The recipient claims the gift and owns the course');
+        $rows[] = OUS_TestRunner::assert_true(is_wp_error(BHM_Gifts::claim($code, $buyer)), 'A claimed gift code cannot be claimed again');
+
+        $orders[] = $owned_order = self::gift_order($buyer, $product, $recipient->user_email);
+        $owned_code = (string) $wpdb->get_var($wpdb->prepare("SELECT code FROM $t WHERE wc_order_id = %d", $owned_order->get_id()));
+        $owned = BHM_Gifts::claim($owned_code, $recipient->ID);
+        $status = $wpdb->get_var($wpdb->prepare("SELECT status FROM $t WHERE code = %s", $owned_code));
+        $rows[] = OUS_TestRunner::assert_true(is_wp_error($owned) && $owned->get_error_code() === 'owned' && $status === 'pending', 'Someone who already owns the course cannot use up a gift of it (it stays unclaimed, so it can be refunded)');
+
+        $owned_order->update_status('refunded');
+        $status = $wpdb->get_var($wpdb->prepare("SELECT status FROM $t WHERE code = %s", $owned_code));
+        $rows[] = OUS_TestRunner::assert_same('cancelled', $status, 'Refunding an unclaimed gift cancels its code');
+        $rows[] = OUS_TestRunner::assert_true(is_wp_error(BHM_Gifts::claim($owned_code, $buyer)), 'A cancelled gift code cannot be claimed');
+
+        $order->update_status('refunded');
+        $rows[] = OUS_TestRunner::assert_true(!BHM_Gate::user_owns_object($recipient->ID, $course_id), 'Refunding a claimed gift takes the recipient\'s access back, like any purchase');
+
+        foreach ($orders as $o) {
+            $wpdb->delete($t, ['wc_order_id' => $o->get_id()]);
+            $wpdb->delete(BHM_Tables::purchase_ledger(), ['wc_order_id' => $o->get_id()]);
+            $o->delete(true);
+        }
+        $wpdb->delete(BHM_Tables::entitlements(), ['object_id' => $course_id]);
+        wp_delete_post($product_id, true);
+        wp_delete_post($course_id, true);
         return $rows;
     }
 }

@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
  * access is never re-derived from WooCommerce order status.
  */
 class BHM_Activator {
-    const DB_VERSION = '1.7'; // bump on any schema change
+    const DB_VERSION = '1.8'; // bump on any schema change
 
     public static function activate(): void {
         if (self::create_or_update_schema()) {
@@ -107,12 +107,15 @@ class BHM_Activator {
             KEY fingerprint (fingerprint)
         ) $charset;");
 
-        // One row per gifted tier purchase, claimed or not.
+        // One row per gift bought, claimed or not. A tier gift has tier_id; a course (one-time
+        // purchase) gift has tier_id 0 and object_id + scope. status: pending | redeemed | cancelled.
         $gifts = BHM_Tables::gift_redemptions();
         dbDelta("CREATE TABLE $gifts (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             code varchar(32) NOT NULL,
-            tier_id bigint(20) unsigned NOT NULL,
+            tier_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            object_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            scope varchar(20) NOT NULL DEFAULT '',
             buyer_user_id bigint(20) unsigned NOT NULL,
             recipient_email varchar(191) NOT NULL,
             wc_order_id bigint(20) unsigned DEFAULT NULL,
@@ -122,7 +125,8 @@ class BHM_Activator {
             created_at datetime DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
             UNIQUE KEY code (code),
-            KEY recipient_email (recipient_email)
+            KEY recipient_email (recipient_email),
+            KEY wc_order_id (wc_order_id)
         ) $charset;");
 
         // bhm_referral_codes: one code (a real WC coupon) per referrer. bhm_referrals: one row per
@@ -145,6 +149,8 @@ class BHM_Activator {
             customer_user_id bigint(20) unsigned NOT NULL DEFAULT 0,
             wc_order_id bigint(20) unsigned NOT NULL,
             commission_cents bigint(20) NOT NULL DEFAULT 0,
+            reward_coupon_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            status varchar(20) NOT NULL DEFAULT 'rewarded',
             created_at datetime DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
             UNIQUE KEY wc_order_id (wc_order_id),

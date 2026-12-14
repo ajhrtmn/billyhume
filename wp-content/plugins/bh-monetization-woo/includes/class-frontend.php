@@ -158,7 +158,11 @@ class BHM_Frontend {
             $has_shortcode = has_shortcode($post->post_content, 'bhm_tiers')
                 || has_shortcode($post->post_content, 'bhm_wallet')
                 || has_shortcode($post->post_content, 'bhm_tip_jar')
-                || has_shortcode($post->post_content, 'bhm_buy');
+                || has_shortcode($post->post_content, 'bhm_buy')
+                || has_shortcode($post->post_content, 'bhm_redeem_gift');
+            // A course page can show the "Buy it as a gift" form (bh-courses asks for it through bhm_gift_form).
+            $has_shortcode = $has_shortcode || in_array($post->post_type, ['bh_course', 'bh_lesson'], true)
+                || has_block('bhc/course-landing', $post) || has_shortcode($post->post_content, 'bh_course_landing');
             // A tier-gated post has no shortcode but still renders .bhm-paywall.
             $is_gated = class_exists('BHM_Gate') && BHM_Gate::get_required_tier($post->ID) > 0;
             if (!$has_shortcode && !$is_gated) return;
@@ -495,6 +499,7 @@ class BHM_Frontend {
     /* ---------- wallet ---------- */
 
     public static function render_wallet(): string {
+        if (!BHM_Wallet::is_shown()) return '';
         if (!is_user_logged_in()) return ('<p>' . BHM_Words::get('admin.frontend.log_see_play_credit_wallet') . '</p>');
         $user_id = get_current_user_id();
         $balance = BHM_Wallet::balance_cents($user_id);

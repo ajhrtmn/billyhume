@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.29.4 - Privacy: the "bh_cid" visitor ID cookie is off (and erased from browsers that have it) until a cookie banner exists; the bh_identity_cookie_enabled filter turns it back on.
+
+3.29.3 - Account area: the referral code on the "Refer a Friend" tab is shown as a large boxed code.
+
 3.29.2 - Copy settings between sites: plugins can add data that isn't a single option (export/import/restore callbacks), with notes in the result and Undo support; the intro now mentions course and lesson text.
 
 3.29.1 - Account pages are wider: content area up to 1020px (was 820), whole page up to 1320px (was 1120).

@@ -10,6 +10,12 @@ class BHM_Wallet {
         // Stateless API; no hooks needed.
     }
 
+    // Hidden from members since 0.8.0 (a leftover of pay-per-play; the Terms promise no wallet).
+    // The tables and any balances are kept. add_filter('bhm_show_wallet', '__return_true') shows it again.
+    public static function is_shown(): bool {
+        return (bool) apply_filters('bhm_show_wallet', false);
+    }
+
     public static function balance_cents(int $user_id): int {
         global $wpdb;
         $bal = $wpdb->get_var($wpdb->prepare("SELECT balance_cents FROM " . BHM_Tables::wallet() . " WHERE user_id = %d", $user_id));

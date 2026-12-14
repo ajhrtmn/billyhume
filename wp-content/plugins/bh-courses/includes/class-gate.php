@@ -182,6 +182,8 @@ class BHC_Gate {
                     $buy_notice = '<div class="bhc-paywall bhc-paywall-purchase">'
                         . '<p class="bhc-paywall-title">' . $title . '</p>'
                         . '<a class="bhc-btn bhc-btn-buy-once" href="' . esc_url($buy_url) . '">' . BHC_Words::html('paywall.buy_button', ['price' => $price_display]) . '</a>'
+                        // "Buy it as a gift" (bh-monetization-woo); '' when that plugin is off.
+                        . (string) apply_filters('bhm_gift_form', '', $product_id)
                         . '</div>';
                 }
             }

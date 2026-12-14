@@ -62,6 +62,12 @@ class BHM_Entitlements {
                 if ($object_id) {
                     $scope_by_type = ['bhs_release' => 'release', 'bh_course' => 'course'];
                     $scope = $scope_by_type[$object_type] ?? 'track';
+                    // A gift line grants the buyer nothing; the recipient claims it with a code.
+                    $gift_email = !empty($item['gift_email']) ? $item['gift_email'] : '';
+                    if ($gift_email && class_exists('BHM_Gifts')) {
+                        BHM_Gifts::create_purchase_redemption($object_id, $scope, $user_id, $order_id, $gift_email);
+                        continue;
+                    }
                     self::grant_entitlement($user_id, 'purchase', $scope, $object_id, $order_id, null, null);
                     continue;
                 }
@@ -220,6 +226,12 @@ class BHM_Entitlements {
             'wc_order_id' => $order_id, 'expires_at' => gmdate('Y-m-d H:i:s', strtotime('+' . BHM_Gate::FALLBACK_ACCESS_DAYS . ' days')),
         ]);
         do_action('bhm_entitlement_granted', $user_id, 'streaming_tier', 'account', $tier_id);
+    }
+
+    // For a claimed course gift: the buyer's order id is kept, so refunding that order takes the
+    // recipient's access back like any purchase. BHM_Gifts' 'redeemed' status prevents double claims.
+    public static function grant_gift_purchase(int $user_id, string $scope, int $object_id, int $order_id): void {
+        self::grant_entitlement($user_id, 'purchase', $scope !== '' ? $scope : 'course', $object_id, $order_id, null, null);
     }
 
     // Shared by the CRM revoke button and Debug Tools; returns the deleted row or null.

@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.8.0 - Courses can be bought as a gift: a "Buy it as a gift" box under the course's Buy button sends the recipient a claim link; they claim it on their own account (a "Claim your gift" page now sets itself up). A refunded gift order cancels an unclaimed code; someone who already owns the course can't use up a gift of it. Referral rewards are now an emailed single-use coupon (10% of what the friend paid, for that referrer only, 12 months), cancelled if the order is refunded; using your own code is refused at checkout; a repeat "order completed" can no longer reward twice. The wallet is hidden (data kept; `bhm_show_wallet` filter shows it again) and the account tab is now "Refer a Friend".
+
 0.7.3 - The tiers page link falls back to the home page unless the page is published (drafts and private pages were linked). The monthly equivalent of an annual price is rounded, not truncated.
 
 0.7.2 - Wording is now a BH_Props provider: changes made with `wp bh set` (or the future admin screen) apply on top of words.php.

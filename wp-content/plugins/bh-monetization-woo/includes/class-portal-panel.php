@@ -2,8 +2,8 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Read-only "Membership & Wallet" panel in the fan portal (bhi_portal_panels).
- * Tier changes still go through WooCommerce checkout.
+ * Read-only "Refer a Friend" panel in the account area (bhi_portal_panels): the member's referral
+ * code, plus any supporter tier they hold. The wallet section shows only if BHM_Wallet::is_shown().
  */
 class BHM_PortalPanel {
     public static function init(): void {
@@ -18,7 +18,7 @@ class BHM_PortalPanel {
         $panels[] = [
             'id' => 'membership',
             'label' => BHM_Words::get('portal.tab'),
-            'icon' => 'dashicons-cart',
+            'icon' => 'dashicons-groups',
             'render' => [self::class, 'render'],
             'priority' => 20,
         ];
@@ -61,7 +61,7 @@ class BHM_PortalPanel {
             echo '</div>';
         }
 
-        if (class_exists('BHM_Wallet')) {
+        if (class_exists('BHM_Wallet') && BHM_Wallet::is_shown()) {
             $balance = BHM_Wallet::balance_cents($user_id);
             echo '<div class="bhi-portal-section">';
             echo '<h2>' . BHM_Words::e('portal.wallet') . '</h2>';

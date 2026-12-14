@@ -54,11 +54,54 @@ return [
     'buy.for_price'             => 'Buy for ${price}',
     'buy.name_price'            => 'Name your price (min ${min}):',
 
-    /* ---------- "Membership & Wallet" in the account area ---------- */
-    'portal.tab'                => 'Membership & Wallet',
-    'portal.heading'            => 'Membership & Wallet',
+    /* ---------- Buying a course as a gift (under the Buy button on a course page) ---------- */
+    'gift.toggle'               => 'Buy it as a gift',
+    'gift.email_label'          => 'Who is it for? Their email:',
+    'gift.email_placeholder'    => 'friend@example.com',
+    'gift.submit'               => 'Buy as a gift',
+    'gift.note'                 => 'You pay as usual. We email them a link to claim it on their own account. You don\'t get access yourself. Changed your mind? Full refund within 7 days if it hasn\'t been claimed yet.',
+    'gift.sent_title'           => 'Your gift is on its way: {item}',
+    'gift.sent_body'            => 'We emailed {email} a link to claim it.',
+
+    /* The email the gift's recipient gets ({link} is their claim link) */
+    'gift.email_subject_course' => '{buyer} sent you a course!',
+    'gift.email_subject_tier'   => '{buyer} sent you a gift membership!',
+    'gift.email_body'           => "{buyer} sent you \"{item}\" as a gift. Click below to claim it on your account:\n\n{link}\n\nIf you don't have an account yet, you can make one for free on that page first.",
+    'gift.someone'              => 'Someone',
+    'gift.a_supporter_tier'     => 'a supporter tier',
+
+    /* The "Claim your gift" page */
+    'gift.page_title'           => 'Claim your gift',
+    'gift.claim_heading'        => 'You\'ve been given "{item}"!',
+    'gift.claim'                => 'Claim my gift',
+    'gift.log_in_first'         => 'Log in or make a free account to claim it. Your gift will still be here when you do.',
+    'gift.log_in'               => 'Log in or sign up',
+    'gift.already_own'          => 'You already own this course, so there\'s nothing to claim. Let the person who sent it know: they can get a refund while it\'s unclaimed.',
+    'gift.no_code'              => 'Open this page from the link in your gift email.',
+    'gift.bad_code'             => 'That gift link isn\'t valid. Check that you used the whole link from your email.',
+    'gift.already_claimed'      => 'This gift has already been claimed.',
+    'gift.not_available'        => 'That gift is no longer available to claim.',
+
+    /* ---------- Referrals: the code box on the "Refer a Friend" tab ---------- */
+    'referral.heading'          => 'Your referral code',
+    'referral.explain'          => 'Share your code. Friends get {discount}% off. Each time one of them buys, we email you a coupon worth {reward}% of what they paid, good for {months} months.',
+    'referral.stats_one'        => '1 friend has bought with your code ({total} in rewards).',
+    'referral.stats'            => '{count} friends have bought with your code ({total} in rewards).',
+    /* Messages at checkout */
+    'referral.own_code'         => 'You can\'t use your own referral code. Share it with a friend instead!',
+    'referral.not_your_reward'  => 'This reward code belongs to someone else\'s account.',
+    'referral.log_in_for_reward' => 'Log in to the account this reward was sent to, then try the code again.',
+    /* The reward email ({amount}, {code} and {date} are filled in) */
+    'referral.email_subject'    => 'Thanks for sharing! Here\'s {amount} off',
+    'referral.email_body'       => "Hi {name},\n\nA friend just bought with your referral code. Thank you! Here's a coupon for {amount} off your next purchase:\n\n{code}\n\nEnter it at checkout. It works once, only on your account, until {date}.",
+    'referral.notice_body'      => 'Your coupon code is {code}. Use it at checkout before {date}.',
+
+    /* ---------- The "Refer a Friend" tab in the account area (also lists any supporter tier) ---------- */
+    'portal.tab'                => 'Refer a Friend',
+    'portal.heading'            => 'Refer a Friend',
     'portal.active_tiers'       => 'Active tiers',
     'portal.change_tier'        => 'Change tier',
+    /* The wallet is hidden (BHM_Wallet::is_shown()); these show only if it's turned back on. */
     'portal.wallet'             => 'Wallet',
     'portal.wallet_empty'       => 'No wallet activity yet.',
     /* =================================================================
@@ -166,13 +209,6 @@ return [
 
     /* ---------- gifts (includes/class-gifts.php) ---------- */
     'admin.gifts.gift'                           => 'Gift for',
-    'admin.gifts.sent_gift_membership'           => 'sent you a gift membership!',
-    'admin.gifts.no_gift_code_provided'          => 'No gift code provided.',
-    'admin.gifts.gift_code_isn_t_valid'          => 'That gift code isn\'t valid.',
-    'admin.gifts.gift_has_already_been_claimed'  => 'This gift has already been claimed.',
-    'admin.gifts.log_create_account_claim_gift'  => 'Log in or create an account to claim it — your gift will still be here once you do.',
-    'admin.gifts.claim_gift'                     => 'Claim this gift',
-    'admin.gifts.gift_no_longer_available_claim' => 'That gift is no longer available to claim.',
 
     /* ---------- guest buyers (includes/class-guest-buyers.php) ---------- */
     'admin.guest_buyers.guest_purchase_attached_existing_account' => 'Guest purchase attached to the existing account for',
@@ -198,11 +234,6 @@ return [
     /* ---------- recommendations (includes/class-recommendations.php) ---------- */
     'admin.recommendations.may_also_like' => 'You may also like',
 
-    /* ---------- referrals (includes/class-referrals.php) ---------- */
-    'admin.referrals.referrals'                  => 'Referrals',
-    'admin.referrals.share_code_anyone_who_uses' => 'Share your code — anyone who uses it gets',
-    'admin.referrals.off_earn'                   => '% off, and you earn',
-    'admin.referrals.what_they_spend_as_wallet'  => '% of what they spend as wallet credit.',
 
     /* ---------- storefront (includes/class-storefront.php) ---------- */
     'admin.storefront.collections'                            => 'Collections',
