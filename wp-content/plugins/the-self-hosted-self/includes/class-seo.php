@@ -45,6 +45,11 @@ class BH_SEO {
         $type = (string) ($d['type'] ?? 'website');
 
         echo "\n<!-- BH_SEO -->\n";
+        if (self::seo_plugin_covers($url)) {
+            self::render_schema($d);
+            echo "<!-- /BH_SEO -->\n";
+            return;
+        }
         if ($description) echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
         echo '<link rel="canonical" href="' . esc_url($url) . '">' . "\n";
         echo '<meta property="og:title" content="' . esc_attr($title) . '">' . "\n";
@@ -57,12 +62,27 @@ class BH_SEO {
         if ($description) echo '<meta name="twitter:description" content="' . esc_attr($description) . '">' . "\n";
         if ($image) echo '<meta name="twitter:image" content="' . esc_url($image) . '">' . "\n";
 
-        if (!empty($d['schema']) && is_array($d['schema'])) {
-            // Strip nulls for a smaller, cleaner JSON-LD payload.
-            $schema = array_filter($d['schema'], fn($v) => $v !== null);
-            echo '<script type="application/ld+json">' . wp_json_encode($schema) . '</script>' . "\n";
-        }
+        self::render_schema($d);
         echo "<!-- /BH_SEO -->\n";
+    }
+
+    /**
+     * WHY: Rank Math already prints description/canonical/social tags for the post being viewed;
+     * printing ours too gives Google two of each. Pages that show something else (a contest or
+     * profile inside a host page) keep ours, since Rank Math only knows the host page.
+     */
+    private static function seo_plugin_covers(string $url): bool {
+        if (!defined('RANK_MATH_VERSION') || !is_singular()) return false;
+        $permalink = (string) get_permalink((int) get_queried_object_id());
+        return $permalink !== '' && untrailingslashit($permalink) === untrailingslashit($url);
+    }
+
+    /** @param array<string, mixed> $d */
+    private static function render_schema(array $d): void {
+        if (empty($d['schema']) || !is_array($d['schema'])) return;
+        // Strip nulls for a smaller, cleaner JSON-LD payload.
+        $schema = array_filter($d['schema'], fn($v) => $v !== null);
+        echo '<script type="application/ld+json">' . wp_json_encode($schema) . '</script>' . "\n";
     }
 
     /**

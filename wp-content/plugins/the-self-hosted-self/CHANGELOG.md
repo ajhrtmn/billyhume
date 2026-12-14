@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.29.7 - Search tags: when Rank Math is on, pages it already describes (like a course's own page) no longer get a second description, canonical and social-share tags from BH_SEO; the Course/Event/Person schema is still added. Contest and profile pages are unchanged.
+
 3.29.6 - My Courses: the Start / Continue / Review link on each course card is now a button, centered on the card.
 
 3.29.5 - Email opt-in for Europe: sign-up shows an empty "Send me news" box on European time zones; the answer is saved on the account (OUS_MarketingConsent) before the mailing-list sync runs. Other visitors see no box and are added as before.
