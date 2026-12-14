@@ -30,7 +30,7 @@ class BHC_Sales_Page {
         $sources = is_array($sources) ? $sources : [];
         $sources['sales'] = [
             'label' => BHC_Words::get('admin.sales.transfer_label'), 'option' => self::OPTION,
-            'image_paths' => ['header_logo', 'courses.*.title_logo', 'courses.*.purchase_image', 'courses.*.cart_image', 'courses.*.feature1_icon', 'courses.*.feature2_icon', 'courses.*.feature3_icon'],
+            'image_paths' => ['header_logo', 'courses.*.title_logo', 'courses.*.purchase_image', 'courses.*.cart_image', 'courses.*.feature1_icon', 'courses.*.feature2_icon', 'courses.*.feature3_icon', 'bio_photo'],
         ];
         return $sources;
     }
@@ -107,6 +107,7 @@ class BHC_Sales_Page {
         if (!$ids) echo '<p class="bhc-empty">' . BHC_Words::e('sales.no_courses') . '</p>';
         foreach ($ids as $course_id) echo self::render_course($course_id);
         echo self::faq();
+        echo self::bio();
         echo '</div>';
         return (string) ob_get_clean();
     }
@@ -140,6 +141,41 @@ class BHC_Sales_Page {
         return '<div class="bhc-sales-faq" role="region" data-bhc-faq aria-labelledby="bhc-faq-title"' . ($rows ? '' : ' hidden') . '>'
             . '<h2 class="bhc-sales-faq-heading" id="bhc-faq-title">' . BHC_Words::e('sales.faq_heading') . '</h2>'
             . '<div class="bhc-faq-list">' . $items . '</div></div>';
+    }
+
+    /** @return array<int, array{label: string, url: string}> the Customizer list, or Billy's three link names (no addresses yet) */
+    public static function bio_link_rows(): array {
+        $saved = self::settings()['bio_links'] ?? null;
+        $rows = is_string($saved) ? json_decode($saved, true) : null;
+        if (!is_array($rows)) {
+            $rows = array_map(fn($label) => ['label' => $label, 'url' => ''], [BHC_Words::get('sales.bio_link1'), BHC_Words::get('sales.bio_link2'), BHC_Words::get('sales.bio_link3')]);
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            if (is_array($r)) $out[] = ['label' => trim((string) ($r['label'] ?? '')), 'url' => trim((string) ($r['url'] ?? ''))];
+        }
+        return $out;
+    }
+
+    /** "About Billy" under the FAQ: photo, a few paragraphs, and links (only those with an address). */
+    private static function bio(): string {
+        $s = self::settings();
+        $text = trim((string) ($s['bio_text'] ?? ''));
+        if ($text === '') return '';
+        $photo = (int) ($s['bio_photo'] ?? 0);
+        $heading = (string) ($s['bio_heading'] ?? BHC_Words::get('sales.bio_heading'));
+        $img = $photo ? (string) wp_get_attachment_image($photo, 'medium_large', false, ['sizes' => '180px', 'loading' => 'lazy']) : '';
+        $links = '';
+        foreach (self::bio_link_rows() as $r) {
+            if ($r['label'] === '' || $r['url'] === '') continue;
+            $links .= '<li><a href="' . esc_url($r['url']) . '" target="_blank" rel="noopener">' . esc_html($r['label']) . '</a></li>';
+        }
+        return '<div class="bhc-sales-bio" role="region" data-bhc-bio aria-labelledby="bhc-bio-title">'
+            . ($img !== '' ? '<div class="bhc-sales-bio-photo" data-bhc-bio-photo>' . $img . '</div>' : '')
+            . '<div class="bhc-sales-bio-body"><h2 class="bhc-sales-bio-heading" id="bhc-bio-title">' . esc_html($heading) . '</h2>'
+            . '<div class="bhc-sales-bio-text">' . wpautop(wp_kses_post($text)) . '</div>'
+            . ($links !== '' ? '<ul class="bhc-sales-bio-links" data-bhc-bio-links>' . $links . '</ul>' : '')
+            . '</div></div>';
     }
 
     private static function render_course(int $course_id): string {
@@ -491,6 +527,24 @@ class BHC_Sales_Page {
             $ffields = [['key' => 'q', 'label' => BHC_Words::get('admin.sales.faq_q')], ['key' => 'a', 'label' => BHC_Words::get('admin.sales.faq_a'), 'type' => 'textarea']];
             $add('[faq]', ['default' => (string) wp_json_encode(self::faq_rows()), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $ffields), 'transport' => 'postMessage'],
                 ['label' => BHC_Words::get('admin.sales.faq_list'), 'fields' => $ffields, 'add_label' => BHC_Words::get('admin.sales.faq_add')], 'bhc_sales_faq', 'BHY_Customize_List_Control');
+        }
+
+        $wp_customize->add_section('bhc_sales_bio', [
+            'title' => BHC_Words::get('admin.sales.bio'), 'description' => BHC_Words::get('admin.sales.bio_desc'),
+            'panel' => 'bhy_area_sales', 'priority' => 85,
+        ]);
+        $add('[bio_photo]', ['default' => 0, 'sanitize_callback' => 'absint'],
+            ['label' => BHC_Words::get('admin.sales.bio_photo'), 'description' => BHC_Words::get('admin.sales.bio_photo_desc'), 'mime_type' => 'image'], 'bhc_sales_bio', 'WP_Customize_Media_Control');
+        $add('[bio_heading]', ['default' => BHC_Words::get('sales.bio_heading'), 'sanitize_callback' => 'sanitize_text_field'],
+            ['label' => BHC_Words::get('admin.sales.bio_heading'), 'type' => 'text'], 'bhc_sales_bio');
+        if (class_exists('BHY_Customize_Richtext_Control')) {
+            $add('[bio_text]', ['default' => '', 'sanitize_callback' => 'wp_kses_post'],
+                ['label' => BHC_Words::get('admin.sales.bio_text'), 'description' => BHC_Words::get('admin.sales.bio_text_desc')], 'bhc_sales_bio', 'BHY_Customize_Richtext_Control');
+        }
+        if (class_exists('BHY_Customize_List_Control')) {
+            $lfields = [['key' => 'label', 'label' => BHC_Words::get('admin.sales.bio_link_label')], ['key' => 'url', 'label' => BHC_Words::get('admin.sales.bio_link_url')]];
+            $add('[bio_links]', ['default' => (string) wp_json_encode(self::bio_link_rows()), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $lfields)],
+                ['label' => BHC_Words::get('admin.sales.bio_links'), 'description' => BHC_Words::get('admin.sales.bio_links_desc'), 'fields' => $lfields, 'add_label' => BHC_Words::get('admin.sales.bio_link_add')], 'bhc_sales_bio', 'BHY_Customize_List_Control');
         }
 
         $wp_customize->add_section('bhc_sales_footer', [

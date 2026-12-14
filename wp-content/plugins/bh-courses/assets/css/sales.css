@@ -639,6 +639,65 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
 .bhc-faq-a p:last-child { margin-bottom: 0; }
 .bhc-faq-a a { color: var(--bh-accent, #5d986b); }
 
+/* "About Billy" under the FAQ: round photo beside the text (above it on phones). */
+.bhc-sales-bio {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    min-width: 0;
+    padding: 32px;
+    background: var(--bh-surface, #16131b);
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: var(--bh-comp-sales_course-radius, 16px);
+}
+.bhc-sales-bio:not(:has(.bhc-sales-bio-photo)) { grid-template-columns: minmax(0, 1fr); }
+.bhc-sales-bio-photo img {
+    display: block;
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--bh-accent, #5d986b);
+}
+.bhc-sales-bio-heading {
+    margin: 0 0 12px;
+    font-family: var(--bh-font-heading, inherit);
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-sales-bio-text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--bh-text, #f3eef7);
+}
+.bhc-sales-bio-text p { margin: 0 0 .8em; }
+.bhc-sales-bio-text p:last-child { margin-bottom: 0; }
+.bhc-sales-bio-text a { color: var(--bh-accent, #5d986b); }
+.bhc-sales-bio-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.bhc-sales-bio-links a {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--bh-accent, #5d986b);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--bh-accent, #5d986b);
+    text-decoration: none;
+}
+.bhc-sales-bio-links a:hover {
+    background: var(--bh-accent, #5d986b);
+    color: var(--bh-accent-contrast, #0a090c);
+}
+
 /* Phones and narrow screens: trailer first, then the text. */
 @media (max-width: 900px) {
     .bhc-sales-top {
@@ -668,6 +727,16 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
     .bhc-faq-item > summary::after { transition: none; }
 }
 @media (max-width: 600px) {
+    .bhc-sales-bio {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        padding: 24px 20px;
+    }
+    .bhc-sales-bio-photo img {
+        width: 140px;
+        height: 140px;
+    }
+    .bhc-sales-bio-body { justify-self: stretch; }
     .bhc-sales { padding: 20px 16px 32px; }
     .bhc-sales-course,
     .bhc-sales-faq { padding: 20px; }
