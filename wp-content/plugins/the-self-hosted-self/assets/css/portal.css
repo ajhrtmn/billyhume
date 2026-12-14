@@ -205,7 +205,8 @@
 .bhi-portal-section > h2 + *, .bhi-portal-section > h3 + * { margin-top:0; }
 
 /* Every button in a panel, not just [type=submit]. */
-.bhi-portal-main button, .bhi-portal-main .bhcore-btn, .bhi-portal-main .button {
+/* .bhc-btn: course buttons (Start / Continue / Review on My Courses); courses.css isn't loaded here. */
+.bhi-portal-main button, .bhi-portal-main .bhcore-btn, .bhi-portal-main .button, .bhi-portal-main .bhc-btn {
     display:inline-flex;
     align-items:center;
     justify-content:center;
@@ -223,10 +224,10 @@
     text-decoration:none;
     transition:background-color .15s ease, border-color .15s ease, transform .08s ease;
 }
-.bhi-portal-main button:hover, .bhi-portal-main .bhcore-btn:hover, .bhi-portal-main .button:hover {
+.bhi-portal-main button:hover, .bhi-portal-main .bhcore-btn:hover, .bhi-portal-main .button:hover, .bhi-portal-main .bhc-btn:hover {
   background:var(--bh-accent-hover, var(--bh-accent-soft, #2271b1));
 }
-.bhi-portal-main button:active, .bhi-portal-main .bhcore-btn:active, .bhi-portal-main .button:active { transform:translateY(1px); }
+.bhi-portal-main button:active, .bhi-portal-main .bhcore-btn:active, .bhi-portal-main .button:active, .bhi-portal-main .bhc-btn:active { transform:translateY(1px); }
 .bhi-portal-main button:focus-visible, .bhi-portal-main .bhcore-btn:focus-visible, .bhi-portal-main .button:focus-visible,
 .bhi-portal-main a:focus-visible, .bhi-portal-main input:focus-visible, .bhi-portal-main select:focus-visible {
     outline:2px solid var(--bh-accent, #2271b1);
@@ -234,7 +235,7 @@
 }
 /* Secondary / low-emphasis buttons stay quiet. */
 .bhi-portal-main button.button-small, .bhi-portal-main .button-small,
-.bhi-portal-main button.is-secondary, .bhi-portal-main .bhi-btn--secondary,
+.bhi-portal-main button.is-secondary, .bhi-portal-main .bhi-btn--secondary, .bhi-portal-main .bhc-btn-secondary,
 .bhi-portal-main .bhcore-mark-all-read {
     background:transparent;
     border-color:var(--bh-border, #e2e2e2);
@@ -587,6 +588,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 8px 16px;
     margin: auto 0 0;
     padding-top: 12px;
