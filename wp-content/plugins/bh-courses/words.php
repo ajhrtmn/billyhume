@@ -123,8 +123,8 @@ return [
     'completion.send_feedback'  => 'Send feedback',
 
     /* ---------- Buying / locked courses ---------- */
-    'paywall.buy_title'         => 'Get this course for {price} — buy once, yours to keep.',
-    'paywall.buy_title_with_tier' => 'Or buy this course outright for {price} — yours to keep, no supporter tier required.',
+    'paywall.buy_title'         => 'Get this course for {price}. One payment, no subscription.',
+    'paywall.buy_title_with_tier' => 'Or buy this course for {price}. One payment, no supporter tier required.',
     'paywall.buy_button'        => 'Buy once — {price}',
     'paywall.supporters_only'   => 'This content requires supporter access.',
 
@@ -162,9 +162,9 @@ return [
     'sales.already_purchased'   => 'Already purchased?',
     'sales.log_in'              => 'Log in here',
     'sales.feature1_title'      => 'One-time Purchase',
-    'sales.feature1_text'       => 'Pay once and the course is yours. No subscription, no monthly fees.',
+    'sales.feature1_text'       => 'Pay once. No subscription, no monthly fees.',
     'sales.feature2_title'      => 'Lifetime Access',
-    'sales.feature2_text'       => 'Watch the lessons as often as you like, for as long as you like. Every future update to the course is included.',
+    'sales.feature2_text'       => 'Watch the lessons as often as you like, for as long as the course is offered. Every future update is included.',
     'sales.feature3_title'      => '7-Day Money-Back Guarantee',
     'sales.feature3_text'       => 'If the course isn\'t right for you, ask within 7 days of buying. You\'ll get a full refund.',
     'sales.testimonials_heading' => 'What students say',
