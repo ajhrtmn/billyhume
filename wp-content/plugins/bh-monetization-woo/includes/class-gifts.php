@@ -10,6 +10,7 @@ class BHM_Gifts {
 
     public static function init(): void {
         add_filter('woocommerce_add_cart_item_data', [self::class, 'capture_gift_email'], 10, 2);
+        add_filter('woocommerce_add_to_cart_redirect', [self::class, 'clean_cart_url'], 20);
         add_filter('woocommerce_get_item_data', [self::class, 'show_gift_email_in_cart'], 10, 2);
         add_action('woocommerce_checkout_create_order_line_item', [self::class, 'persist_gift_email_to_order_item'], 10, 4);
         add_shortcode('bhm_redeem_gift', [self::class, 'render_redeem_form']);
@@ -21,6 +22,17 @@ class BHM_Gifts {
         add_action('woocommerce_order_status_cancelled', [self::class, 'cancel_unclaimed']);
         // WHY: admin_init, never plugins_loaded: wp_insert_post needs $wp_rewrite.
         add_action('admin_init', [self::class, 'ensure_redeem_page']);
+    }
+
+    /**
+     * After adding a gift, go to the plain cart address.
+     * WHY: the form's address (?add-to-cart=…&bhm_gift_email=…) adds another gift on every
+     * refresh, and would keep the friend's email in the address bar and browser history.
+     * @param mixed $url
+     * @return mixed
+     */
+    public static function clean_cart_url($url) {
+        return !empty($_REQUEST['bhm_gift']) && function_exists('wc_get_cart_url') ? wc_get_cart_url() : $url;
     }
 
     // Captures the gift form's fields (tier picker or course page) into cart item data.

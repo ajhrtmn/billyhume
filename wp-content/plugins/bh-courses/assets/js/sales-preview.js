@@ -54,18 +54,6 @@
                     el.textContent = text;
             });
         });
-        // The price shows in the purchase area and twice in the cart panel.
-        api(key + '[purchase_price]', function (v) {
-            v.bind(function (text) {
-                var _a, _b;
-                const p = (_a = box()) === null || _a === void 0 ? void 0 : _a.querySelector('.bhc-sales-price');
-                if (p) {
-                    p.textContent = text;
-                    p.hidden = text.trim() === '';
-                }
-                (_b = box()) === null || _b === void 0 ? void 0 : _b.querySelectorAll('[data-bhc-cart-price]').forEach(function (el) { el.textContent = text; });
-            });
-        });
         api(key + '[purchase_text]', function (v) {
             v.bind(function (html) {
                 var _a;

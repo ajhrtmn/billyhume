@@ -9,6 +9,36 @@ class BHC_Gate {
     public static function init(): void {
         // Best-effort notice that course access may have changed after a revocation.
         add_action('bhm_entitlement_revoked', [self::class, 'maybe_notify_course_access_change'], 10, 5);
+        // After WooCommerce's own cart handling (wp_loaded, 20), so its cart is ready.
+        add_action('wp_loaded', [self::class, 'handle_buy_link'], 25);
+    }
+
+    /**
+     * A course's buy link: puts it in the cart (once) and opens the checkout, or the cart page.
+     * WHY not ?add-to-cart=: a course is sold one per cart, so following that link a second
+     * time shows an error that blocks Place Order.
+     */
+    public static function buy_link(int $product_id, string $to = 'checkout'): string {
+        return add_query_arg(array_filter(['bhc_buy' => $product_id, 'bhc_to' => $to === 'cart' ? 'cart' : '']), home_url('/'));
+    }
+
+    public static function handle_buy_link(): void {
+        if (!isset($_GET['bhc_buy']) || !function_exists('WC')) return;
+        // WHY the @var: WC()->cart is null on requests where WooCommerce doesn't load a cart.
+        /** @var \WC_Cart|null $cart */
+        $cart = WC()->cart;
+        if (!$cart) return;
+        $product_id = absint($_GET['bhc_buy']);
+        $product = $product_id && function_exists('wc_get_product') ? wc_get_product($product_id) : null;
+        // WHY by product, not cart id: extra line data (price, gift) gives the same course a different id.
+        $in_cart = false;
+        foreach ($cart->get_cart() as $item) {
+            if ((int) ($item['product_id'] ?? 0) === $product_id && empty($item['bhm_gift_email'])) $in_cart = true;
+        }
+        if ($product && $product->is_purchasable() && !$in_cart) $cart->add_to_cart($product_id);
+        $cart = isset($_GET['bhc_to']) && $_GET['bhc_to'] === 'cart';
+        wp_safe_redirect($cart ? wc_get_cart_url() : wc_get_checkout_url());
+        exit;
     }
 
     // Course gating is account-wide, so only 'account' scope revocations matter.
@@ -88,6 +118,24 @@ class BHC_Gate {
 
     public static function purchase_price_cents(int $course_id): int {
         return (int) get_post_meta($course_id, '_bhc_purchase_price_cents', true);
+    }
+
+    /** "49", "$49.00" or "1,250" to cents; 0 for blank or nonsense. */
+    public static function price_to_cents(string $text): int {
+        $n = (float) preg_replace('/[^0-9.]/', '', $text);
+        return $n > 0 ? (int) round(min($n, 100000) * 100) : 0;
+    }
+
+    /**
+     * Sets the course's one-time price and keeps its store product in step. The one writer for
+     * the course screen and Customize -> Sales Page, so both always show the same price.
+     */
+    public static function set_purchase_price(int $course_id, int $cents): void {
+        if (!self::purchase_feature_enabled()) return;
+        update_post_meta($course_id, '_bhc_purchase_price_cents', max(0, $cents));
+        if ($cents > 0 && class_exists('BHM_ProductSync') && class_exists('BH_Commerce') && BH_Commerce::available()) {
+            BHM_ProductSync::sync_object_purchase_product($course_id, 'bh_course', $cents);
+        }
     }
 
     // Tier access ("allowed in?") and drip ("open yet?") must both pass.
@@ -173,7 +221,7 @@ class BHC_Gate {
             if ($product_id) {
                 // wc_price(): BHM_Money::price() has no currency symbol. Safe to echo.
                 $price_display = function_exists('wc_price') ? wc_price(self::purchase_price_cents($course_id) / 100) : '$' . number_format(self::purchase_price_cents($course_id) / 100, 2);
-                $buy_url = function_exists('wc_get_cart_url') ? wc_get_cart_url() . '?add-to-cart=' . $product_id : '';
+                $buy_url = function_exists('wc_get_cart_url') ? self::buy_link($product_id, 'cart') : '';
                 if ($buy_url) {
                     // "Or ... no tier required" only reads right next to a tier offer.
                     $title = $tier_notice

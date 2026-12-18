@@ -213,6 +213,16 @@
     line-height: 1.1;
     color: var(--bh-comp-sales_course-price_color, #5d986b);
 }
+.bhc-sales-price del {
+    font-size: .55em;
+    font-weight: 600;
+    opacity: .6;
+}
+.bhc-sales-offer {
+    margin: -6px 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
 .bhc-sales-purchase-text {
     color: var(--bh-text, #f3eef7);
     line-height: 1.6;

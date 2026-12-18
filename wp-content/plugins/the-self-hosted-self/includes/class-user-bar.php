@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 /**
  * Logged-in user bar docked at the bottom, on --bh-* tokens. Plugins add links via
- * bhi_user_bar_links ([label, url, meta]); only add one with something live to say.
+ * bhi_user_bar_links ([label, url, meta, key]); only add one with something live to say.
  */
 class OUS_UserBar {
     public static function init(): void {
@@ -42,7 +42,8 @@ class OUS_UserBar {
         echo '<div class="bhi-user-bar-links">';
         foreach ($links as $link) {
             if (empty($link['label']) || empty($link['url'])) continue;
-            echo '<a class="bhi-user-bar-link" href="' . esc_url($link['url']) . '" title="' . esc_attr($link['label']) . '">';
+            // data-bh-link: an optional 'key' so the page's own script can update the link in place.
+            echo '<a class="bhi-user-bar-link" href="' . esc_url($link['url']) . '" title="' . esc_attr($link['label']) . '"' . (!empty($link['key']) ? ' data-bh-link="' . esc_attr((string) $link['key']) . '"' : '') . '>';
             // Own span so a long label (a course title) can ellipsize while the meta stays visible.
             echo '<span class="bhi-user-bar-link-label">' . esc_html($link['label']) . '</span>';
             if (!empty($link['meta'])) echo '<span class="bhi-user-bar-link-meta">' . esc_html($link['meta']) . '</span>';

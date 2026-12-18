@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.8.3 - Gift purchases land on the plain cart address, so refreshing the cart no longer adds a second gift or keeps the friend's email in the address bar.
+
 0.8.2 - Code tidy: type notes in gifts, referrals and the checkout opt-in (no change in behavior).
 
 0.8.1 - Checkout shows an empty "Send me news" box only when the billing country is in the EU/EEA/UK, and saves the answer on the buyer's account (new or existing; an unticked box never undoes an earlier yes).

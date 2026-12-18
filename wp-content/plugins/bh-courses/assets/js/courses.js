@@ -258,7 +258,21 @@ window.BHCLessonStepDom = {
                 el.style.width = data.course_percent + '%';
             });
             document.querySelectorAll('.bhc-course-sidebar .bhc-progress-label').forEach(function (el) {
-                el.textContent = data.course_percent + '% complete';
+                var pct = el.querySelector('.bhc-progress-pct');
+                if (pct)
+                    pct.textContent = data.course_percent + '%';
+                else
+                    el.textContent = data.course_percent + '% ' + bhcWord('progress.complete');
+            });
+            // The bottom bar's "Continue: <course>" link: its percent, or gone once the course is done.
+            document.querySelectorAll('[data-bh-link="bhc-course-' + data.course_id + '"]').forEach(function (link) {
+                if (data.course_percent >= 100) {
+                    link.remove();
+                    return;
+                }
+                var meta = link.querySelector('.bhi-user-bar-link-meta');
+                if (meta)
+                    meta.textContent = data.course_percent + '%';
             });
         }
         // A short pause so the stepper-dot pulse is seen before the step changes.
@@ -743,7 +757,8 @@ window.BHCLessonStepDom = {
             var link = document.querySelector('ol a[aria-current="page"]');
             return link ? link.closest('li') : null;
         })();
-        var singleVideo = lesson.querySelectorAll('.bhc-step-video').length === 1;
+        // WHY data-step-type: .bhc-step-video is on both the video step and its player, so it counts each video twice.
+        var singleVideo = lesson.querySelectorAll('[data-step-type="video"]').length === 1;
         function setSidebarWatch(percent) {
             // Only a one-video lesson's bar can be set from this one video; others update on reload.
             if (!currentRow || !singleVideo || currentRow.querySelector('.bhc-check'))
@@ -1397,8 +1412,11 @@ window.BHCLessonStepDom = {
                     if (tryAgainBtn)
                         tryAgainBtn.remove();
                 }
-                step.classList.add('bhc-step-done');
-                markStepDone(index);
+                // A failed attempt isn't done (the server agrees); only a pass ticks the step off.
+                if (result.passed) {
+                    step.classList.add('bhc-step-done');
+                    markStepDone(index);
+                }
                 updateSidebarProgress(result);
                 if (result.passed) {
                     // No auto-advance on pass, so the breakdown can be read; require "Continue".

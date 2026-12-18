@@ -146,6 +146,23 @@ class BHC_TestSuite {
             wp_delete_post($paid, true);
         }
 
+        // Price: typed prices read the same everywhere, and one price drives the store product.
+        $rows[] = OUS_TestRunner::assert_same([4900, 4950, 0, 0], [BHC_Gate::price_to_cents('$49'), BHC_Gate::price_to_cents('49.50'), BHC_Gate::price_to_cents(''), BHC_Gate::price_to_cents('free')], 'Price: "$49" and "49.50" read as dollars; empty or words mean not sold');
+        $link = BHC_Gate::buy_link(123, 'cart');
+        $rows[] = OUS_TestRunner::assert_true(str_contains($link, 'bhc_buy=123') && str_contains($link, 'bhc_to=cart') && !str_contains($link, 'add-to-cart'), 'Buy link: uses its own address (not WooCommerce\'s add-to-cart, which re-adds on refresh)');
+        if (class_exists('BHM_ProductSync') && class_exists('BH_Commerce') && BH_Commerce::available() && BHC_Gate::purchase_feature_enabled()) {
+            $pp = (int) wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'publish', 'post_title' => 'Price parity test', 'meta_input' => ['bhcore_is_test' => 'bhc_price_parity']]);
+            BHC_Gate::set_purchase_price($pp, 5900);
+            $pid = (int) get_post_meta($pp, '_bhm_purchase_wc_product_id', true);
+            $product = $pid ? wc_get_product($pid) : null;
+            $rows[] = OUS_TestRunner::assert_same([5900, 59.0], [(int) get_post_meta($pp, '_bhc_purchase_price_cents', true), $product ? (float) $product->get_regular_price() : null], 'Price: setting it (course screen or Customize) updates the course and its store product together');
+            BHC_Gate::set_purchase_price($pp, 4900);
+            $product = $pid ? wc_get_product($pid) : null;
+            $rows[] = OUS_TestRunner::assert_same(49.0, $product ? (float) $product->get_regular_price() : null, 'Price: changing it again moves the store product with it');
+            if ($pid) wp_delete_post($pid, true);
+            wp_delete_post($pp, true);
+        }
+
         // Progress after Billy edits a lesson: completions for steps that no longer exist don't count.
         $pc = (int) wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'publish', 'post_title' => 'Percent test', 'meta_input' => ['bhcore_is_test' => 'bhc_percent']]);
         $pl = (int) wp_insert_post(['post_type' => 'bh_lesson', 'post_status' => 'publish', 'post_title' => 'Percent test lesson', 'meta_input' => ['bhcore_is_test' => 'bhc_percent', '_bhc_course_id' => $pc]]);

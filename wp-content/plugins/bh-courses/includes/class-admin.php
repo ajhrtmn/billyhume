@@ -423,11 +423,7 @@ class BHC_Admin {
         // WHY: also gated on the purchase kill switch, so a stale POST while the
         // feature is off can't create a WooCommerce product. Product sync mirrors BHM_Tiers::save().
         if (isset($_POST['bhc_purchase_price']) && class_exists('BHM_Tiers') && class_exists('BHC_Gate') && BHC_Gate::purchase_feature_enabled()) {
-            $price_cents = BHM_Money::parse($_POST['bhc_purchase_price']);
-            update_post_meta($post_id, '_bhc_purchase_price_cents', $price_cents);
-            if ($price_cents > 0 && class_exists('BHM_ProductSync') && class_exists('BH_Commerce') && BH_Commerce::available()) {
-                BHM_ProductSync::sync_object_purchase_product($post_id, 'bh_course', $price_cents);
-            }
+            BHC_Gate::set_purchase_price($post_id, BHM_Money::parse(sanitize_text_field(wp_unslash($_POST['bhc_purchase_price']))));
         }
 
         self::maybe_create_course_page($post_id);

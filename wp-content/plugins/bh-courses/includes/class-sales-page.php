@@ -224,8 +224,9 @@ class BHC_Sales_Page {
         // The contents sit outside the text column so, opened, they can span the whole box.
         $out .= '<div class="bhc-sales-top"><div class="bhc-sales-info">';
         $out .= '<div class="bhc-sales-head">' . self::title($course_id);
-        $buy_label = self::for_sale($course_id) || self::course_setting($course_id, 'buy_url') ? BHC_Words::e('sales.buy_now') : BHC_Words::e('landing.go_to_course');
-        $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url(self::buy_url($course_id)) . '">' . $buy_label . '</a></div>';
+        $buying = !self::owns($course_id) && (self::for_sale($course_id) || self::course_setting($course_id, 'buy_url'));
+        $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url($buying ? self::buy_url($course_id) : (string) get_permalink($course_id)) . '">'
+            . ($buying ? BHC_Words::e('sales.buy_now') : BHC_Words::e('landing.go_to_course')) . '</a></div>';
         $out .= '<div class="bhc-sales-desc">' . self::description($course_id) . '</div>';
         $out .= '</div>';
         $out .= '<div class="bhc-sales-trailer">' . self::trailer($course_id) . '</div>';
@@ -294,6 +295,11 @@ class BHC_Sales_Page {
         return $product_id && get_post_status($product_id) === 'publish' ? $product_id : 0;
     }
 
+    /** Signed in and already able to open the course (bought it, a supporter, or it's free). */
+    private static function owns(int $course_id): bool {
+        return is_user_logged_in() && class_exists('BHC_Gate') && BHC_Gate::user_can_access_course(get_current_user_id(), $course_id);
+    }
+
     private static function for_sale(int $course_id): bool {
         return self::product_id($course_id) > 0;
     }
@@ -301,20 +307,36 @@ class BHC_Sales_Page {
     /**
      * Where Check Out, More payment options and PayPal go: the Customizer link if one is set, else
      * the checkout with this course already in the cart.
-     * WHY add-to-cart: a bare checkout link lands on an empty cart.
+     * WHY a buy link: a bare checkout link lands on an empty cart.
      */
     private static function checkout_url(int $course_id): string {
         $url = (string) self::course_setting($course_id, 'checkout_url');
         if ($url !== '') return $url;
         $product_id = self::product_id($course_id);
-        return $product_id ? add_query_arg('add-to-cart', $product_id, (string) wc_get_checkout_url()) : (string) get_permalink($course_id);
+        return $product_id ? BHC_Gate::buy_link($product_id) : (string) get_permalink($course_id);
     }
 
-    /** The price as typed in Customize, else the course's real price. */
-    private static function price_text(int $course_id): string {
-        $typed = (string) (self::course_setting($course_id, 'purchase_price') ?? '');
-        if ($typed !== '' || !self::for_sale($course_id) || !function_exists('wc_price')) return $typed;
-        return html_entity_decode(wp_strip_all_tags(wc_price(BHC_Gate::purchase_price_cents($course_id) / 100)), ENT_QUOTES, 'UTF-8');
+    /**
+     * The price shown: once the course is for sale, what checkout will charge (a store sale
+     * price or launch offer shown against the regular price, as on the course page). The
+     * Empty for a course that isn't sold on its own.
+     * @return array{now: string, was: string, note: string}
+     */
+    private static function price(int $course_id): array {
+        $product = self::for_sale($course_id) && function_exists('wc_get_product') ? wc_get_product(self::product_id($course_id)) : null;
+        if (!$product) return ['now' => '', 'was' => '', 'note' => ''];
+        $plain = fn(float $v): string => html_entity_decode(wp_strip_all_tags(wc_price($v)), ENT_QUOTES, 'UTF-8');
+        // An automatic launch coupon (bh-monetization-woo), if one applies; null otherwise.
+        $offer = apply_filters('bhm_product_offer', null, $product->get_id());
+        if (is_array($offer)) {
+            $left = (int) ($offer['remaining'] ?? 0);
+            $note = $left ? BHC_Words::get($left === 1 ? 'landing.offer_one_left' : 'landing.offer_left', ['count' => $left]) : BHC_Words::get('landing.offer');
+            return ['now' => $plain((float) $offer['price']), 'was' => $plain((float) $offer['regular']), 'note' => $note];
+        }
+        // The course's own price (what Customize previews), or the store's sale price below it.
+        $regular = BHC_Gate::purchase_price_cents($course_id) / 100;
+        $now = $product->is_on_sale() ? min($regular, (float) $product->get_sale_price()) : $regular;
+        return ['now' => $plain($now), 'was' => $regular > $now ? $plain($regular) : '', 'note' => ''];
     }
 
     /**
@@ -340,7 +362,8 @@ class BHC_Sales_Page {
     private static function purchase(int $course_id): string {
         $title = get_the_title($course_id);
         $heading = (string) (self::course_setting($course_id, 'purchase_heading') ?? BHC_Words::get('sales.purchase_heading', ['course' => $title]));
-        $price = self::price_text($course_id);
+        $p = self::price($course_id);
+        $price = $p['now'];
         $text = (string) (self::course_setting($course_id, 'purchase_text') ?? '');
         $checkout = self::checkout_url($course_id);
         // WHY: a PayPal payment link makes no order, so it can't open the course; once the course
@@ -355,9 +378,11 @@ class BHC_Sales_Page {
         $out .= '<div class="bhc-sales-purchase-art">' . $art . '</div>';
         $out .= '<div class="bhc-sales-purchase-body">';
         $out .= '<h3 class="bhc-sales-purchase-heading">' . esc_html($heading) . '</h3>';
-        $out .= '<p class="bhc-sales-price"' . ($price === '' ? ' hidden' : '') . '>' . esc_html($price) . '</p>';
+        $out .= '<p class="bhc-sales-price"' . ($price === '' ? ' hidden' : '') . '>'
+            . ($p['was'] !== '' ? '<del>' . esc_html($p['was']) . '</del> ' : '') . esc_html($price) . '</p>';
+        if ($p['note'] !== '') $out .= '<p class="bhc-sales-offer">' . esc_html($p['note']) . '</p>';
         $out .= '<div class="bhc-sales-purchase-text">' . wpautop(wp_kses_post($text)) . '</div>';
-        if (!$sells) {
+        if (!$sells || self::owns($course_id)) {
             // Free or supporter-only: nothing to pay for here, so just the way in.
             $out .= '<div class="bhc-sales-purchase-actions"><a class="bhc-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('landing.go_to_course') . '</a></div>';
             return $out . '</div></div>';
@@ -367,7 +392,7 @@ class BHC_Sales_Page {
         $out .= '<a class="bhc-sales-paypal" href="' . esc_url($paypal !== '' ? $paypal : $checkout) . '"' . ($paypal !== '' ? ' data-bhc-paypal' : '') . '>' . BHC_Words::html('sales.paypal', ['paypal' => '<strong>PayPal</strong>']) . '</a>';
         $out .= '</div>';
         $out .= '<a class="bhc-sales-more" href="' . esc_url($checkout) . '">' . BHC_Words::e('sales.more_options') . '</a>';
-        $out .= '<p class="bhc-sales-owned">' . BHC_Words::e('sales.already_purchased') . ' <a href="' . esc_url(self::login_url($course_id)) . '">' . BHC_Words::e('sales.log_in') . '</a></p>';
+        if (!is_user_logged_in()) $out .= '<p class="bhc-sales-owned">' . BHC_Words::e('sales.already_purchased') . ' <a href="' . esc_url(self::login_url($course_id)) . '">' . BHC_Words::e('sales.log_in') . '</a></p>';
         $out .= '</div></div>';
 
         // The cart panel: a <dialog>, so Esc, focus and the dimmed backdrop come from the browser.
@@ -577,7 +602,7 @@ class BHC_Sales_Page {
                 $add($key . '[contents]', ['default' => (string) wp_json_encode(self::contents_rows($course_id)), 'sanitize_callback' => fn($v) => BHY_Customize_List_Control::sanitize($v, $fields), 'transport' => 'postMessage'],
                     ['label' => BHC_Words::get('admin.sales.toc'), 'description' => BHC_Words::get('admin.sales.toc_desc'), 'fields' => $fields, 'add_label' => BHC_Words::get('admin.sales.toc_add')], $section, 'BHY_Customize_List_Control');
             }
-            self::customize_purchase($add, $key, $section, $course_id);
+            self::customize_purchase($add, $key, $section, $course_id, $wp_customize);
             self::customize_features($add, $key, $section);
             if (class_exists('BHY_Customize_List_Control')) {
                 $tfields = [
@@ -631,13 +656,24 @@ class BHC_Sales_Page {
     }
 
     /** The purchase area's fields, under the course's own section. */
-    private static function customize_purchase(callable $add, string $key, string $section, int $course_id): void {
+    private static function customize_purchase(callable $add, string $key, string $section, int $course_id, \WP_Customize_Manager $wp_customize): void {
         $add($key . '[purchase_image]', ['default' => 0, 'sanitize_callback' => 'absint'],
             ['label' => BHC_Words::get('admin.sales.purchase_image'), 'description' => BHC_Words::get('admin.sales.purchase_image_desc'), 'mime_type' => 'image'], $section, 'WP_Customize_Media_Control');
         $add($key . '[purchase_heading]', ['default' => BHC_Words::get('sales.purchase_heading', ['course' => get_the_title($course_id)]), 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'postMessage'],
             ['label' => BHC_Words::get('admin.sales.purchase_heading'), 'type' => 'text'], $section);
-        $add($key . '[purchase_price]', ['default' => '', 'sanitize_callback' => 'sanitize_text_field', 'transport' => 'postMessage'],
-            ['label' => BHC_Words::get('admin.sales.purchase_price'), 'description' => BHC_Words::get('admin.sales.purchase_price_desc'), 'type' => 'text'], $section);
+        // The real price (same as the course screen's), not a separate display text.
+        if (class_exists('BHC_Gate') && BHC_Gate::purchase_feature_enabled() && class_exists('BHM_ProductSync')) {
+            require_once __DIR__ . '/class-customize-price-setting.php';
+            $id = 'bhc_course_price_' . $course_id;
+            $wp_customize->add_setting(new BHC_Customize_Price_Setting($wp_customize, $id, [
+                'course_id' => $course_id, 'capability' => 'manage_options', 'default' => '',
+                'sanitize_callback' => fn($v) => ($c = BHC_Gate::price_to_cents((string) $v)) ? number_format($c / 100, 2, '.', '') : '',
+            ]));
+            $wp_customize->add_control($id, [
+                'label' => BHC_Words::get('admin.sales.purchase_price'), 'description' => BHC_Words::get('admin.sales.purchase_price_desc'),
+                'section' => $section, 'type' => 'text', 'input_attrs' => ['inputmode' => 'decimal', 'placeholder' => '0.00'],
+            ]);
+        }
         if (class_exists('BHY_Customize_Richtext_Control')) {
             $add($key . '[purchase_text]', ['default' => '', 'sanitize_callback' => 'wp_kses_post', 'transport' => 'postMessage'],
                 ['label' => BHC_Words::get('admin.sales.purchase_text'), 'description' => BHC_Words::get('admin.sales.description_desc')], $section, 'BHY_Customize_Richtext_Control');

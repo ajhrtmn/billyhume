@@ -103,7 +103,7 @@ class BHC_Render_Landing {
             if (is_array($offer) && function_exists('wc_price')) {
                 $price = '<del>' . wc_price($offer['regular']) . '</del> ' . wc_price($offer['price']);
             }
-            $out .= '<a class="bhc-btn bhc-btn-buy-once" href="' . esc_url(add_query_arg('add-to-cart', $product_id, wc_get_cart_url())) . '">' . ($price ? BHC_Words::html('landing.buy_with_price', ['price' => $price]) : BHC_Words::e('landing.buy')) . '</a>';
+            $out .= '<a class="bhc-btn bhc-btn-buy-once" href="' . esc_url(BHC_Gate::buy_link($product_id, 'cart')) . '">' . ($price ? BHC_Words::html('landing.buy_with_price', ['price' => $price]) : BHC_Words::e('landing.buy')) . '</a>';
             if (is_array($offer)) {
                 $out .= '<p class="bhc-landing-offer">' . (!empty($offer['remaining'])
                     ? BHC_Words::e((int) $offer['remaining'] === 1 ? 'landing.offer_one_left' : 'landing.offer_left', ['count' => (int) $offer['remaining']])

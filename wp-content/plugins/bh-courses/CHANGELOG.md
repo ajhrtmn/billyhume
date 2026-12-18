@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.35.0 - One price, two places: the course price on the course edit screen and in Customize → Sales Page are the same setting, and changing either updates the store product. The Sales Page shows the launch offer (old price struck through, offers left). Buy buttons use their own link, so refreshing checkout no longer adds the course twice or blocks Place Order. Someone who already owns a course sees "Go to the course" instead of Buy Now. A failed quiz no longer ticks its step off on the page. The sidebar watch bar now moves as a single-video lesson plays, and the progress percent (sidebar and the "Continue" link in the bottom bar) updates as steps are done. 2 new tests.
+
 0.34.0 - Sales Page buying works: Buy Now, Check Out, Pay with PayPal and More payment options now go to checkout with the course already in the cart (they landed on an empty cart). The price shows the course's real price unless one is typed in Customize. Free and supporter-only courses show "Go to the course" instead of a cart. The cart panel's quantity buttons are gone (a course is one per account). A PayPal payment link is used only while a course has no price, since it makes no order and can't open the course. 7 new tests for videos ticking themselves off at 95% and Resource steps shown under videos.
 
 0.33.3 - Copy settings between sites: Sales Page course boxes (contents, description, purchase text, testimonials, pictures) are filed by course web address instead of this site's course number, so they land on the right course on another site. A box for a missing course, or from an older file, is skipped with a note. 4 new tests.

@@ -64,6 +64,8 @@ class BHC_PortalPanel {
                 'label' => BHC_Words::get('admin.portal_panel.continue') . ' ' . $course->post_title,
                 'url' => $next_lesson ? get_permalink($next_lesson) : get_permalink($course_id),
                 'meta' => $percent . '%',
+                'key' => 'bhc-course-' . $course_id, // courses.ts updates the percent as steps are done
+
             ];
             break; // one link only
         }

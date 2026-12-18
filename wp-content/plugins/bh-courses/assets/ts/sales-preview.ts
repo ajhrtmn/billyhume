@@ -57,18 +57,6 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
             });
         });
 
-        // The price shows in the purchase area and twice in the cart panel.
-        api(key + '[purchase_price]', function (v) {
-            v.bind(function (text) {
-                const p = box()?.querySelector<HTMLElement>('.bhc-sales-price');
-                if (p) {
-                    p.textContent = text;
-                    p.hidden = text.trim() === '';
-                }
-                box()?.querySelectorAll('[data-bhc-cart-price]').forEach(function (el) { el.textContent = text; });
-            });
-        });
-
         api(key + '[purchase_text]', function (v) {
             v.bind(function (html) {
                 const el = box()?.querySelector('.bhc-sales-purchase-text');
