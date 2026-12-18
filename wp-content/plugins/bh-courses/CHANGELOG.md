@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.33.2 - Test fix: the words.php key check no longer flags the start of a numbered key (sales.faq1_q, sales.feature1_title) as missing. No change on the site.
+
 0.33.1 - Wording: the locked-lesson message and the Sales Page's One-time Purchase and Lifetime Access text no longer promise "yours to keep"; access is for as long as the course is offered, matching the Terms.
 
 0.33.0 - Sales Page: an "About Billy" bio box under the FAQ, with a round photo, the bio text and link buttons (Customize → Sales Page → About Billy). Copied between sites with the rest of the Sales Page, photo included.

@@ -264,7 +264,8 @@ class BHC_TestSuite {
             // Every quoted key inside a BHC_Words / bhcWord call, including ternary picks.
             preg_match_all('/(?:BHC_Words::(?:e|get|html)|bhcWord)\(([^;]*?)\)/', (string) file_get_contents($file), $calls);
             foreach ($calls[1] as $args) {
-                preg_match_all("/'([a-z0-9_]+\.[a-z0-9_]+)'/", $args, $m);
+                // WHY: skip a quoted start that's joined to more ('sales.faq' . $i . '_q'); it isn't a whole key.
+                preg_match_all("/'([a-z0-9_]+\.[a-z0-9_]+)'(?!\s*\.)/", $args, $m);
                 $used = array_merge($used, $m[1]);
             }
         }
