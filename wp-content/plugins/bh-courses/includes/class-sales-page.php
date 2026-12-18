@@ -19,6 +19,24 @@ class BHC_Sales_Page {
         add_filter('body_class', [self::class, 'body_class']);
         add_action('wp_footer', [self::class, 'render_footer'], 5);
         add_filter('bh_settings_transfer', [self::class, 'transfer_source']);
+        add_action('admin_init', [self::class, 'adopt_typed_prices']);
+    }
+
+    /**
+     * Once, after updating to 0.35: a price typed in a Sales Page course box ("$100.00") becomes
+     * the course's own price when the course has none, so the course stays on sale.
+     * WHY: the typed text is no longer shown; the course price (edit screen = Customize) is.
+     */
+    public static function adopt_typed_prices(bool $force = false): void {
+        if (!$force && get_option('bhc_sales_prices_adopted')) return;
+        if (!BHC_Gate::purchase_feature_enabled() || !class_exists('BH_Commerce') || !BH_Commerce::available()) return; // try again once the store is on
+        foreach ((array) (self::settings()['courses'] ?? []) as $course_id => $box) {
+            $cents = BHC_Gate::price_to_cents((string) ($box['purchase_price'] ?? ''));
+            if (!$cents || get_post_type((int) $course_id) !== 'bh_course' || BHC_Gate::purchase_price_cents((int) $course_id) > 0) continue;
+            BHC_Gate::set_purchase_price((int) $course_id, $cents);
+            if (class_exists('OUS_DebugLog')) OUS_DebugLog::log('info', 'Sales Page price became the course price.', ['course' => (int) $course_id, 'cents' => $cents], 'BHC_Sales_Page');
+        }
+        update_option('bhc_sales_prices_adopted', BHC_VER, false);
     }
 
     /**
