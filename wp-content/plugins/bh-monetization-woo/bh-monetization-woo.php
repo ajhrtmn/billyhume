@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Monetization (WooCommerce)
  * Description: Sales for Billy's site through WooCommerce: course products, supporter tiers, gift access, launch coupons, tips, guest checkout and refund/fraud flagging. WooCommerce owns the cart and payments.
- * Version:     0.9.0
+ * Version:     0.10.0
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHM_VER',  '0.9.0');
+define('BHM_VER',  '0.10.0');
 
 define('BHM_PATH', plugin_dir_path(__FILE__));
 define('BHM_URL',  plugin_dir_url(__FILE__));
@@ -20,7 +20,7 @@ define('BHM_URL',  plugin_dir_url(__FILE__));
  * needed only once a monetization option is used, and WC Subscriptions is optional (tiers fall back
  * to one-time 30-day access).
  */
-foreach (['words', 'tables', 'money', 'activator', 'tiers', 'gate', 'post-gate', 'wallet', 'fraud', 'admin', 'product-sync', 'entitlements', 'gifts', 'gift-access', 'auto-coupons', 'guest-buyers', 'payment-safety', 'marketing-optin', 'referrals', 'downloads', 'frontend', 'style-surface', 'debug', 'mock-commerce', 'crm-integration', 'portal-panel', 'recommendations', 'storefront', 'test-suite', 'blocks'] as $f) {
+foreach (['words', 'tables', 'money', 'activator', 'tiers', 'gate', 'post-gate', 'wallet', 'fraud', 'admin', 'product-sync', 'entitlements', 'gifts', 'gift-access', 'auto-coupons', 'guest-buyers', 'payment-safety', 'checkout','marketing-optin', 'referrals', 'downloads', 'frontend', 'style-surface', 'debug', 'mock-commerce', 'crm-integration', 'portal-panel', 'recommendations', 'storefront', 'test-suite', 'blocks'] as $f) {
     require_once BHM_PATH . "includes/class-$f.php";
 }
 
@@ -76,6 +76,15 @@ add_action('plugins_loaded', function () {
                     'padding_h' => ['label' => 'Horizontal padding', 'type' => 'size', 'min' => 8, 'max' => 32,  'step' => 1, 'unit' => 'px', 'default' => 18],
                 ],
             ];
+            $components['checkout'] = [
+                'label' => BHM_Words::get('admin.design.checkout'),
+                'selector' => '.wp-block-woocommerce-checkout',
+                'tokens' => [
+                    'page_width'  => ['label' => BHM_Words::get('admin.design.checkout_width'), 'type' => 'size', 'min' => 800, 'max' => 1400, 'step' => 20, 'unit' => 'px', 'default' => 1100],
+                    'button_bg'   => ['label' => BHM_Words::get('admin.design.checkout_button_bg'), 'type' => 'color', 'default' => '#5d986b'],
+                    'button_text' => ['label' => BHM_Words::get('admin.design.checkout_button_text'), 'type' => 'color', 'default' => '#0a090c'],
+                ],
+            ];
             return $components;
         });
     }
@@ -88,6 +97,7 @@ add_action('plugins_loaded', function () {
     add_action('init',          ['BHM_AutoCoupons', 'init']);
     add_action('init',          ['BHM_GuestBuyers', 'init']);
     add_action('init',          ['BHM_PaymentSafety', 'init']);
+    add_action('init',          ['BHM_Checkout', 'init']);
     // Called directly: it registers its own 'init' hooks.
     BHM_Storefront::init();
     // Called directly: its checkout field must register on woocommerce_init, which runs before 'init' callbacks here.

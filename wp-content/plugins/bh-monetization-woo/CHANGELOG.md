@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.10.0 - Checkout looks right on phone and desktop: proper side padding and spacing (it touched the screen edges), field labels you can read on a dark site, and Place Order is a real full-width button (color and text color adjustable in the Design Suite under "Checkout page"). A course-only order asks only for name, email and country, no street address. 1 new test.
+
 0.9.0 - Payment safety, from a security pass with PayPal and Stripe (Bluehost Payments & Shipping) installed. A disputed or reversed payment (chargeback) pauses the buyer's access; winning the dispute gives it back, losing removes it. A paid order with nothing to ship completes at once, so a course bought with a tip or tier opens right away. Refreshing a page that adds a course already in the cart no longer leaves an error that blocks Place Order. wp-admin shows a red warning, and a test fails, if a payment method is in test mode on the live site. 4 new tests.
 
 0.8.3 - Gift purchases land on the plain cart address, so refreshing the cart no longer adds a second gift or keeps the friend's email in the address bar.

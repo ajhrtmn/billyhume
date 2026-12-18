@@ -63,6 +63,9 @@ class BHM_TestSuite {
                 wc_get_order($oid)->delete(true); $prod->delete(true); wp_delete_post($obj, true);
                 require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user($buyer);
             }
+            // Digital-only checkout: street address hidden and not required; name and country untouched.
+            $trimmed = BHM_Checkout::hide_fields(['first_name' => ['required' => true], 'postcode' => ['required' => true, 'label' => 'ZIP']]);
+            $rows[] = OUS_TestRunner::assert_same([true, false, true, 'ZIP', null], [$trimmed['first_name']['required'], $trimmed['postcode']['required'], $trimmed['address_1']['hidden'], $trimmed['postcode']['label'], $trimmed['first_name']['hidden'] ?? null], 'Checkout: a course-only order asks for no street address but keeps the name');
             $test_mode = BHM_PaymentSafety::test_mode_gateways();
             $rows[] = OUS_TestRunner::assert_true(wp_get_environment_type() !== 'production' || !$test_mode, 'Payments: no payment method is in test mode on the live site' . ($test_mode ? ' (in test mode: ' . implode(', ', $test_mode) . ')' : ''));
         }

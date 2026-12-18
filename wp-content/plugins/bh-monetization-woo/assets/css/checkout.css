@@ -1,0 +1,89 @@
+/* Cart and checkout (WooCommerce blocks): container spacing, readable field labels, a real
+   Place Order button. Loaded only on the cart and checkout pages (BHM_Checkout). */
+
+/* Container: the page builder gives these blocks no side padding, so they touch the screen edge. */
+.wp-block-woocommerce-checkout,
+.wp-block-woocommerce-cart {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--bh-comp-checkout-page_width, 1100px);
+	margin-inline: auto;
+	padding: clamp(24px, 5vw, 48px) clamp(16px, 4vw, 32px) clamp(40px, 8vw, 72px);
+}
+
+/* Room between the form and the order summary, and between each step. */
+.wp-block-woocommerce-checkout .wc-block-components-sidebar-layout,
+.wp-block-woocommerce-cart .wc-block-components-sidebar-layout {
+	column-gap: clamp(24px, 4vw, 48px);
+	margin: 0;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-main,
+.wp-block-woocommerce-checkout .wc-block-components-sidebar {
+	padding-inline: 0;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step {
+	margin-bottom: clamp(24px, 4vw, 36px);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step__heading {
+	margin-bottom: 12px;
+}
+
+/* WHY: labels sit inside the white input boxes but inherit the site's text color, which is
+   light on a dark theme, so they vanish. Follow the input's own dark text instead. */
+.wp-block-woocommerce-checkout .wc-block-components-text-input label,
+.wp-block-woocommerce-checkout .wc-block-components-combobox label,
+.wp-block-woocommerce-checkout .wc-blocks-components-select__label,
+.wp-block-woocommerce-cart .wc-block-components-text-input label {
+	color: #50575e;
+	opacity: 1;
+}
+
+/* Place Order: a full-width button instead of faint text. */
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button {
+	width: 100%;
+	min-height: 52px;
+	padding: 14px 24px;
+	border: 0;
+	border-radius: var(--bh-radius, 12px);
+	background: var(--bh-comp-checkout-button_bg, var(--bh-accent, #2271b1));
+	color: var(--bh-comp-checkout-button_text, #fff);
+	font-size: 17px; /* WHY: px, not rem: Automatic.css sets the root to 10px, so rem shrinks. */
+	font-weight: 600;
+	cursor: pointer;
+	transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button .wc-block-components-checkout-place-order-button__text,
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button .wc-block-components-button__text {
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button:hover:not(:disabled) {
+	filter: brightness(1.08);
+	transform: translateY(-1px);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button:focus-visible {
+	outline: 2px solid var(--bh-text, currentcolor);
+	outline-offset: 3px;
+}
+
+.wp-block-woocommerce-checkout .wc-block-checkout__actions {
+	margin-top: 8px;
+	padding-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button {
+		transition: none;
+	}
+
+	.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button:hover:not(:disabled) {
+		transform: none;
+	}
+}

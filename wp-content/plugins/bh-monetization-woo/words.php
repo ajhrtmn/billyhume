@@ -115,6 +115,10 @@ return [
     /* ---------- admin (includes/class-payment-safety.php) ---------- */
     'admin.payment_safety.test_mode_title' => 'Payments are in test mode on the live site.',
     'admin.payment_safety.test_mode_text'  => '{names}: buyers are not really charged, and anyone could fake a payment to unlock a course. Switch it to live in its settings before selling.',
+    'admin.design.checkout'              => 'Checkout page',
+    'admin.design.checkout_width'        => 'Page width',
+    'admin.design.checkout_button_bg'    => 'Place Order button color',
+    'admin.design.checkout_button_text'  => 'Place Order button text color',
 
     /* ---------- admin (includes/class-admin.php) ---------- */
     'admin.admin.monetization_settings'                    => 'Monetization Settings',
