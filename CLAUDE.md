@@ -90,4 +90,4 @@ Full procedure, cache traps and rollback: `wp-content/plugins/RUNBOOK-live-updat
 
 ## Docs (in `wp-content/plugins/`)
 
-`CODEBASE-WALKTHROUGH.md` (a plain tour of the site's code, also shown in Debug Tools) · `STYLE-SYSTEM.md` (where styles go) · `DESIGN-DIRECTION.md` (the look Billy is going for) · `OPEN.md` (known bugs and unfinished work) · `TESTS.md` · `PAYMENTS-SETUP.md` (connecting PayPal, for Billy) · `RUNBOOK-live-updates.md` · `ETCH-COMPATIBILITY-NOTES.md` · `PRIVATE-VIDEO-SETUP.md`.
+`CODEBASE-WALKTHROUGH.md` (a plain tour of the site's code, also shown in Debug Tools) · `STYLE-SYSTEM.md` (where styles go) · `DESIGN-DIRECTION.md` (the look Billy is going for) · `OPEN.md` (known bugs and unfinished work) · `TESTS.md` · `PAYMENTS-SETUP.md` (connecting PayPal, for Billy) · `LOCAL-TO-LIVE.md` (moving Billy's local changes to live without replacing the live database) · `RUNBOOK-live-updates.md` · `ETCH-COMPATIBILITY-NOTES.md` · `PRIVATE-VIDEO-SETUP.md`.
