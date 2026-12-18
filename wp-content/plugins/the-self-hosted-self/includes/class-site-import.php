@@ -13,10 +13,8 @@ class OUS_Site_Import {
     const DIR = 'bh-site-import';
     const CHUNK = 4 * 1024 * 1024;
     const MAX_ZIP = 4 * 1024 * 1024 * 1024;
-    const MAX_FILE = 25 * 1024 * 1024;
-    const POST_TYPES = ['page', 'wp_template', 'wp_template_part', 'wp_block'];
+    const MAX_FILE = 1024 * 1024 * 1024;
     const META_KEYS = ['_wp_page_template', 'footnotes', 'rank_math_title', 'rank_math_description', 'rank_math_focus_keyword', 'rank_math_robots', 'etch_component_html_key', 'etch_component_properties'];
-    const FILE_EXT = 'jpe?g|png|gif|webp|avif|svg|ico';
 
     public static function init(): void {
         add_filter('ous_debug_tools', [self::class, 'register_debug_section']);
@@ -48,14 +46,32 @@ class OUS_Site_Import {
         return is_array($out) ? $out : [];
     }
 
-    /** @return array<string, string> post type => group label */
-    public static function post_groups(): array {
-        return [
-            'wp_block'         => OUS_Words::get('admin.site_import.group_components'),
-            'wp_template_part' => OUS_Words::get('admin.site_import.group_parts'),
-            'wp_template'      => OUS_Words::get('admin.site_import.group_templates'),
-            'page'             => OUS_Words::get('admin.site_import.group_pages'),
+    /**
+     * Post types that travel, in the order they're brought over. Plugins add theirs through
+     * ous_site_import_post_types: 'meta' (keys to copy), 'map' (fn(array $meta, OUS_Site_Import_Ids): array
+     * to swap ids for this site's), 'files' (fn(array $meta): int[] attachment ids to bring),
+     * 'parent' (meta key whose post must exist here or be ticked), 'after' (fn(int $id): void).
+     * @return array<string, array<string, mixed>>
+     */
+    public static function post_types(): array {
+        $types = [
+            'wp_block'         => ['label' => OUS_Words::get('admin.site_import.group_components')],
+            'wp_template_part' => ['label' => OUS_Words::get('admin.site_import.group_parts')],
+            'wp_template'      => ['label' => OUS_Words::get('admin.site_import.group_templates')],
+            'page'             => ['label' => OUS_Words::get('admin.site_import.group_pages')],
         ];
+        $more = apply_filters('ous_site_import_post_types', []);
+        foreach (is_array($more) ? $more : [] as $type => $def) {
+            if (is_array($def) && !isset($types[$type])) $types[(string) $type] = $def + ['label' => (string) $type];
+        }
+        return $types;
+    }
+
+    /** @return string[] every meta key to read from the dump */
+    private static function meta_keys(): array {
+        $keys = self::META_KEYS;
+        foreach (self::post_types() as $def) $keys = array_merge($keys, (array) ($def['meta'] ?? []));
+        return array_values(array_unique(array_merge($keys, ['_wp_attached_file'])));
     }
 
     /* ---------------- storage ---------------- */
@@ -195,7 +211,7 @@ class OUS_Site_Import {
 
         $options = ['siteurl', 'home', 'stylesheet'];
         foreach (self::option_sources() as $src) $options[] = (string) $src['option'];
-        $data = self::parse_dump($stream, $options, array_merge(self::POST_TYPES, ['attachment', 'bh_course']), array_merge(self::META_KEYS, ['_wp_attached_file']));
+        $data = self::parse_dump($stream, $options, array_values(array_unique(array_merge(array_keys(self::post_types()), ['attachment', 'bh_course']))), self::meta_keys());
         fclose($stream);
         $zip->close();
         if (empty($data['options']['siteurl']) && empty($data['posts'])) return new WP_Error('bh_import_zip', OUS_Words::get('admin.site_import.not_local'));
@@ -368,7 +384,7 @@ class OUS_Site_Import {
     }
 
     /** @param array<string, mixed> $p */
-    private static function find_live(array $p): int {
+    public static function find_live(array $p): int {
         global $wpdb;
         // WHY: straight from the table; WP_Query hides drafts from a request that isn't signed in.
         $sql = "SELECT p.ID FROM {$wpdb->posts} p";
@@ -427,17 +443,46 @@ class OUS_Site_Import {
         $refs = self::ref_map($data);
         $media = self::existing_media((array) ($data['files'] ?? []));
         $same_theme = (string) ($data['options']['stylesheet'] ?? '') === get_stylesheet();
-        foreach (self::post_groups() as $type => $label) {
+        $ids = new OUS_Site_Import_Ids($data, $media);
+        foreach (self::post_types() as $type => $def) {
             foreach ((array) ($data['posts'] ?? []) as $p) {
                 if ($p['type'] !== $type || $p['name'] === '') continue;
                 if (in_array($type, ['wp_template', 'wp_template_part'], true) && !$same_theme) continue;
                 $live_id = self::find_live($p);
                 $content = self::remap_ids((string) self::swap_urls((string) $p['content'], $from, $to), $refs, $media);
-                $status = !$live_id ? 'new' : ($content === (string) get_post_field('post_content', $live_id, 'raw') && (string) $p['title'] === get_post_field('post_title', $live_id, 'raw') ? 'same' : 'changed');
-                $groups[$label][] = ['id' => 'post:' . $type . ':' . $p['name'], 'label' => (string) ($p['title'] !== '' ? $p['title'] : $p['name']), 'status' => $status];
+                $same = $live_id && $content === (string) get_post_field('post_content', $live_id, 'raw') && (string) $p['title'] === get_post_field('post_title', $live_id, 'raw');
+                // Courses and lessons keep most of what matters (steps, order, price) in their settings.
+                if ($same && is_callable($def['map'] ?? null)) {
+                    foreach (self::post_meta($p, $def, $ids, $from, $to) as $k => $v) {
+                        if (!self::same($v, metadata_exists('post', $live_id, $k) ? get_post_meta($live_id, $k, true) : null)) { $same = false; break; }
+                    }
+                }
+                $status = !$live_id ? 'new' : ($same ? 'same' : 'changed');
+                $groups[(string) $def['label']][] = ['id' => 'post:' . $type . ':' . $p['name'], 'label' => (string) ($p['title'] !== '' ? $p['title'] : $p['name']), 'status' => $status];
             }
         }
+        // Lessons "1 - …" to "12 - …" in number order, pages alphabetical.
+        foreach ($groups as $label => $items) {
+            if ($label !== $settings_label) usort($groups[$label], fn($a, $b) => strnatcasecmp((string) $a['label'], (string) $b['label']));
+        }
         return $groups;
+    }
+
+    /**
+     * A post's settings from the zip as they should be saved here: addresses swapped, and ids
+     * swapped by the post type's own map when it has one.
+     * @param array<string, mixed> $p
+     * @param array<string, mixed> $def
+     * @return array<string, mixed>
+     */
+    private static function post_meta(array $p, array $def, OUS_Site_Import_Ids $ids, string $from, string $to): array {
+        $meta = [];
+        $keys = array_merge(self::META_KEYS, (array) ($def['meta'] ?? []));
+        foreach ((array) ($p['meta'] ?? []) as $k => $v) {
+            if (in_array($k, $keys, true)) $meta[(string) $k] = self::swap_urls(self::unser((string) $v), $from, $to);
+        }
+        if (is_callable($def['map'] ?? null)) $meta = (array) call_user_func($def['map'], $meta, $ids);
+        return $meta;
     }
 
     /**
@@ -445,7 +490,25 @@ class OUS_Site_Import {
      * @param mixed $b
      */
     private static function same($a, $b): bool {
-        return maybe_serialize($a) === maybe_serialize($b);
+        return self::canonical($a) === self::canonical($b);
+    }
+
+    /**
+     * A value as it means, not as it's stored: named keys in a fixed order (list order still
+     * counts, like lesson order), and 16, "16" and 16.0 alike.
+     * @param mixed $v
+     * @return mixed
+     */
+    private static function canonical($v) {
+        if (is_array($v)) {
+            $out = array_map([self::class, 'canonical'], $v);
+            if (array_keys($out) !== range(0, count($out) - 1)) ksort($out, SORT_STRING);
+            return $out;
+        }
+        if (is_object($v)) return serialize($v);
+        if (is_bool($v)) return $v ? '1' : '';
+        if (is_float($v) && floor($v) === $v) return (string) (int) $v;
+        return $v === null ? null : (string) $v;
     }
 
     /**
@@ -481,9 +544,21 @@ class OUS_Site_Import {
         $done = [];
         $notes = [];
 
+        $types = self::post_types();
         $posts = [];
         foreach ((array) $data['posts'] as $old => $p) {
-            if (in_array('post:' . $p['type'] . ':' . $p['name'], $ids, true)) $posts[(int) $old] = $p;
+            if (isset($types[$p['type']]) && in_array('post:' . $p['type'] . ':' . $p['name'], $ids, true)) $posts[(int) $old] = $p;
+        }
+        // A lesson needs its course: here already, or ticked too.
+        foreach ($posts as $old => $p) {
+            $key = (string) ($types[$p['type']]['parent'] ?? '');
+            if ($key === '') continue;
+            $parent = (int) ($p['meta'][$key] ?? 0);
+            $pp = $data['posts'][$parent] ?? null;
+            if ($parent && !isset($posts[$parent]) && (!$pp || !self::find_live($pp))) {
+                $notes[] = OUS_Words::get('admin.site_import.needs_parent', ['name' => (string) $p['title'], 'parent' => (string) ($pp['title'] ?? '')]);
+                unset($posts[$old]);
+            }
         }
         $sources = self::option_sources();
         $chosen = [];
@@ -493,11 +568,23 @@ class OUS_Site_Import {
 
         // Pictures first: every upload the chosen items point at, copied from the zip if missing here.
         $text = (string) wp_json_encode([array_values($posts), array_map(fn($s) => $data['options'][(string) $s['option']], $chosen)], JSON_UNESCAPED_SLASHES);
-        $media = self::bring_files($job, $data, $text, $chosen);
+        // Files (downloads, PDFs, step pictures) a course or lesson points at by id.
+        $file_ids = [];
+        foreach ($posts as $p) {
+            $def = $types[$p['type']];
+            if (!is_callable($def['files'] ?? null)) continue;
+            $meta = [];
+            foreach ((array) $p['meta'] as $k => $v) $meta[(string) $k] = self::unser((string) $v);
+            $file_ids = array_merge($file_ids, array_map('intval', (array) call_user_func($def['files'], $meta)));
+        }
+        $media = self::bring_files($job, $data, $text, $chosen, $file_ids);
 
-        // Components before the pages that use them, so their new ids are known.
+        // Every post first (components before the pages that use them), then their settings, so
+        // a lesson can point at a course, and a course at its lessons, whichever is new.
         $refs = self::ref_map($data);
-        uasort($posts, fn($a, $b) => (int) ($b['type'] === 'wp_block') <=> (int) ($a['type'] === 'wp_block'));
+        $order = array_flip(array_keys($types));
+        uasort($posts, fn($a, $b) => $order[$a['type']] <=> $order[$b['type']]);
+        $saved = [];
         foreach ($posts as $old => $p) {
             $content = self::remap_ids((string) self::swap_urls((string) $p['content'], $from, $to), $refs, $media);
             $live_id = self::find_live($p);
@@ -506,10 +593,13 @@ class OUS_Site_Import {
                 $before = get_post($live_id);
                 if (!$before) continue;
                 $backup['posts'][$live_id] = ['post_title' => $before->post_title, 'post_content' => $before->post_content, 'post_excerpt' => $before->post_excerpt, 'meta' => []];
-                foreach (array_keys((array) $p['meta']) as $k) $backup['posts'][$live_id]['meta'][$k] = metadata_exists('post', $live_id, $k) ? get_post_meta($live_id, $k, true) : null;
+                // WHY: before saving: saving a lesson's text rebuilds its steps, so later is too late.
+                foreach (array_merge(self::META_KEYS, (array) ($types[$p['type']]['meta'] ?? [])) as $k) {
+                    if (array_key_exists($k, (array) $p['meta'])) $backup['posts'][$live_id]['meta'][$k] = metadata_exists('post', $live_id, $k) ? get_post_meta($live_id, $k, true) : null;
+                }
                 $result = wp_update_post(wp_slash(['ID' => $live_id] + $fields), true);
             } else {
-                $status = in_array($p['status'], ['publish', 'draft', 'private', 'pending'], true) ? $p['status'] : 'publish';
+                $status = in_array($p['status'], ['publish', 'draft', 'private', 'pending', 'future'], true) ? $p['status'] : 'publish';
                 $result = wp_insert_post(wp_slash($fields + ['post_type' => (string) $p['type'], 'post_name' => (string) $p['name'], 'post_status' => $status]), true);
                 if (!is_wp_error($result) && in_array($p['type'], ['wp_template', 'wp_template_part'], true)) wp_set_object_terms((int) $result, get_stylesheet(), 'wp_theme');
                 if (!is_wp_error($result)) {
@@ -518,8 +608,20 @@ class OUS_Site_Import {
                 }
             }
             if (is_wp_error($result)) { $notes[] = OUS_Words::get('admin.site_import.failed', ['name' => (string) $p['title']]); continue; }
-            foreach ((array) $p['meta'] as $k => $v) update_post_meta((int) $result, (string) $k, wp_slash(self::swap_urls(self::unser((string) $v), $from, $to)));
+            $saved[(int) $old] = (int) $result;
             $done[] = (string) ($p['title'] !== '' ? $p['title'] : $p['name']);
+        }
+        $id_map = new OUS_Site_Import_Ids($data, $media);
+        foreach ($saved as $old => $new_id) {
+            $p = $posts[$old];
+            $def = $types[$p['type']];
+            foreach (self::post_meta($p, $def, $id_map, $from, $to) as $k => $v) {
+                if (isset($backup['posts'][$new_id]) && !array_key_exists($k, $backup['posts'][$new_id]['meta'])) {
+                    $backup['posts'][$new_id]['meta'][$k] = metadata_exists('post', $new_id, $k) ? get_post_meta($new_id, $k, true) : null;
+                }
+                update_post_meta($new_id, $k, wp_slash($v));
+            }
+            if (is_callable($def['after'] ?? null)) call_user_func($def['after'], $new_id);
         }
         // A page brought over before a new component it uses got that component's id: fix it now.
         foreach ($backup['created'] as $new_id) {
@@ -571,16 +673,18 @@ class OUS_Site_Import {
      * @param array<string, mixed> $job
      * @param array<string, mixed> $data
      * @param array<string, array<string, mixed>> $chosen
+     * @param int[] $file_ids other site's attachment ids to bring whatever their kind (course downloads)
      * @return array<int, int>
      */
-    private static function bring_files(array $job, array $data, string $text, array $chosen): array {
+    private static function bring_files(array $job, array $data, string $text, array $chosen, array $file_ids = []): array {
         $files = (array) ($data['files'] ?? []);
         $wanted = [];
-        preg_match_all('#/wp-content/uploads/([A-Za-z0-9_\-./]+?\.(?:' . self::FILE_EXT . '))#i', $text, $m);
+        $ext = implode('|', array_keys(self::mimes()));
+        preg_match_all('#/wp-content/uploads/([A-Za-z0-9_\-./]+?\.(?:' . $ext . '))(?![A-Za-z0-9])#i', $text, $m);
         foreach ($m[1] as $rel) $wanted[(string) $rel] = true;
-        // Pictures referred to by id (mediaId, wp-image-N, image_paths) need their file too.
+        // Files referred to by id (mediaId, wp-image-N, image_paths, course settings) need copying too.
         preg_match_all('/"mediaId":"?(\d+)|wp-image-(\d+)/', $text, $ids);
-        $id_list = array_filter(array_map('intval', array_merge($ids[1], $ids[2])));
+        $id_list = array_merge(array_filter(array_map('intval', array_merge($ids[1], $ids[2]))), $file_ids);
         foreach ($chosen as $src) {
             $value = self::unser((string) $data['options'][(string) $src['option']]);
             if (is_array($value)) $id_list = array_merge($id_list, OUS_Settings_Transfer::image_ids_at($value, (array) ($src['image_paths'] ?? [])));
@@ -595,28 +699,37 @@ class OUS_Site_Import {
             $root = (string) ($data['root'] ?? '') . 'app/public/wp-content/uploads/';
             foreach (array_keys($wanted) as $rel) {
                 $rel = (string) $rel;
-                if (strpos($rel, '..') !== false || !preg_match('#^[A-Za-z0-9_\-./]+\.(?:' . self::FILE_EXT . ')$#i', $rel)) continue;
+                if (strpos($rel, '..') !== false || !preg_match('#^[A-Za-z0-9_\-./]+\.(?:' . $ext . ')$#i', $rel)) continue;
                 $path = $base . '/' . $rel;
                 if (file_exists($path)) continue;
                 $stat = $zip->statName($root . $rel);
-                if (!$stat || $stat['size'] > self::MAX_FILE) continue;
-                $bytes = $zip->getFromName($root . $rel);
-                if ($bytes === false || !wp_mkdir_p(dirname($path))) continue;
-                file_put_contents($path, $bytes);
+                if (!$stat || $stat['size'] > self::MAX_FILE || !wp_mkdir_p(dirname($path))) continue;
+                // WHY: copied in a stream, so a big download or video doesn't fill the server's memory.
+                $in = $zip->getStream($root . $rel);
+                $out = $in ? fopen($path, 'wb') : false;
+                if (!$in || !$out) continue;
+                stream_copy_to_stream($in, $out);
+                fclose($in);
+                fclose($out);
                 $check = wp_check_filetype_and_ext($path, wp_basename($path), self::mimes());
                 if (!$check['type']) { wp_delete_file($path); continue; }
                 if (preg_match('#-\d+x\d+\.[a-z]+$#i', $rel)) continue;
                 $id = wp_insert_attachment(['post_mime_type' => $check['type'], 'post_title' => pathinfo($path, PATHINFO_FILENAME), 'post_status' => 'inherit'], $path);
-                if ($id && strpos((string) $check['type'], 'image/svg') !== 0) wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $path));
+                if ($id && strpos((string) $check['type'], 'image/') === 0 && strpos((string) $check['type'], 'image/svg') !== 0) wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $path));
             }
             $zip->close();
         }
         return self::existing_media($files);
     }
 
-    /** @return array<string, string> */
+    /**
+     * File kinds that may be copied: what WordPress lets an admin upload, plus SVG and icons.
+     * @return array<string, string>
+     */
     private static function mimes(): array {
-        return ['jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'avif' => 'image/avif', 'svg' => 'image/svg+xml', 'ico' => 'image/x-icon'];
+        $wp = get_allowed_mime_types();
+        unset($wp['exe'], $wp['htm|html'], $wp['js'], $wp['swf'], $wp['class']);
+        return $wp + ['svg' => 'image/svg+xml', 'ico' => 'image/x-icon'];
     }
 
     public static function undo(): string {
@@ -635,6 +748,7 @@ class OUS_Site_Import {
             }
         }
         foreach ((array) ($backup['created'] ?? []) as $id) wp_delete_post((int) $id, true);
+        do_action('ous_site_import_undone', array_map('intval', array_keys((array) ($backup['posts'] ?? []))));
         delete_option(self::BACKUP);
         do_action('bh_props_changed', '*', '*');
         return OUS_Words::get('admin.site_import.undone');
@@ -760,5 +874,41 @@ class OUS_Site_Import {
         if (!is_serialized($value)) return $value;
         $out = @unserialize(trim($value), ['allowed_classes' => false]); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a broken value stays text.
         return $out === false && $value !== 'b:0;' ? $value : $out;
+    }
+}
+
+/**
+ * Turns the other site's ids into this site's, for post types that point at each other or at
+ * files: by address name for posts (including ones just brought over), by file path for files.
+ */
+final class OUS_Site_Import_Ids {
+    /** @var array<int, array<string, mixed>> */
+    private $posts;
+    /** @var array<int, int> */
+    private $media;
+    /** @var array<int, int> */
+    private $found = [];
+
+    /**
+     * @param array<string, mixed> $data
+     * @param array<int, int> $media
+     */
+    public function __construct(array $data, array $media) {
+        $this->posts = (array) ($data['posts'] ?? []);
+        $this->media = $media;
+    }
+
+    /** This site's id for the other site's post, or 0 if it isn't here. */
+    public function post(int $old): int {
+        if (isset($this->found[$old])) return $this->found[$old];
+        $p = $this->posts[$old] ?? null;
+        $id = $p ? OUS_Site_Import::find_live($p) : 0;
+        if ($id) $this->found[$old] = $id;
+        return $id;
+    }
+
+    /** This site's id for the other site's file, or 0 if it isn't here. */
+    public function media(int $old): int {
+        return $this->media[$old] ?? 0;
     }
 }

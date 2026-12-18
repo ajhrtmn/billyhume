@@ -281,6 +281,7 @@ class BHC_TestSuite {
         }
 
         $rows = array_merge($rows, self::run_words_tests());
+        if (class_exists('BHC_Site_Import') && class_exists('OUS_Site_Import_Ids')) $rows = array_merge($rows, self::run_site_import_tests());
 
         /* ---------- Lesson steps as students take them, and videos with no watch threshold ---------- */
         $lid = wp_insert_post(['post_type' => 'bh_lesson', 'post_status' => 'draft', 'post_title' => 'Steps test'], true);
@@ -320,6 +321,38 @@ class BHC_TestSuite {
             }
         }
 
+        return $rows;
+    }
+
+    /**
+     * Match a Local export: the files a course and its lessons point at are found, and their ids
+     * become this site's (missing ones dropped, so live keeps its own).
+     * @return array<int, array<string, mixed>>
+     */
+    private static function run_site_import_tests(): array {
+        $rows = [];
+        $steps = [
+            ['type' => 'image', 'attachment_ids' => [11, 12], 'caption' => ''],
+            ['type' => 'resource', 'attachment_id' => 13, 'label' => 'Chart'],
+            ['type' => 'audio-compare', 'attachment_id_a' => 14, 'attachment_id_b' => 99],
+            ['type' => 'video', 'source' => 'bunny_stream', 'bunny_guid' => 'abc'],
+        ];
+        $rows[] = OUS_TestRunner::assert_same([10, 11, 12, 13, 14, 99], BHC_Site_Import::lesson_files(['_thumbnail_id' => '10', '_bhc_steps' => $steps]), 'Local export: every file a lesson uses is brought (pictures, resources, audio, thumbnail)');
+        $rows[] = OUS_TestRunner::assert_same([20, 21, 22], BHC_Site_Import::course_files(['_thumbnail_id' => '20', '_bhc_downloads' => [['attachment_id' => 21, 'label' => 'PDF', 'lesson_id' => 0], ['attachment_id' => 22, 'label' => 'Zip', 'lesson_id' => 5]]]), 'Local export: a course\'s picture and downloads (PDFs etc.) are brought');
+
+        $ids = new OUS_Site_Import_Ids(['posts' => []], [10 => 110, 11 => 111, 13 => 113, 14 => 114, 21 => 121]);
+        $lesson = BHC_Site_Import::map_lesson(['_thumbnail_id' => '10', '_bhc_steps' => $steps, '_bhc_module_title' => 'Part 1'], $ids);
+        $rows[] = OUS_TestRunner::assert_same(
+            ['110', [111], 113, 114, 0, 'abc', 'Part 1'],
+            [$lesson['_thumbnail_id'], $lesson['_bhc_steps'][0]['attachment_ids'], $lesson['_bhc_steps'][1]['attachment_id'], $lesson['_bhc_steps'][2]['attachment_id_a'], $lesson['_bhc_steps'][2]['attachment_id_b'], $lesson['_bhc_steps'][3]['bunny_guid'], $lesson['_bhc_module_title']],
+            'Local export: lesson step files point at this site\'s copies; videos and text are kept'
+        );
+        $course = BHC_Site_Import::map_course(['_bhc_page_id' => '7', '_thumbnail_id' => '55', '_bhc_lesson_order' => [1, 2], '_bhc_downloads' => [['attachment_id' => 21, 'label' => 'PDF', 'lesson_id' => 0], ['attachment_id' => 98, 'label' => 'Gone', 'lesson_id' => 0]], '_bhc_purchase_price_cents' => '4900'], $ids);
+        $rows[] = OUS_TestRunner::assert_same(
+            [false, false, [], [['attachment_id' => 121, 'label' => 'PDF', 'lesson_id' => 0]], '4900', false],
+            [isset($course['_bhc_page_id']), isset($course['_thumbnail_id']), $course['_bhc_lesson_order'], $course['_bhc_downloads'], $course['_bhc_purchase_price_cents'], isset(BHC_Site_Import::map_course(['_bhc_purchase_price_cents' => '0'], $ids)['_bhc_purchase_price_cents'])],
+            'Local export: a course\'s page and picture are left as live has them when not found; downloads without a file are dropped; a price of 0 never replaces live\'s price'
+        );
         return $rows;
     }
 

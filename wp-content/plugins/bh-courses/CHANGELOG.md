@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.36.0 - Courses and lessons in Match a Local export: lesson order, steps, downloads, course page and picture come over with their ids matched to the live site. The store link and instructor stay as live has them, and a price of 0 never replaces live's price; a real new price updates the store product too.
+
 0.35.3 - Sales page settings brought over from a Local export find each course by its name, so links to the right course survive the move.
 
 0.35.2 - Test fix: running the tests no longer marks the one-time "typed price becomes the course price" step as done, which left a course without its price if the tests ran first. No change on the site.

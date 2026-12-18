@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.31.0 - Match a Local export brings courses and lessons too (through a hook other plugins can use), with every file they point at: PDFs, downloads, step pictures and audio, copied in a stream so big files are fine. Undo now also puts back lesson steps. Settings stored in a different order no longer show as Changed, and lists are in number order.
+
 3.30.0 - New: Debug Tools → Match a Local export. Upload the zip from the Local app's Export, see which design settings, Etch styles, components, templates and pages differ, tick the ones to bring over, apply, and Undo if needed. Accounts, orders and progress are never read from the zip, and the zip is deleted afterwards.
 
 3.29.10 - Bottom bar links can carry a key, so a page can update them in place (courses use it to keep the "Continue" percent current).
