@@ -165,6 +165,8 @@ class BHC_TestSuite {
             // Updating from 0.34 or older: a price typed in the Sales Page box carries over once.
             $tp = (int) wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'publish', 'post_title' => 'Typed price test', 'meta_input' => ['bhcore_is_test' => 'bhc_price_parity', '_bhc_purchase_price_cents' => 0]]);
             $keep = get_option(BHC_Sales_Page::OPTION, []);
+            // WHY: the step runs once per site; leaving it marked done would skip the real courses.
+            $adopted = get_option('bhc_sales_prices_adopted', null);
             update_option(BHC_Sales_Page::OPTION, ['courses' => [$tp => ['purchase_price' => '$100.00']]]);
             BHC_Sales_Page::adopt_typed_prices(true);
             $rows[] = OUS_TestRunner::assert_same(10000, BHC_Gate::purchase_price_cents($tp), 'Price: a Sales Page price typed before 0.35 ("$100.00") becomes the course price when it has none');
@@ -172,6 +174,8 @@ class BHC_TestSuite {
             BHC_Sales_Page::adopt_typed_prices(true);
             $rows[] = OUS_TestRunner::assert_same(4900, BHC_Gate::purchase_price_cents($tp), 'Price: a course that has its own price keeps it');
             update_option(BHC_Sales_Page::OPTION, $keep);
+            if ($adopted === null) delete_option('bhc_sales_prices_adopted');
+            else update_option('bhc_sales_prices_adopted', $adopted, false);
             $tpid = (int) get_post_meta($tp, '_bhm_purchase_wc_product_id', true);
             if ($tpid) wp_delete_post($tpid, true);
             wp_delete_post($tp, true);
