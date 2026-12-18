@@ -247,6 +247,21 @@ class BHC_TestSuite {
 
         $rows = array_merge($rows, self::run_words_tests());
 
+        /* ---------- Copy settings between sites: Sales Page boxes travel by course address ---------- */
+        if (class_exists('BHC_Sales_Page')) {
+            $cid = wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'draft', 'post_title' => 'Transfer map test', 'post_name' => 'bhc-transfer-map-test'], true);
+            if (!is_wp_error($cid)) {
+                $out = BHC_Sales_Page::transfer_export_map(['courses' => [$cid => ['description' => 'Hi']]]);
+                $rows[] = OUS_TestRunner::assert_same(['bhc-transfer-map-test'], array_keys($out['courses']), 'Sales Page export files a course box by the course address, not its number');
+                [$back, $notes] = BHC_Sales_Page::transfer_import_map(['courses' => ['bhc-transfer-map-test' => ['description' => 'Hi'], 'no-such-course-here' => []]]);
+                $rows[] = OUS_TestRunner::assert_same('Hi', $back['courses'][$cid]['description'] ?? null, 'Sales Page import puts the box back under this site\'s number for that course');
+                $rows[] = OUS_TestRunner::assert_same(1, count($notes), 'A box for a course this site doesn\'t have is skipped with a note');
+                [, $old] = BHC_Sales_Page::transfer_import_map(['courses' => ['1949' => []]]);
+                $rows[] = OUS_TestRunner::assert_same([BHC_Words::get('admin.sales.transfer_old_file')], $old, 'A box filed by number (older files) is skipped and says to export again');
+                wp_delete_post($cid, true);
+            }
+        }
+
         return $rows;
     }
 

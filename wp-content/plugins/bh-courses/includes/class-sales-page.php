@@ -31,8 +31,45 @@ class BHC_Sales_Page {
         $sources['sales'] = [
             'label' => BHC_Words::get('admin.sales.transfer_label'), 'option' => self::OPTION,
             'image_paths' => ['header_logo', 'courses.*.title_logo', 'courses.*.purchase_image', 'courses.*.cart_image', 'courses.*.feature1_icon', 'courses.*.feature2_icon', 'courses.*.feature3_icon', 'bio_photo'],
+            // WHY: each site numbers its courses differently, so course boxes travel by address name.
+            'export_map' => [self::class, 'transfer_export_map'], 'import_map' => [self::class, 'transfer_import_map'],
         ];
         return $sources;
+    }
+
+    /**
+     * @param array<string, mixed> $value
+     * @return array<string, mixed>
+     */
+    public static function transfer_export_map(array $value): array {
+        $by_name = [];
+        foreach ((array) ($value['courses'] ?? []) as $id => $box) {
+            $name = (string) get_post_field('post_name', (int) $id);
+            if ($name !== '') $by_name[$name] = $box;
+        }
+        $value['courses'] = $by_name;
+        return $value;
+    }
+
+    /**
+     * @param array<string, mixed> $value
+     * @return array{0: array<string, mixed>, 1: string[]}
+     */
+    public static function transfer_import_map(array $value): array {
+        $by_id = [];
+        $notes = [];
+        foreach ((array) ($value['courses'] ?? []) as $name => $box) {
+            if (is_int($name) || ctype_digit((string) $name)) {
+                $notes[] = BHC_Words::get('admin.sales.transfer_old_file');
+                continue;
+            }
+            $found = get_posts(['post_type' => 'bh_course', 'name' => (string) $name, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids']);
+            if ($found) $by_id[(int) $found[0]] = $box;
+            else $notes[] = BHC_Words::get('admin.sales.transfer_not_here', ['name' => (string) $name]);
+        }
+        // Boxes for courses the file doesn't mention stay as they are here.
+        $value['courses'] = $by_id + (array) (self::settings()['courses'] ?? []);
+        return [$value, array_values(array_unique($notes))];
     }
 
     /* ---------------- settings ---------------- */

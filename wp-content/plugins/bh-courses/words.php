@@ -696,6 +696,8 @@ Make sure to click Save Note when you are done.',
     'admin.sales.feature_title'             => 'Icon {n} title',
     'admin.sales.feature_text'              => 'Icon {n} text',
     'admin.sales.transfer_label'            => 'Sales Page (texts, links, pictures, footer)',
+    'admin.sales.transfer_not_here'         => 'Sales Page box for "{name}" skipped: no course with that web address here.',
+    'admin.sales.transfer_old_file'         => 'Sales Page course boxes skipped: this file is from an older version that filed them by course number. Export again after updating.',
     /* ---------- copy settings: course text (includes/class-text-transfer.php) ---------- */
     'admin.text_transfer.label'        => 'Course and lesson text (titles, descriptions, step text; not files or videos)',
     'admin.text_transfer.changed'      => 'Courses and lessons whose text changed: {count}.',

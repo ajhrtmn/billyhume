@@ -24,13 +24,15 @@ class OUS_Settings_Transfer {
     public static function core_sources($sources): array {
         $sources = is_array($sources) ? $sources : [];
         $sources['words'] = ['label' => OUS_Words::get('admin.settings_transfer.words'), 'option' => BH_Props::OPTION];
-        $sources['design'] = ['label' => OUS_Words::get('admin.settings_transfer.design'), 'option' => 'bhy_style_settings', 'sanitize' => [self::class, 'clean_design']];
+        $sources['design'] = ['label' => OUS_Words::get('admin.settings_transfer.design'), 'option' => 'bhy_style_settings', 'sanitize' => [self::class, 'clean_design'], 'image_paths' => ['brand_logo_id']];
         return $sources;
     }
 
     /**
      * Each source: label, option (name), image_paths (dot paths to attachment ids; * matches any key),
-     * optional sanitize (callable(array): array; default: every string through wp_kses_post).
+     * optional sanitize (callable(array): array; default: every string through wp_kses_post),
+     * optional export_map / import_map (callable(array): array; import_map returns [value, notes]) to swap
+     * this site's post ids for something both sites share, such as the post's address name.
      * Or, for data that isn't one option: export (callable(): array), import (callable(array):
      * array{backup:mixed, notes:string[]}) and restore (callable(mixed): void) for Undo.
      * @return array<string, array<string, mixed>>
@@ -53,6 +55,7 @@ class OUS_Settings_Transfer {
             }
             $value = get_option((string) $src['option'], null);
             if ($value === null || $value === false) continue;
+            if (is_array($value) && is_callable($src['export_map'] ?? null)) $value = (array) call_user_func($src['export_map'], $value);
             $options[$key] = $value;
             if (!is_array($value)) continue;
             foreach (self::image_ids($value, (array) ($src['image_paths'] ?? [])) as $id) {
@@ -67,7 +70,7 @@ class OUS_Settings_Transfer {
                 ];
             }
         }
-        return ['format' => self::FORMAT, 'site' => home_url(), 'exported' => gmdate('c'), 'options' => $options, 'images' => $images];
+        return ['format' => self::FORMAT, 'site' => home_url(), 'exported' => gmdate('c'), 'options' => $options, 'images' => $images, 'files' => self::upload_files($options)];
     }
 
     private static function send_export(): void {
@@ -94,6 +97,7 @@ class OUS_Settings_Transfer {
         }
         $sources = self::sources();
         $map = self::import_images(is_array($data['images'] ?? null) ? $data['images'] : []);
+        $file_count = self::import_upload_files(is_array($data['files'] ?? null) ? $data['files'] : []);
 
         $backup = ['saved' => time(), 'options' => [], 'custom' => []];
         $done = [];
@@ -110,6 +114,11 @@ class OUS_Settings_Transfer {
             }
             $value = is_callable($src['sanitize'] ?? null) ? (array) call_user_func($src['sanitize'], $value) : self::clean($value);
             $value = self::remap_images($value, (array) ($src['image_paths'] ?? []), $map);
+            if (is_callable($src['import_map'] ?? null)) {
+                [$value, $mapped_notes] = array_pad((array) call_user_func($src['import_map'], $value), 2, []);
+                $value = (array) $value;
+                $notes = array_merge($notes, array_map('strval', (array) $mapped_notes));
+            }
             $backup['options'][(string) $src['option']] = get_option((string) $src['option'], null);
             update_option((string) $src['option'], $value);
             $done[] = (string) $src['label'];
@@ -117,8 +126,8 @@ class OUS_Settings_Transfer {
         if (!$done) return new WP_Error('bh_transfer_empty', OUS_Words::get('admin.settings_transfer.nothing'));
         update_option(self::BACKUP, $backup, false);
         if (class_exists('BHC_Words')) do_action('bh_props_changed', '*', '*');
-        if (class_exists('OUS_Audit')) OUS_Audit::log('settings_imported', 'settings', 0, ['from' => (string) ($data['site'] ?? ''), 'parts' => $done, 'images' => count($map)]);
-        $summary = OUS_Words::get('admin.settings_transfer.imported', ['parts' => implode(', ', $done), 'images' => count($map)]);
+        if (class_exists('OUS_Audit')) OUS_Audit::log('settings_imported', 'settings', 0, ['from' => (string) ($data['site'] ?? ''), 'parts' => $done, 'images' => count($map) + $file_count]);
+        $summary = OUS_Words::get('admin.settings_transfer.imported', ['parts' => implode(', ', $done), 'images' => count($map) + $file_count]);
         return $notes ? $summary . ' ' . implode(' ', $notes) : $summary;
     }
 
@@ -154,6 +163,57 @@ class OUS_Settings_Transfer {
             $map[(int) $old_id] = (int) $id;
         }
         return $map;
+    }
+
+    /**
+     * Pictures that text points at by address (a picture inside a course description), as
+     * uploads-relative path => base64. Settings that store picture ids use image_paths instead.
+     * @param array<string, mixed> $options
+     * @return array<string, string>
+     */
+    private static function upload_files(array $options): array {
+        $text = (string) wp_json_encode($options, JSON_UNESCAPED_SLASHES);
+        $base = wp_get_upload_dir()['basedir'];
+        preg_match_all('#/wp-content/uploads/([A-Za-z0-9_\-./]+?\.(?:jpe?g|png|gif|webp|avif))#i', $text, $m);
+        $files = [];
+        $total = 0;
+        foreach (array_unique($m[1]) as $rel) {
+            if (strpos($rel, '..') !== false) continue;
+            $path = $base . '/' . $rel;
+            if (!is_readable($path) || ($total += (int) filesize($path)) > self::MAX_BYTES / 2) continue;
+            $files[$rel] = base64_encode((string) file_get_contents($path));
+        }
+        return $files;
+    }
+
+    /**
+     * Writes those pictures to the same place in this site's uploads, skipping any already there.
+     * Originals (no -800x600 size suffix) also get a Media Library entry with its resized copies.
+     * @param array<string, mixed> $files
+     */
+    private static function import_upload_files(array $files): int {
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $base = wp_get_upload_dir()['basedir'];
+        $n = 0;
+        foreach ($files as $rel => $data) {
+            $rel = (string) $rel;
+            if (strpos($rel, '..') !== false || !preg_match('#^[A-Za-z0-9_\-./]+\.(?:jpe?g|png|gif|webp|avif)$#i', $rel)) continue;
+            $path = $base . '/' . $rel;
+            if (file_exists($path)) continue;
+            $bytes = base64_decode((string) $data, true);
+            if ($bytes === false || !wp_mkdir_p(dirname($path))) continue;
+            file_put_contents($path, $bytes);
+            $check = wp_check_filetype_and_ext($path, wp_basename($path));
+            if (!$check['type'] || strpos((string) $check['type'], 'image/') !== 0) {
+                wp_delete_file($path);
+                continue;
+            }
+            $n++;
+            if (preg_match('#-\d+x\d+\.[a-z]+$#i', $rel)) continue;
+            $id = wp_insert_attachment(['post_mime_type' => $check['type'], 'post_title' => pathinfo($path, PATHINFO_FILENAME), 'post_status' => 'inherit'], $path);
+            if ($id) wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $path));
+        }
+        return $n;
     }
 
     public static function undo(): string {

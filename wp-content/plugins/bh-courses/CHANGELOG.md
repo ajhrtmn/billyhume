@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.33.3 - Copy settings between sites: Sales Page course boxes (contents, description, purchase text, testimonials, pictures) are filed by course web address instead of this site's course number, so they land on the right course on another site. A box for a missing course, or from an older file, is skipped with a note. 4 new tests.
+
 0.33.2 - Test fix: the words.php key check no longer flags the start of a numbered key (sales.faq1_q, sales.feature1_title) as missing. No change on the site.
 
 0.33.1 - Wording: the locked-lesson message and the Sales Page's One-time Purchase and Lifetime Access text no longer promise "yours to keep"; access is for as long as the course is offered, matching the Terms.
