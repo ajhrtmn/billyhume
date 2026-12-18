@@ -23,7 +23,7 @@ class BHC_Sales_Page {
 
     /**
      * Debug Tools -> Copy settings between sites: the Sales Page option and the pictures it uses.
-     * @param array<string, array<string, mixed>> $sources
+     * @param mixed $sources
      * @return array<string, array<string, mixed>>
      */
     public static function transfer_source($sources): array {
@@ -108,7 +108,7 @@ class BHC_Sales_Page {
     }
 
     /**
-     * @param array<int, array<string, mixed>> $items
+     * @param mixed $items
      * @return array<int, array<string, mixed>>
      */
     public static function nav_items($items): array {
@@ -117,7 +117,10 @@ class BHC_Sales_Page {
         return array_values(array_filter($items, fn($it) => ($it['match'] ?? '') !== 'Contests'));
     }
 
-    /** @param string[] $classes */
+    /**
+     * @param string[] $classes
+     * @return string[]
+     */
     public static function body_class(array $classes): array {
         if (self::is_sales_page()) $classes[] = 'bhc-sales-page-body';
         return $classes;
@@ -221,7 +224,8 @@ class BHC_Sales_Page {
         // The contents sit outside the text column so, opened, they can span the whole box.
         $out .= '<div class="bhc-sales-top"><div class="bhc-sales-info">';
         $out .= '<div class="bhc-sales-head">' . self::title($course_id);
-        $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url(self::buy_url($course_id)) . '">' . BHC_Words::e('sales.buy_now') . '</a></div>';
+        $buy_label = self::for_sale($course_id) || self::course_setting($course_id, 'buy_url') ? BHC_Words::e('sales.buy_now') : BHC_Words::e('landing.go_to_course');
+        $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url(self::buy_url($course_id)) . '">' . $buy_label . '</a></div>';
         $out .= '<div class="bhc-sales-desc">' . self::description($course_id) . '</div>';
         $out .= '</div>';
         $out .= '<div class="bhc-sales-trailer">' . self::trailer($course_id) . '</div>';
@@ -280,11 +284,37 @@ class BHC_Sales_Page {
         return '<div class="bhc-sales-features">' . $items . '</div>';
     }
 
-    /** Where Check Out and More payment options go: the Customizer link, else WooCommerce's checkout. */
+    /**
+     * The course's WooCommerce product when it's sold on its own here (set a price in the course's
+     * Access box); 0 for free and supporter-only courses, or before a price is saved.
+     */
+    private static function product_id(int $course_id): int {
+        if (!class_exists('BHC_Gate') || !BHC_Gate::has_purchase_option($course_id) || !function_exists('wc_get_checkout_url')) return 0;
+        $product_id = (int) get_post_meta($course_id, '_bhm_purchase_wc_product_id', true);
+        return $product_id && get_post_status($product_id) === 'publish' ? $product_id : 0;
+    }
+
+    private static function for_sale(int $course_id): bool {
+        return self::product_id($course_id) > 0;
+    }
+
+    /**
+     * Where Check Out, More payment options and PayPal go: the Customizer link if one is set, else
+     * the checkout with this course already in the cart.
+     * WHY add-to-cart: a bare checkout link lands on an empty cart.
+     */
     private static function checkout_url(int $course_id): string {
         $url = (string) self::course_setting($course_id, 'checkout_url');
         if ($url !== '') return $url;
-        return function_exists('wc_get_checkout_url') ? (string) wc_get_checkout_url() : self::buy_url($course_id);
+        $product_id = self::product_id($course_id);
+        return $product_id ? add_query_arg('add-to-cart', $product_id, (string) wc_get_checkout_url()) : (string) get_permalink($course_id);
+    }
+
+    /** The price as typed in Customize, else the course's real price. */
+    private static function price_text(int $course_id): string {
+        $typed = (string) (self::course_setting($course_id, 'purchase_price') ?? '');
+        if ($typed !== '' || !self::for_sale($course_id) || !function_exists('wc_price')) return $typed;
+        return html_entity_decode(wp_strip_all_tags(wc_price(BHC_Gate::purchase_price_cents($course_id) / 100)), ENT_QUOTES, 'UTF-8');
     }
 
     /**
@@ -305,15 +335,18 @@ class BHC_Sales_Page {
     /**
      * Full-width purchase area: picture, heading, price, text, the three ways to pay, and a way in
      * for people who already bought. The cart panel opens from Add to Cart (sales.ts).
-     * WHY no real cart yet: the course has no WooCommerce product; Add to Cart only shows the panel.
+     * Free and supporter-only courses get a plain way in instead.
      */
     private static function purchase(int $course_id): string {
         $title = get_the_title($course_id);
         $heading = (string) (self::course_setting($course_id, 'purchase_heading') ?? BHC_Words::get('sales.purchase_heading', ['course' => $title]));
-        $price = (string) (self::course_setting($course_id, 'purchase_price') ?? '');
+        $price = self::price_text($course_id);
         $text = (string) (self::course_setting($course_id, 'purchase_text') ?? '');
         $checkout = self::checkout_url($course_id);
-        $paypal = (string) (self::course_setting($course_id, 'paypal_url') ?? '');
+        // WHY: a PayPal payment link makes no order, so it can't open the course; once the course
+        // has a product, PayPal is paid for at checkout (WooCommerce's PayPal plugin) instead.
+        $paypal = self::for_sale($course_id) ? '' : (string) (self::course_setting($course_id, 'paypal_url') ?? '');
+        $sells = self::for_sale($course_id) || $paypal !== '' || (string) self::course_setting($course_id, 'checkout_url') !== '';
         $art = self::image_html((int) self::course_setting($course_id, 'purchase_image'), $course_id);
         $cart_img = self::image_html((int) (self::course_setting($course_id, 'cart_image') ?: self::course_setting($course_id, 'purchase_image')), $course_id, 'medium');
         $dialog_id = 'bhc-cart-' . $course_id;
@@ -324,6 +357,11 @@ class BHC_Sales_Page {
         $out .= '<h3 class="bhc-sales-purchase-heading">' . esc_html($heading) . '</h3>';
         $out .= '<p class="bhc-sales-price"' . ($price === '' ? ' hidden' : '') . '>' . esc_html($price) . '</p>';
         $out .= '<div class="bhc-sales-purchase-text">' . wpautop(wp_kses_post($text)) . '</div>';
+        if (!$sells) {
+            // Free or supporter-only: nothing to pay for here, so just the way in.
+            $out .= '<div class="bhc-sales-purchase-actions"><a class="bhc-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('landing.go_to_course') . '</a></div>';
+            return $out . '</div></div>';
+        }
         $out .= '<div class="bhc-sales-purchase-actions">';
         $out .= '<button type="button" class="bhc-btn bhc-sales-cart-btn" data-bhc-cart-open="' . esc_attr($dialog_id) . '">' . BHC_Words::e('sales.add_to_cart') . '</button>';
         $out .= '<a class="bhc-sales-paypal" href="' . esc_url($paypal !== '' ? $paypal : $checkout) . '"' . ($paypal !== '' ? ' data-bhc-paypal' : '') . '>' . BHC_Words::html('sales.paypal', ['paypal' => '<strong>PayPal</strong>']) . '</a>';
@@ -333,16 +371,12 @@ class BHC_Sales_Page {
         $out .= '</div></div>';
 
         // The cart panel: a <dialog>, so Esc, focus and the dimmed backdrop come from the browser.
-        // data-bhc-price: the price as typed; sales.ts multiplies it by the quantity.
-        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title" data-bhc-price="' . esc_attr($price) . '">';
+        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title">';
         $out .= '<div class="bhc-cart-head"><h2 id="' . esc_attr($dialog_id) . '-title">' . BHC_Words::e('cart.title') . '</h2>'
             . '<button type="button" class="bhc-cart-close" data-bhc-cart-close aria-label="' . esc_attr(BHC_Words::get('cart.close')) . '">&times;</button></div>';
         $out .= '<div class="bhc-cart-item"><div class="bhc-cart-thumb">' . $cart_img . '</div>'
             . '<div class="bhc-cart-name"><strong>' . esc_html($title) . '</strong>'
-            . '<div class="bhc-cart-qty" role="group" aria-label="' . esc_attr(BHC_Words::get('cart.qty')) . '">'
-            . '<button type="button" data-bhc-qty="-1" aria-label="' . esc_attr(BHC_Words::get('cart.decrease')) . '" disabled>&minus;</button>'
-            . '<output data-bhc-qty-value aria-live="polite">1</output>'
-            . '<button type="button" data-bhc-qty="1" aria-label="' . esc_attr(BHC_Words::get('cart.increase')) . '">+</button></div></div>'
+            . '</div>'
             . '<span class="bhc-cart-price" data-bhc-cart-price>' . esc_html($price) . '</span></div>';
         $out .= '<div class="bhc-cart-total"><span>' . BHC_Words::e('cart.estimated_total') . '</span><strong data-bhc-cart-price>' . esc_html($price) . '</strong></div>';
         $out .= '<p class="bhc-cart-note">' . BHC_Words::e('cart.note') . '</p>';
@@ -413,10 +447,10 @@ class BHC_Sales_Page {
         return ($page ? (string) get_permalink($page) : home_url('/courses/')) . '#' . self::anchor($course_id);
     }
 
-    /** Until the course has a WooCommerce product, Buy Now goes where the Customizer says (or the course page). */
+    /** Buy Now: the Customizer link if set, else checkout with the course in the cart (the course page if it isn't sold). */
     private static function buy_url(int $course_id): string {
         $url = (string) self::course_setting($course_id, 'buy_url');
-        return $url !== '' ? $url : (string) get_permalink($course_id);
+        return $url !== '' ? $url : self::checkout_url($course_id);
     }
 
     private static function description(int $course_id): string {

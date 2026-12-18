@@ -18,7 +18,10 @@ class OUS_MarketingConsent {
         add_action('user_register', [self::class, 'apply_pending'], 1);
     }
 
-    /** EU + EEA + UK country codes; filterable via bh_marketing_consent_countries. @return string[] */
+    /**
+     * EU + EEA + UK country codes; filterable via bh_marketing_consent_countries.
+     * @return string[]
+     */
     public static function consent_countries(): array {
         $eu = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
         $more = ['IS', 'LI', 'NO', 'GB'];

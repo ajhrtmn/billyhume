@@ -63,7 +63,10 @@ class BHM_Gifts {
 
     /* ---------- the "Give as a gift" form ---------- */
 
-    /** @param mixed $html */
+    /**
+     * @param mixed $html
+     * @param mixed $product_id
+     */
     public static function gift_form_filter($html, $product_id): string {
         $form = self::render_gift_form((int) $product_id);
         return $form !== '' ? $form : (string) $html;

@@ -33,7 +33,7 @@ class BHC_Text_Transfer {
     }
 
     /**
-     * @param array<string, array<string, mixed>> $sources
+     * @param mixed $sources
      * @return array<string, array<string, mixed>>
      */
     public static function transfer_source($sources): array {
@@ -68,7 +68,7 @@ class BHC_Text_Transfer {
 
     /**
      * @param array<string, mixed> $data
-     * @return array{backup: array<string, mixed>, notes: string[]}
+     * @return array{backup: array<int, array<string, mixed>>, notes: string[]}
      */
     public static function import(array $data): array {
         $site = untrailingslashit(home_url());

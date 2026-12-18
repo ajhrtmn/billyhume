@@ -66,8 +66,6 @@ interface BhcSalesValue { bind(cb: (value: string) => void): void; }
                     p.hidden = text.trim() === '';
                 }
                 box()?.querySelectorAll('[data-bhc-cart-price]').forEach(function (el) { el.textContent = text; });
-                const cart = box()?.querySelector<HTMLElement>('dialog.bhc-cart');
-                if (cart) cart.dataset.bhcPrice = text;
             });
         });
 

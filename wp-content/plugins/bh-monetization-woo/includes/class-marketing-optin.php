@@ -59,7 +59,10 @@ class BHM_MarketingOptin {
         else OUS_MarketingConsent::expect($yes);
     }
 
-    /** Covers accounts created after payment (guest buyers) and orders made outside the block checkout. @param mixed $order_id */
+    /**
+     * Covers accounts created after payment (guest buyers) and orders made outside the block checkout.
+     * @param mixed $order_id
+     */
     public static function from_completed_order($order_id): void {
         $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
         if (!$order instanceof \WC_Order) return;

@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.29.9 - Code tidy: type notes in Copy settings between sites and the EU news opt-in (no change in behavior).
+
 3.29.8 - Copy settings between sites: the Design Suite site logo now travels with its picture (it went as a bare number and pointed at the wrong picture or nothing). Pictures that text points at by address, such as one inside a course description, are included in the file and written to the same place on the other site. Sources can swap post numbers for names on the way out and back (export_map / import_map).
 
 3.29.7 - Search tags: when Rank Math is on, pages it already describes (like a course's own page) no longer get a second description, canonical and social-share tags from BH_SEO; the Course/Event/Person schema is still added. Contest and profile pages are unchanged.

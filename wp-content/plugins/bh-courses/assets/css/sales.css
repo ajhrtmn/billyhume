@@ -503,41 +503,6 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
     display: grid;
     gap: 2px;
 }
-/* Quantity stepper: − 1 + */
-.bhc-cart-qty {
-    display: inline-flex;
-    align-items: center;
-    width: max-content;
-    margin-top: 4px;
-    border: 1px solid var(--bh-border, #332640);
-    border-radius: 999px;
-}
-.bhc-cart-qty button {
-    width: 30px;
-    height: 28px;
-    border: 0;
-    background: none;
-    color: var(--bh-text, #f3eef7);
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-}
-.bhc-cart-qty button:hover:not(:disabled) { color: var(--bh-accent, #5d986b); }
-.bhc-cart-qty button:disabled {
-    color: var(--bh-text-dim, #b5a5c5);
-    opacity: .5;
-    cursor: default;
-}
-.bhc-cart-qty button:focus-visible {
-    outline: 2px solid var(--bh-accent, #5d986b);
-    outline-offset: -2px;
-    border-radius: 999px;
-}
-.bhc-cart-qty output {
-    min-width: 24px;
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-}
 .bhc-cart-price { font-weight: 600; }
 .bhc-cart-total {
     display: flex;

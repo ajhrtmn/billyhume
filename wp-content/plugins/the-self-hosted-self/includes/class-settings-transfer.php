@@ -18,7 +18,7 @@ class OUS_Settings_Transfer {
     }
 
     /**
-     * @param array<string, array<string, mixed>> $sources
+     * @param mixed $sources
      * @return array<string, array<string, mixed>>
      */
     public static function core_sources($sources): array {
@@ -158,7 +158,7 @@ class OUS_Settings_Transfer {
                 'post_title'     => sanitize_text_field((string) ($img['title'] ?? pathinfo($name, PATHINFO_FILENAME))),
                 'post_status'    => 'inherit',
             ], $upload['file']);
-            if (!$id || is_wp_error($id)) continue;
+            if (!$id) continue;
             wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $upload['file']));
             $map[(int) $old_id] = (int) $id;
         }

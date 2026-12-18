@@ -186,8 +186,8 @@ class BHM_Referrals {
         $coupon->set_individual_use(false);
         $coupon->set_date_expires(strtotime('+' . self::REWARD_MONTHS . ' months'));
         $coupon->set_description('Referral reward for order #' . $order_id);
-        $coupon->update_meta_data(self::REWARD_OWNER_META, $user_id);
-        $coupon->update_meta_data('_bhm_referral_order_id', $order_id);
+        $coupon->update_meta_data(self::REWARD_OWNER_META, (string) $user_id);
+        $coupon->update_meta_data('_bhm_referral_order_id', (string) $order_id);
         $coupon->save();
         return $coupon->get_id() ? $coupon : null;
     }

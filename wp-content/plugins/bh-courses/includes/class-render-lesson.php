@@ -247,7 +247,8 @@ class BHC_Render_Lesson {
         return $rows ? '<ul class="bhc-file-list" data-bhc-video-downloads>' . $rows . '</ul>' : '';
     }
 
-    private static function render_step(int $lesson_id, int $index, $step, bool $is_done): string {
+    /** @param array<string, mixed> $step */
+    private static function render_step(int $lesson_id, int $index, array $step, bool $is_done): string {
         ob_start();
         if ($step['type'] === 'text') {
             echo '<div class="bhc-step-text">' . wp_kses_post($step['content']) . '</div>';

@@ -247,6 +247,29 @@ class BHC_TestSuite {
 
         $rows = array_merge($rows, self::run_words_tests());
 
+        /* ---------- Lesson steps as students take them, and videos with no watch threshold ---------- */
+        $lid = wp_insert_post(['post_type' => 'bh_lesson', 'post_status' => 'draft', 'post_title' => 'Steps test'], true);
+        $uid = wp_insert_user(['user_login' => 'bhc_steps_test_' . wp_rand(), 'user_pass' => wp_generate_password(), 'user_email' => 'bhc-steps-' . wp_rand() . '@example.invalid']);
+        if (!is_wp_error($lid) && !is_wp_error($uid)) {
+            update_post_meta($lid, '_bhc_steps', [
+                ['type' => 'video', 'source' => 'bunny_stream'], ['type' => 'resource', 'attachment_id' => 1, 'label' => 'Notes'],
+                ['type' => 'video', 'source' => 'bunny_stream', 'watch_threshold' => 50], ['type' => 'text'],
+            ]);
+            $steps = BHC_Steps::for_students($lid);
+            $rows[] = OUS_TestRunner::assert_same(['video', 'video', 'text'], array_column($steps, 'type'), 'A Resource right after a video shows under it, not as a step of its own');
+            $rows[] = OUS_TestRunner::assert_same(1, count($steps[0]['downloads'] ?? []), 'The folded Resource is kept as that video\'s download');
+            $rows[] = OUS_TestRunner::assert_same(3, BHC_Steps::count($lid), 'Step count uses the students\' numbering');
+            $rows[] = OUS_TestRunner::assert_same(false, BHC_Progress::update_watch_progress((int) $uid, (int) $lid, 0, 94), 'A video with no threshold is not done at 94%');
+            $rows[] = OUS_TestRunner::assert_same(true, BHC_Progress::update_watch_progress((int) $uid, (int) $lid, 0, 95), 'A video with no threshold ticks itself off at 95%');
+            $rows[] = OUS_TestRunner::assert_same(true, BHC_Progress::update_watch_progress((int) $uid, (int) $lid, 1, 50), 'A video with its own threshold still uses it');
+            BHC_Progress::update_watch_progress((int) $uid, (int) $lid, 0, 40); // rewinding never lowers it
+            $rows[] = OUS_TestRunner::assert_same(73, BHC_Progress::lesson_watched_percent((int) $uid, (int) $lid), 'Sidebar watch bar: furthest point per video, averaged (95 and 50)');
+            global $wpdb;
+            $wpdb->delete(BHC_Tables::progress(), ['user_id' => (int) $uid]);
+        }
+        if (!is_wp_error($lid)) wp_delete_post($lid, true);
+        if (!is_wp_error($uid)) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user((int) $uid); }
+
         /* ---------- Copy settings between sites: Sales Page boxes travel by course address ---------- */
         if (class_exists('BHC_Sales_Page')) {
             $cid = wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'draft', 'post_title' => 'Transfer map test', 'post_name' => 'bhc-transfer-map-test'], true);

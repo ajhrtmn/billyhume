@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.34.0 - Sales Page buying works: Buy Now, Check Out, Pay with PayPal and More payment options now go to checkout with the course already in the cart (they landed on an empty cart). The price shows the course's real price unless one is typed in Customize. Free and supporter-only courses show "Go to the course" instead of a cart. The cart panel's quantity buttons are gone (a course is one per account). A PayPal payment link is used only while a course has no price, since it makes no order and can't open the course. 7 new tests for videos ticking themselves off at 95% and Resource steps shown under videos.
+
 0.33.3 - Copy settings between sites: Sales Page course boxes (contents, description, purchase text, testimonials, pictures) are filed by course web address instead of this site's course number, so they land on the right course on another site. A box for a missing course, or from an older file, is skipped with a note. 4 new tests.
 
 0.33.2 - Test fix: the words.php key check no longer flags the start of a numbered key (sales.faq1_q, sales.feature1_title) as missing. No change on the site.

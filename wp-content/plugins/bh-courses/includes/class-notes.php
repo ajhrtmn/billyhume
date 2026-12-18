@@ -100,7 +100,7 @@ class BHC_Notes {
     /* ---------------- Account page: all my notes ---------------- */
 
     /**
-     * @param array<int, array<string, mixed>> $panels
+     * @param mixed $panels
      * @return array<int, array<string, mixed>>
      */
     public static function register_panel($panels): array {
