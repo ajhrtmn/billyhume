@@ -267,6 +267,26 @@ class OUS_Settings_Transfer {
     }
 
     /**
+     * For Match a Local export: picture ids at the dot paths, and swapping them for this site's.
+     * @param array<mixed> $value
+     * @param string[] $paths
+     * @return int[]
+     */
+    public static function image_ids_at(array $value, array $paths): array {
+        return self::image_ids($value, $paths);
+    }
+
+    /**
+     * @param array<mixed> $value
+     * @param string[] $paths
+     * @param array<int, int> $map
+     * @return array<mixed>
+     */
+    public static function remap_image_ids(array $value, array $paths, array $map): array {
+        return self::remap_images($value, $paths, $map);
+    }
+
+    /**
      * Every value at the given dot paths (* = any key).
      * @param array<mixed> $value
      * @param string[] $paths

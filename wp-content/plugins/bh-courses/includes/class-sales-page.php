@@ -57,12 +57,14 @@ class BHC_Sales_Page {
 
     /**
      * @param array<string, mixed> $value
+     * @param (callable(int): string)|null $name_of course id => address name; Match a Local export
+     *        passes one that reads the other site's courses.
      * @return array<string, mixed>
      */
-    public static function transfer_export_map(array $value): array {
+    public static function transfer_export_map(array $value, ?callable $name_of = null): array {
         $by_name = [];
         foreach ((array) ($value['courses'] ?? []) as $id => $box) {
-            $name = (string) get_post_field('post_name', (int) $id);
+            $name = $name_of ? (string) $name_of((int) $id) : (string) get_post_field('post_name', (int) $id);
             if ($name !== '') $by_name[$name] = $box;
         }
         $value['courses'] = $by_name;

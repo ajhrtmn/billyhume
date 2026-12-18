@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.30.0 - New: Debug Tools → Match a Local export. Upload the zip from the Local app's Export, see which design settings, Etch styles, components, templates and pages differ, tick the ones to bring over, apply, and Undo if needed. Accounts, orders and progress are never read from the zip, and the zip is deleted afterwards.
+
 3.29.10 - Bottom bar links can carry a key, so a page can update them in place (courses use it to keep the "Continue" percent current).
 
 3.29.9 - Code tidy: type notes in Copy settings between sites and the EU news opt-in (no change in behavior).

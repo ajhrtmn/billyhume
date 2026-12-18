@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.35.3 - Sales page settings brought over from a Local export find each course by its name, so links to the right course survive the move.
+
 0.35.2 - Test fix: running the tests no longer marks the one-time "typed price becomes the course price" step as done, which left a course without its price if the tests ran first. No change on the site.
 
 0.35.1 - Updating keeps a course on sale: a price typed in the Sales Page box in Customize (e.g. "$100.00") becomes the course's own price, once, when the course has none, and its store product is made. Checked on a copy of Billy's site. 2 new tests.

@@ -94,7 +94,81 @@ class OUS_CoreTestSuite {
             $rows = array_merge($rows, self::run_mail_tests());
             $rows = array_merge($rows, self::run_marketing_consent_tests());
         }
+        if (class_exists('OUS_Site_Import')) $rows = array_merge($rows, self::run_site_import_tests());
 
+        return $rows;
+    }
+
+    /**
+     * Match a Local export: reading a mysqldump without running it, swapping addresses and ids,
+     * and a bring-over plus Undo on a throwaway page.
+     *
+     * @return array<int, mixed>
+     */
+    private static function run_site_import_tests(): array {
+        $rows = [];
+        $line = "INSERT INTO `t` VALUES (7,'it''s \\'quoted\\', (with) parens\\nand a;semicolon',NULL,'\\\\'),(8,'',0,'x');\n";
+        $rows[] = OUS_TestRunner::assert_same(
+            [['7', "it's 'quoted', (with) parens\nand a;semicolon", null, '\\'], ['8', '', '0', 'x']],
+            OUS_Site_Import::parse_values($line, (int) strpos($line, ' VALUES ') + 8),
+            'Local export: dump rows are read exactly (quotes, escapes, NULL, two rows on one line)'
+        );
+
+        $dump = "CREATE TABLE `wp_bhfoo_options` (\n  `option_name` varchar(191),\n  `option_value` longtext\n) ENGINE=InnoDB;\n"
+            . "INSERT INTO `wp_bhfoo_options` VALUES ('etch_styles','decoy');\n"
+            . "CREATE TABLE `wp_options` (\n  `option_id` bigint,\n  `option_name` varchar(191),\n  `option_value` longtext,\n  `autoload` varchar(20)\n) ENGINE=InnoDB;\n"
+            . "INSERT INTO `wp_options` VALUES (1,'siteurl','http://old.local','yes'),(2,'admin_email','me@example.com','yes'),(3,'etch_styles','a:1:{s:1:\"x\";s:1:\"y\";}','no');\n"
+            . "CREATE TABLE `wp_postmeta` (\n  `meta_id` bigint,\n  `post_id` bigint,\n  `meta_key` varchar(255),\n  `meta_value` longtext\n) ENGINE=InnoDB;\n"
+            . "INSERT INTO `wp_postmeta` VALUES (1,10,'_wp_page_template','wide'),(2,10,'_edit_lock','1:1'),(3,30,'_wp_attached_file','2026/01/a.webp');\n"
+            . "CREATE TABLE `wp_posts` (\n  `ID` bigint,\n  `post_name` varchar(200),\n  `post_title` text,\n  `post_content` longtext,\n  `post_excerpt` text,\n  `post_status` varchar(20),\n  `post_type` varchar(20)\n) ENGINE=InnoDB;\n"
+            . "INSERT INTO `wp_posts` VALUES (10,'home','Home','<p>Hi</p>','','publish','page'),(11,'home-rev','Home','old','','inherit','revision'),(12,'secret','Order','x','','wc-completed','shop_order'),(30,'a','a','','','inherit','attachment');\n"
+            . "CREATE TABLE `wp_users` (\n  `ID` bigint,\n  `user_pass` varchar(255)\n) ENGINE=InnoDB;\nINSERT INTO `wp_users` VALUES (1,'hash');\n";
+        $fh = fopen('php://memory', 'r+');
+        fwrite($fh, $dump);
+        rewind($fh);
+        $parsed = OUS_Site_Import::parse_dump($fh, ['siteurl', 'etch_styles'], ['page', 'attachment'], ['_wp_page_template', '_wp_attached_file']);
+        fclose($fh);
+        ksort($parsed['options']);
+        $rows[] = OUS_TestRunner::assert_same(
+            ['wp_', ['etch_styles' => 'a:1:{s:1:"x";s:1:"y";}', 'siteurl' => 'http://old.local'], [10], ['_wp_page_template' => 'wide'], [30 => '2026/01/a.webp']],
+            [$parsed['prefix'], $parsed['options'], array_keys($parsed['posts']), $parsed['posts'][10]['meta'] ?? null, $parsed['files']],
+            'Local export: only wanted settings, pages and picture paths are read (no orders, accounts, revisions or other tables)'
+        );
+
+        $swapped = OUS_Site_Import::swap_urls(['a' => 'see http://old.local/x and https://old.local/y', 'b' => ['c' => '"http:\/\/old.local\/z"']], 'http://old.local/', 'https://new.site');
+        $rows[] = OUS_TestRunner::assert_same(['a' => 'see https://new.site/x and https://new.site/y', 'b' => ['c' => '"https:\/\/new.site\/z"']], $swapped, 'Local export: the other site\'s address becomes this one, also inside saved lists and escaped JSON');
+
+        $markup = '<!-- wp:etch/component {"ref":5} /--><img class="wp-image-7"> {"mediaId":"7"} {"mediaId":9} <!-- wp:image {"id":7} -->';
+        $rows[] = OUS_TestRunner::assert_same(
+            '<!-- wp:etch/component {"ref":50} /--><img class="wp-image-70"> {"mediaId":"70"} {"mediaId":9} <!-- wp:image {"id":70} -->',
+            OUS_Site_Import::remap_ids($markup, [5 => 50], [7 => 70]),
+            'Local export: component and picture ids become this site\'s (unknown ones are left alone)'
+        );
+
+        // Bring-over and Undo on a throwaway page; the real job and Undo are put back afterwards.
+        $saved_job = get_option(OUS_Site_Import::JOB, null);
+        $saved_backup = get_option(OUS_Site_Import::BACKUP, null);
+        $slug = 'bh-import-test-' . wp_generate_password(6, false, false);
+        $token = 'test' . bin2hex(random_bytes(8));
+        $dir = wp_get_upload_dir()['basedir'] . '/' . OUS_Site_Import::DIR . '/' . $token;
+        wp_mkdir_p($dir);
+        file_put_contents($dir . '/contents.dat', serialize(['prefix' => 'wp_', 'root' => '', 'files' => [], 'options' => ['home' => 'http://old.local'],
+            'posts' => [900001 => ['type' => 'page', 'name' => $slug, 'title' => 'Import test', 'content' => '<a href="http://old.local/x">x</a>', 'excerpt' => '', 'status' => 'draft', 'meta' => ['_wp_page_template' => 'wide']]]]));
+        update_option(OUS_Site_Import::JOB, ['token' => $token, 'name' => 'test.zip', 'size' => 1, 'created' => time(), 'status' => 'ready'], false);
+        OUS_Site_Import::apply(['post:page:' . $slug]);
+        global $wpdb;
+        $find = fn() => (int) $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_name = %s", $slug));
+        $page = get_post($find());
+        $rows[] = OUS_TestRunner::assert_same(
+            ['<a href="' . home_url() . '/x">x</a>', 'wide', false],
+            [$page ? $page->post_content : null, $page ? get_post_meta($page->ID, '_wp_page_template', true) : null, is_dir($dir)],
+            'Local export: a ticked page is brought over with this site\'s address, and the uploaded files are deleted afterwards'
+        );
+        OUS_Site_Import::undo();
+        $rows[] = OUS_TestRunner::assert_same(0, $find(), 'Local export: Undo removes a page the zip added');
+        if ($page) wp_delete_post($page->ID, true);
+        if ($saved_job !== null) update_option(OUS_Site_Import::JOB, $saved_job, false);
+        if ($saved_backup !== null) update_option(OUS_Site_Import::BACKUP, $saved_backup, false);
         return $rows;
     }
 
