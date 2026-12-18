@@ -11,6 +11,8 @@ class BHM_Entitlements {
         // A refunded/cancelled order (incl. chargebacks) takes back what it granted.
         add_action('woocommerce_order_status_refunded', [self::class, 'on_order_reversed']);
         add_action('woocommerce_order_status_cancelled', [self::class, 'on_order_reversed']);
+        // A dispute or PayPal reversal puts a paid order on hold; winning it completes the order again.
+        add_action('woocommerce_order_status_changed', [self::class, 'on_order_status_changed'], 10, 3);
         $has_subs = BH_Commerce::has_subscriptions();
         if ($has_subs) {
             add_action('woocommerce_subscription_status_active', [self::class, 'on_subscription_active']);
@@ -84,6 +86,33 @@ class BHM_Entitlements {
                 }
                 // Swallowed: never fatal mid-way through WooCommerce's order-completion flow.
             }
+        }
+    }
+
+    /**
+     * Paid -> on hold (a chargeback, dispute or reversal): pause the buyer's own access. Completing
+     * the order again (dispute won) grants it back; cancelling (lost) removes it for good.
+     * WHY buyer only: a friend's claimed gift is not re-granted on completion, so it waits for the outcome.
+     * @param mixed $order_id
+     * @param mixed $from
+     * @param mixed $to
+     */
+    public static function on_order_status_changed($order_id, $from, $to): void {
+        if ($to !== 'on-hold' || !in_array($from, ['completed', 'processing'], true)) return;
+        try {
+            global $wpdb;
+            $order = wc_get_order((int) $order_id);
+            $buyer = $order ? (int) $order->get_customer_id() : 0;
+            if (!$buyer) return;
+            $t = BHM_Tables::entitlements();
+            $paused = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE wc_order_id = %d AND user_id = %d", (int) $order_id, $buyer), ARRAY_A);
+            $wpdb->delete($t, ['wc_order_id' => (int) $order_id, 'user_id' => $buyer]);
+            foreach ($paused as $row) {
+                do_action('bhm_entitlement_revoked', (int) $row['user_id'], $row['type'], $row['scope'], (int) $row['object_id'], 'order_on_hold');
+            }
+            if ($paused) $order->add_order_note(BHM_Words::get('admin.entitlements.access_paused_on_hold'));
+        } catch (\Throwable $e) {
+            if (class_exists('OUS_DebugLog')) OUS_DebugLog::log('error', 'Pausing access for order #' . $order_id . ' failed: ' . $e->getMessage(), ['order_id' => $order_id], 'BH Monetization');
         }
     }
 

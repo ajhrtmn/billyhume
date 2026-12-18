@@ -112,6 +112,10 @@ return [
      * original, like <code> or &rarr; (an arrow); leave those as they are.
      * ================================================================= */
 
+    /* ---------- admin (includes/class-payment-safety.php) ---------- */
+    'admin.payment_safety.test_mode_title' => 'Payments are in test mode on the live site.',
+    'admin.payment_safety.test_mode_text'  => '{names}: buyers are not really charged, and anyone could fake a payment to unlock a course. Switch it to live in its settings before selling.',
+
     /* ---------- admin (includes/class-admin.php) ---------- */
     'admin.admin.monetization_settings'                    => 'Monetization Settings',
     'admin.admin.woocommerce_isn_t_installed_yet'          => 'WooCommerce isn\'t installed yet.',
@@ -168,6 +172,7 @@ return [
     'admin.downloads.video' => '— Video',
 
     /* ---------- entitlements (includes/class-entitlements.php) ---------- */
+    'admin.entitlements.access_paused_on_hold' => 'Payment disputed or reversed: the buyer\'s course access is paused. Completing the order gives it back; cancelling removes it.',
     'admin.entitlements.refund_adjusted_account'                  => 'A refund adjusted your account',
     'admin.entitlements.order'                                    => 'Order #',
     'admin.entitlements.was_refunded_cancelled_any_access'        => 'was refunded or cancelled, and any access or wallet credit it granted has been reversed accordingly.',

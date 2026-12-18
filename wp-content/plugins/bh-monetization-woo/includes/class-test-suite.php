@@ -27,6 +27,46 @@ class BHM_TestSuite {
         }
         $rows = [];
 
+        /* ---------- payment safety ---------- */
+        if (class_exists('BHM_PaymentSafety')) {
+            $sandbox = new class { public function get_environment(): string { return 'sandbox'; } };
+            $live = new class { /** @var array<string, string> */ public array $settings = ['testmode' => 'no']; public function get_environment(): string { return 'production'; } };
+            $wc_test = new class { /** @var array<string, string> */ public array $settings = ['testmode' => 'yes']; };
+            $rows[] = OUS_TestRunner::assert_same([true, false, true], [BHM_PaymentSafety::is_test_mode($sandbox), BHM_PaymentSafety::is_test_mode($live), BHM_PaymentSafety::is_test_mode($wc_test)], 'Payments: test mode is spotted (PayPal sandbox, WooCommerce test mode); live is not');
+            if (function_exists('wc_create_order')) {
+                $digital = new \WC_Product_Simple(); $digital->set_name('Payment test download'); $digital->set_regular_price('5'); $digital->set_virtual(true); $digital->save();
+                $shirt = new \WC_Product_Simple(); $shirt->set_name('Payment test shirt'); $shirt->set_regular_price('5'); $shirt->save();
+                $order = wc_create_order(); $order->add_product($digital, 1); $order->save();
+                $rows[] = OUS_TestRunner::assert_same('completed', BHM_PaymentSafety::complete_digital_orders('processing', $order->get_id(), $order), 'Payments: a paid order with nothing to ship completes at once (the course opens)');
+                $order->add_product($shirt, 1); $order->save();
+                $rows[] = OUS_TestRunner::assert_same('processing', BHM_PaymentSafety::complete_digital_orders('processing', $order->get_id(), wc_get_order($order->get_id())), 'Payments: an order with something to ship waits for Billy');
+                $order->delete(true); $digital->delete(true); $shirt->delete(true);
+            }
+            // Chargeback / dispute: paid -> on hold pauses access; won (completed) restores it; lost (cancelled) ends it.
+            if (function_exists('wc_create_order')) {
+                global $wpdb;
+                $et = BHM_Tables::entitlements();
+                $obj = (int) wp_insert_post(['post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Dispute test item']);
+                $buyer = (int) wp_insert_user(['user_login' => 'bhm_dispute_test_' . wp_generate_password(6, false), 'user_pass' => wp_generate_password(24), 'user_email' => 'bhm-dispute-' . wp_generate_password(6, false) . '@example.com']);
+                $prod = new \WC_Product_Simple(); $prod->set_name('Dispute test product'); $prod->set_regular_price('10'); $prod->set_virtual(true); $prod->set_downloadable(true); $prod->save();
+                update_post_meta($prod->get_id(), '_bhm_purchase_object_id', $obj);
+                update_post_meta($prod->get_id(), '_bhm_purchase_object_type', 'bh_course');
+                $ord = wc_create_order(['customer_id' => $buyer]); $ord->add_product($prod, 1); $ord->calculate_totals(); $ord->save(); $oid = $ord->get_id();
+                $rows_now = fn() => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $et WHERE wc_order_id = %d AND user_id = %d", $oid, $buyer));
+                $ord->payment_complete('TEST-PAID');
+                $seen = [$rows_now()];
+                wc_get_order($oid)->update_status('on-hold'); $seen[] = $rows_now();
+                wc_get_order($oid)->payment_complete('TEST-PAID'); $seen[] = $rows_now();
+                wc_get_order($oid)->update_status('on-hold'); wc_get_order($oid)->update_status('cancelled'); $seen[] = $rows_now();
+                $rows[] = OUS_TestRunner::assert_same([1, 0, 1, 0], $seen, 'Payments: a disputed or reversed payment pauses access, winning restores it, losing ends it');
+                $wpdb->delete($et, ['wc_order_id' => $oid]);
+                wc_get_order($oid)->delete(true); $prod->delete(true); wp_delete_post($obj, true);
+                require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user($buyer);
+            }
+            $test_mode = BHM_PaymentSafety::test_mode_gateways();
+            $rows[] = OUS_TestRunner::assert_true(wp_get_environment_type() !== 'production' || !$test_mode, 'Payments: no payment method is in test mode on the live site' . ($test_mode ? ' (in test mode: ' . implode(', ', $test_mode) . ')' : ''));
+        }
+
         /* ---------- calculate_downgrade_credit_cents() ---------- */
 
         $rows[] = OUS_TestRunner::assert_same(
