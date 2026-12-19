@@ -64,6 +64,12 @@ class BHM_PaymentSafety {
         foreach (['testmode', 'test_mode', 'sandbox'] as $key) {
             if (($settings[$key] ?? '') === 'yes') return true;
         }
+        // WHY: WooCommerce PayPal Payments (gateway ids "ppcp-...") keeps this outside the gateway, in
+        // its own option. sandbox_merchant is the connected account; use_sandbox is only a form switch.
+        if (strpos((string) ($gateway->id ?? ''), 'ppcp-') === 0) {
+            $paypal = get_option('woocommerce-ppcp-data-common', []);
+            return is_array($paypal) && !empty($paypal['sandbox_merchant']);
+        }
         return false;
     }
 

@@ -33,6 +33,16 @@ class BHM_TestSuite {
             $live = new class { /** @var array<string, string> */ public array $settings = ['testmode' => 'no']; public function get_environment(): string { return 'production'; } };
             $wc_test = new class { /** @var array<string, string> */ public array $settings = ['testmode' => 'yes']; };
             $rows[] = OUS_TestRunner::assert_same([true, false, true], [BHM_PaymentSafety::is_test_mode($sandbox), BHM_PaymentSafety::is_test_mode($live), BHM_PaymentSafety::is_test_mode($wc_test)], 'Payments: test mode is spotted (PayPal sandbox, WooCommerce test mode); live is not');
+            // WooCommerce PayPal Payments: read from its own option, faked here so the real one isn't touched.
+            $ppcp = new class { public string $id = 'ppcp-gateway'; /** @var array<string, string> */ public array $settings = []; };
+            $seen = [];
+            foreach ([['sandbox_merchant' => true], ['sandbox_merchant' => false, 'use_sandbox' => true], []] as $saved) {
+                $fake = fn() => $saved;
+                add_filter('pre_option_woocommerce-ppcp-data-common', $fake);
+                $seen[] = BHM_PaymentSafety::is_test_mode($ppcp);
+                remove_filter('pre_option_woocommerce-ppcp-data-common', $fake);
+            }
+            $rows[] = OUS_TestRunner::assert_same([true, false, false], $seen, 'Payments: WooCommerce PayPal Payments connected to a sandbox account is spotted; a live account or none is not');
             if (function_exists('wc_create_order')) {
                 $digital = new \WC_Product_Simple(); $digital->set_name('Payment test download'); $digital->set_regular_price('5'); $digital->set_virtual(true); $digital->save();
                 $shirt = new \WC_Product_Simple(); $shirt->set_name('Payment test shirt'); $shirt->set_regular_price('5'); $shirt->save();

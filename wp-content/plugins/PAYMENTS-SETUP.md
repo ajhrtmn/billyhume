@@ -1,20 +1,21 @@
 # Taking payments: setting up PayPal
 
-A step-by-step guide for Billy. It takes about 20 minutes. Do it on the **live site** (billyhume.net) in wp-admin.
+A step-by-step guide for Billy. It takes about 20 minutes. Do it on the **live site** (billyhume.net) in wp-admin, never on the copy on your computer.
 
-Card payments through Stripe are not set up yet. This guide covers PayPal only.
+The plugin is **WooCommerce PayPal Payments** (free, made by WooCommerce). Bluehost's **Payments & Shipping** plugin stays **off**: with both on, buyers could see two PayPal buttons.
 
 ## What you'll have at the end
 
-- A yellow **PayPal** button at checkout. Buyers can pay from their PayPal balance, or with a card through PayPal, without an account.
+- A **PayPal** button at checkout. Buyers can pay from their PayPal balance or with a card.
 - Money lands in **your PayPal business account**. Move it to your bank from PayPal.
 - When someone pays, their order completes and the course opens **right away**, with nothing for you to approve.
 
 ## Before you start
 
+- [ ] Sarah, AJ and you have agreed on the day.
 - [ ] You can log in to wp-admin on billyhume.net as an administrator.
-- [ ] You have a **PayPal Business** account. A personal account works too: PayPal offers to upgrade it for free during step 2.
-- [ ] Your PayPal email address is confirmed. PayPal refuses to connect an account with an unconfirmed email.
+- [ ] You have a **PayPal Business** account, its email address is confirmed, and your bank is linked.
+- [ ] There's a fresh backup of the live site.
 
 ## Step 1: Get the latest site update
 
@@ -22,69 +23,78 @@ Card payments through Stripe are not set up yet. This guide covers PayPal only.
 2. Click **Check now**, then **Update now**.
 3. Purge the page cache: in the black bar at the top, **Caching → Purge All**.
 
-## Step 2: Connect PayPal
+## Step 2: Install the PayPal plugin
 
-1. In the left menu, click **Payments**. You'll see a list of payment providers.
-2. Next to **PayPal** (marked *Active*), click **Manage**.
-3. Under **Environment**, choose **Live**. Never choose *Sandbox* on the real site: in Sandbox mode nobody is really charged, and anyone could fake a payment to unlock a course.
-4. Click **Save Options**.
-5. Click **Connect with PayPal**. A PayPal window opens. If nothing appears, allow pop-ups for billyhume.net in your browser.
-6. Sign in with **your PayPal business account** and agree to connect it. The window closes on its own.
-7. The page should now say **Onboarding status: Active**.
+1. Go to **Plugins**. If **Payments & Shipping** is active, check with Sarah or AJ, then click **Deactivate**. Don't delete it.
+2. Go to **Plugins → Add New** and search for **WooCommerce PayPal Payments**. Other plugins have similar names, so check the name exactly.
+3. Click **Install Now**, then **Activate**.
 
-### Settings on the same page
+## Step 3: Connect PayPal
 
-| Setting | Choose | Why |
-|---|---|---|
-| **Enable PayPal Payments** | On | Shows PayPal at checkout. |
-| **Payment action** | **Sale** | Takes the money straight away so the course opens. *Authorize and capture* puts every order on hold until you finish it by hand. |
-| **Invoice prefix** | `BH-` (optional) | Only matters if this PayPal account also sells somewhere else. It keeps the order numbers apart. |
+Open the plugin's setup page (there's a link to it after you activate). The wording can change a little between versions.
 
-On the **Payment methods** tab, keep **card** ticked so buyers without a PayPal account can pay by card. The other buttons (Venmo, Pay Later) appear only for buyers PayPal decides are eligible, so it's safe to tick them.
+1. Click **Activate PayPal Payments**. Leave **Sandbox Mode** (under *See advanced options*) **off**. Sandbox is PayPal's practice mode: nobody is really charged, and a pretend payment would still open the course.
+2. Choose **Business**.
+3. For what you sell, choose **Virtual**. Add **Physical Goods** when you start selling merch.
+4. Choose the checkout options. PayPal and cards are enough to start.
+5. Sign in with **your PayPal business account** and click **Connect to PayPal**. If no window opens, allow pop-ups for billyhume.net in your browser.
 
-### Ignore these
+In the plugin's **Settings** tab, leave **Authorize Only** off. With it on, PayPal only reserves the money, and the course doesn't open until you collect it by hand.
 
-The Payments list also offers **Accept payments with Woo** and **PayPal Payments (Official)** with **Install** buttons. Don't install them. PayPal already works through the *Bluehost Payments & Shipping* plugin, and a second PayPal plugin would show two PayPal buttons and confuse orders. Don't deactivate or delete *Payments & Shipping* either.
+## Step 4: Set the course price
 
-## Step 3: Open the store
+**Courses → your course**, or **Customize → Sales Page**. It's the same price in both places. **A course with no price is free to anyone with an account.**
 
-WooCommerce may be in "Coming soon" mode, which hides the shop from everyone but you.
+## Step 5: Open the store
+
+WooCommerce may be in "Coming soon" mode, which hides the cart and checkout from everyone but you.
 
 1. **WooCommerce → Settings → Site visibility**.
 2. Choose **Live** and click **Save changes**.
 3. Purge the page cache again (**Caching → Purge All**).
 
-## Step 4: Check it works
+## Step 6: Check it works
 
-1. **Site Tools → Debug Tools → Run all tests**. Everything should pass. If a test says *"no payment method is in test mode on the live site"* failed, PayPal is still on Sandbox: go back to step 2.
-2. Open the course's Sales Page in a **private/incognito window**, click **Buy**, and check that checkout shows the yellow PayPal button and the right price.
-3. Optional real test: buy the course yourself with a **different** PayPal account (PayPal won't let your business account pay itself), then refund it (see below). PayPal may keep part of its fee on a refund.
+1. **Site Tools → Debug Tools → Run all tests**. Everything should pass. If *"no payment method is in test mode on the live site"* fails, PayPal is connected to a sandbox account: go back to step 3.
+2. Open the Sales Page in a **private/incognito window**, click **Buy Now**, and check that checkout shows the PayPal button and the right price.
+3. Buy the course with a **different** PayPal account (PayPal won't let your business account pay itself). Check that the order says **Completed** and the course opens.
+4. Refund it (see below) and check that the course closes again. PayPal may keep part of its fee.
+
+Do steps 3 and 4 before you announce anything.
 
 ## What happens on its own
 
 | When… | The site… |
 |---|---|
-| Someone pays | Completes the order, opens the course, and emails both of you a receipt. |
+| Someone pays | Completes the order and opens the course. |
 | You refund the **full** amount | Removes their access to the course. |
 | You refund **part** of it | Lets them keep the course. |
-| A buyer opens a dispute or chargeback with PayPal | Pauses their access and puts the order **On hold**. You win: access comes back. You lose: it's removed. |
+| A buyer opens a dispute with PayPal | **Nothing yet.** PayPal emails you, and they keep access until it's settled. |
+| PayPal takes the money back (you lose a dispute) | Cancels the order and removes their access. |
 | An order includes something to ship | Waits for you to mark it **Completed** after you've sent it. |
 
 ## Refunding someone
 
 1. **WooCommerce → Orders**, then open the order.
-2. Click **Refund** (under the items), type the amount, then click **Refund $… via Pay with PayPal**.
+2. Click **Refund** (under the items), type the amount, then click the refund button that says **via** PayPal.
 
-Use the **via PayPal** button, not *Refund manually*. The via-PayPal button sends the money back automatically. *Refund manually* only records the refund on the site, and you'd have to send the money yourself in PayPal.
+Don't use *Refund manually*. It only records the refund on the site, and you'd have to send the money yourself in PayPal.
+
+## If someone opens a dispute
+
+Answer it on paypal.com. To pause their access while you wait, open the order and change its status to **On hold**. If you win, change it back to **Completed** and the course opens again.
 
 ## If something's wrong
 
 | Problem | Fix |
 |---|---|
-| No PayPal button at checkout | Payments → PayPal → Manage. **Onboarding status** must say *Active* and **Enable PayPal Payments** must be on. Then purge the cache. |
-| A red box in wp-admin says *"Payments are in test mode on the live site"* | PayPal is on Sandbox. Switch **Environment** to **Live**, save, and reconnect with your real account. |
+| No PayPal button at checkout | Check in the plugin's settings that your account is connected and PayPal is turned on under **Payment Methods**. Then purge the cache. |
+| Visitors see "Great things are on the horizon" | The store is still in "Coming soon" mode. Do step 5. |
+| A red box in wp-admin says *"Payments are in test mode on the live site"* | PayPal is connected to a sandbox account. Disconnect it in the plugin's settings and connect your real one. |
+| Two PayPal buttons at checkout | Payments & Shipping is on as well. Deactivate it. |
 | PayPal says the account "can't receive payments" | Log in at paypal.com and clear any notice there (confirm email, add a bank, verify identity). |
-| Someone paid but can't see the course | Open the order. If it says *Processing* or *On hold*, check PayPal's note on the order. A *Completed* order always opens the course. |
-| The Connect window says something about pop-ups | Allow pop-ups for billyhume.net in your browser and click **Connect with PayPal** again. |
+| Someone paid but can't see the course | Open the order. If it says *Processing* or *On hold*, check PayPal's note on the order. |
+
+PayPal's own guide: https://woocommerce.com/document/woocommerce-paypal-payments/paypal-payments-startup-guide/
 
 When in doubt, change nothing else and ask.
