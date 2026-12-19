@@ -1,0 +1,79 @@
+/* Customize: the Bunny video picker (BHC_Customize_Bunny_Control). wp-admin colors, not the site's. */
+.bhc-vp-current {
+    margin: 8px 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.bhc-vp-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+.bhc-vp-tools .bhc-vp-remove { color: #b32d2e; }
+/* WHY: wp-admin's .button sets display, which would show hidden buttons. */
+.bhc-vp-tools [hidden],
+.bhc-vp-dialog [hidden] { display: none; }
+[data-bhc-bunny-picker] details > summary {
+    margin-bottom: 6px;
+    color: #2271b1;
+    cursor: pointer;
+}
+.bhc-vp-dialog {
+    box-sizing: border-box;
+    width: min(860px, 92vw);
+    max-height: 86vh;
+    padding: 20px;
+    border: 0;
+    border-radius: 8px;
+    color: #1d2327;
+    background: #fff;
+}
+.bhc-vp-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.bhc-vp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.bhc-vp-head h2 { margin: 0; }
+.bhc-vp-dialog .bhc-vp-search { width: 100%; }
+.bhc-vp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.bhc-vp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: #f6f7f7;
+    cursor: pointer;
+}
+.bhc-vp-card:hover,
+.bhc-vp-card:focus-visible,
+.bhc-vp-card[aria-current] {
+    border-color: #2271b1;
+    outline: 1px solid #2271b1;
+}
+.bhc-vp-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #000;
+}
+.bhc-vp-card strong { overflow-wrap: anywhere; }
+.bhc-vp-card span { color: #50575e; }
+.bhc-vp-card em {
+    font-style: normal;
+    font-weight: 600;
+    color: #996800;
+}

@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.37.0 - Sales Page: the course text wraps around the video (or course picture) instead of staying in a left column; phones still show it full width on top. Customize → Sales Page → the course: Choose video opens a searchable list of the Bunny library (videos used in lessons are marked), or paste an ID, link or embed code; new Video size and Video shape choices (4:3 by default, or widescreen). 2 new tests.
+
 0.36.0 - Courses and lessons in Match a Local export: lesson order, steps, downloads, course page and picture come over with their ids matched to the live site. The store link and instructor stay as live has them, and a price of 0 never replaces live's price; a real new price updates the store product too.
 
 0.35.3 - Sales page settings brought over from a Local export find each course by its name, so links to the right course survive the move.

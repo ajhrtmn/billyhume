@@ -306,6 +306,20 @@ class BHC_TestSuite {
         if (!is_wp_error($lid)) wp_delete_post($lid, true);
         if (!is_wp_error($uid)) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user((int) $uid); }
 
+        /* ---------- Sales Page video: what Customize accepts ---------- */
+        if (class_exists('BHC_Sales_Page')) {
+            $vid = 'b55bedfa-c6f7-4df4-8dea-57c951ec7e39';
+            $rows[] = OUS_TestRunner::assert_same([$vid, $vid, $vid, ''], [
+                BHC_Sales_Page::bunny_id(' ' . strtoupper($vid) . ' '),
+                BHC_Sales_Page::bunny_id('https://iframe.mediadelivery.net/play/123456/' . $vid),
+                BHC_Sales_Page::bunny_id('<iframe src="https://iframe.mediadelivery.net/embed/123456/' . $vid . '?autoplay=true"></iframe>'),
+                BHC_Sales_Page::bunny_id('my video'),
+            ], 'Sales Page video: an ID, a Bunny link or its embed code all give the ID; anything else gives none');
+            $rows[] = OUS_TestRunner::assert_same(['large', 'medium', 'standard'], [
+                BHC_Sales_Page::clean_video_choice('trailer_size', 'large'), BHC_Sales_Page::clean_video_choice('trailer_size', 'huge'), BHC_Sales_Page::clean_video_choice('trailer_shape', ''),
+            ], 'Sales Page video: size and shape fall back to medium and 4:3');
+        }
+
         /* ---------- Copy settings between sites: Sales Page boxes travel by course address ---------- */
         if (class_exists('BHC_Sales_Page')) {
             $cid = wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'draft', 'post_title' => 'Transfer map test', 'post_name' => 'bhc-transfer-map-test'], true);

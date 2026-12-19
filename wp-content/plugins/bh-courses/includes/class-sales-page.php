@@ -241,15 +241,15 @@ class BHC_Sales_Page {
     private static function render_course(int $course_id): string {
         // id = the course's slug, so /courses/#low-end-theory jumps straight to this box.
         $out = '<article class="bhc-sales-course" id="' . esc_attr(self::anchor($course_id)) . '" data-bhc-sales-course="' . $course_id . '">';
-        // The contents sit outside the text column so, opened, they can span the whole box.
-        $out .= '<div class="bhc-sales-top"><div class="bhc-sales-info">';
+        // WHY the video comes first: it floats right, and only what follows can wrap around it.
+        $out .= '<div class="bhc-sales-top"><div class="bhc-sales-trailer" data-bhc-video-size="' . self::video_choice($course_id, 'trailer_size') . '" data-bhc-video-shape="' . self::video_choice($course_id, 'trailer_shape') . '">' . self::trailer($course_id) . '</div>';
+        $out .= '<div class="bhc-sales-info">';
         $out .= '<div class="bhc-sales-head">' . self::title($course_id);
         $buying = !self::owns($course_id) && (self::for_sale($course_id) || self::course_setting($course_id, 'buy_url'));
         $out .= '<a class="bhc-btn bhc-sales-buy" href="' . esc_url($buying ? self::buy_url($course_id) : (string) get_permalink($course_id)) . '">'
             . ($buying ? BHC_Words::e('sales.buy_now') : BHC_Words::e('landing.go_to_course')) . '</a></div>';
         $out .= '<div class="bhc-sales-desc">' . self::description($course_id) . '</div>';
         $out .= '</div>';
-        $out .= '<div class="bhc-sales-trailer">' . self::trailer($course_id) . '</div>';
         $out .= self::contents($course_id);
         $out .= '</div>';
         $out .= self::purchase($course_id);
@@ -537,6 +537,24 @@ class BHC_Sales_Page {
             . '<ol>' . $items . '</ol></details>';
     }
 
+    // Customize choices for the video; the first of each is the default. Sizes are widths in sales.css.
+    const VIDEO_CHOICES = ['trailer_size' => ['medium', 'small', 'large'], 'trailer_shape' => ['standard', 'wide']];
+
+    public static function clean_video_choice(string $setting, string $value): string {
+        $allowed = self::VIDEO_CHOICES[$setting];
+        return in_array($value, $allowed, true) ? $value : $allowed[0];
+    }
+
+    private static function video_choice(int $course_id, string $setting): string {
+        return self::clean_video_choice($setting, (string) self::course_setting($course_id, $setting));
+    }
+
+    /** The video's ID from whatever was pasted: the ID itself, a Bunny link, or its embed code. */
+    public static function bunny_id(string $pasted): string {
+        if (preg_match('/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/i', $pasted, $m)) return strtolower($m[0]);
+        return '';
+    }
+
     /** The Bunny trailer, autoplaying muted on a loop; the course cover until one is set. */
     private static function trailer(int $course_id): string {
         $guid = (string) self::course_setting($course_id, 'trailer');
@@ -598,6 +616,7 @@ class BHC_Sales_Page {
                 'bhy_live_component_eco_nav');
         }
 
+        require_once __DIR__ . '/class-customize-bunny-control.php';
         $priority = 30;
         foreach (self::course_ids() as $course_id) {
             $section = 'bhc_sales_course_' . $course_id;
@@ -609,8 +628,16 @@ class BHC_Sales_Page {
             ]);
             $add($key . '[title_logo]', ['default' => 0, 'sanitize_callback' => 'absint'],
                 ['label' => BHC_Words::get('admin.sales.title_logo'), 'description' => BHC_Words::get('admin.sales.title_logo_desc'), 'mime_type' => 'image'], $section, 'WP_Customize_Media_Control');
-            $add($key . '[trailer]', ['default' => '', 'sanitize_callback' => fn($v) => preg_replace('/[^a-f0-9-]/i', '', trim((string) $v))],
-                ['label' => BHC_Words::get('admin.sales.trailer'), 'description' => BHC_Words::get('admin.sales.trailer_desc'), 'type' => 'text'], $section);
+            $add($key . '[trailer]', ['default' => '', 'sanitize_callback' => fn($v) => self::bunny_id((string) $v)],
+                ['label' => BHC_Words::get('admin.sales.trailer'), 'description' => BHC_Words::get('admin.sales.trailer_desc')], $section, 'BHC_Customize_Bunny_Control');
+            $add($key . '[trailer_size]', ['default' => 'medium', 'sanitize_callback' => fn($v) => self::clean_video_choice('trailer_size', (string) $v)],
+                ['label' => BHC_Words::get('admin.sales.trailer_size'), 'description' => BHC_Words::get('admin.sales.trailer_size_desc'), 'type' => 'select', 'choices' => [
+                    'small' => BHC_Words::get('admin.sales.trailer_small'), 'medium' => BHC_Words::get('admin.sales.trailer_medium'), 'large' => BHC_Words::get('admin.sales.trailer_large'),
+                ]], $section);
+            $add($key . '[trailer_shape]', ['default' => 'standard', 'sanitize_callback' => fn($v) => self::clean_video_choice('trailer_shape', (string) $v)],
+                ['label' => BHC_Words::get('admin.sales.trailer_shape'), 'type' => 'select', 'choices' => [
+                    'standard' => BHC_Words::get('admin.sales.trailer_standard'), 'wide' => BHC_Words::get('admin.sales.trailer_wide'),
+                ]], $section);
             $add($key . '[buy_url]', ['default' => '', 'sanitize_callback' => 'esc_url_raw', 'transport' => 'postMessage'],
                 ['label' => BHC_Words::get('admin.sales.buy_url'), 'description' => BHC_Words::get('admin.sales.buy_url_desc'), 'type' => 'url'], $section);
             if (class_exists('BHY_Customize_Richtext_Control')) {

@@ -30,38 +30,28 @@
    WHY [id]: Automatic.css sets [id] { scroll-margin-top } and loads later. */
 .bhc-sales-course[id] { scroll-margin-top: 24px; }
 
-/* Text on the left, trailer on the right and a little wider.
-   Row 1: text | trailer. The closed contents sit under the text (the trailer spans both rows);
-   opened, they take a third row across the whole box. */
-.bhc-sales-top {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto 1fr;
-    gap: 16px 32px;
-    align-items: start;
-}
-.bhc-sales-info {
-    grid-column: 1;
-    grid-row: 1;
-}
+/* Trailer floated top right; the title, Buy Now and text run down its left side, then
+   across the full width below it. flow-root keeps the float inside this block. */
+.bhc-sales-top { display: flow-root; }
 .bhc-sales-trailer {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+    float: right;
+    width: 52%;
+    margin: 0 0 20px 32px;
 }
+.bhc-sales-trailer[data-bhc-video-size="small"] { width: 38%; }
+.bhc-sales-trailer[data-bhc-video-size="large"] { width: 64%; }
 /* Table of contents: closed until clicked; scrolls when long so the box stays compact. */
 .bhc-sales-toc {
-    grid-column: 1;
-    grid-row: 2;
+    /* WHY flow-root: if the text is shorter than the trailer, the box sits beside it, not behind it. */
+    display: flow-root;
+    margin-top: 16px;
     /* 2px and a lighter edge than other boxes so it reads as something to click; brightens on hover. */
     border: 2px solid color-mix(in srgb, var(--bh-border, #332640) 60%, var(--bh-text, #f3eef7));
     transition: border-color .15s ease;
     border-radius: 10px;
     background: var(--bh-surface-2, #1e1924);
 }
-.bhc-sales-toc[open] {
-    grid-column: 1 / -1;
-    grid-row: 3;
-}
+.bhc-sales-toc[open] { clear: both; }
 /* Title with Buy Now centred under it, both centred over the text column at any page width. */
 .bhc-sales-head {
     display: flex;
@@ -161,7 +151,7 @@
     color: var(--bh-text-dim, #b5a5c5);
 }
 
-/* Trailer in a 4:3 frame. */
+/* 4:3 unless Customize says widescreen. */
 .bhc-sales-trailer-frame {
     position: relative;
     aspect-ratio: 4 / 3;
@@ -169,6 +159,7 @@
     border-radius: 12px;
     background: #000;
 }
+[data-bhc-video-shape="wide"] .bhc-sales-trailer-frame { aspect-ratio: 16 / 9; }
 .bhc-sales-trailer-frame iframe,
 .bhc-sales-trailer-frame img {
     position: absolute;
@@ -675,20 +666,10 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
 
 /* Phones and narrow screens: trailer first, then the text. */
 @media (max-width: 900px) {
-    .bhc-sales-top {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
-    }
-    .bhc-sales-info,
-    .bhc-sales-toc,
-    .bhc-sales-toc[open] {
-        grid-column: 1;
-        grid-row: auto;
-    }
-    .bhc-sales-trailer {
-        grid-column: 1;
-        grid-row: auto;
-        order: -1;
+    .bhc-sales-trailer[data-bhc-video-size] {
+        float: none;
+        width: auto;
+        margin: 0 0 16px;
     }
     .bhc-sales-purchase { grid-template-columns: minmax(0, 1fr); }
     .bhc-sales-features {
