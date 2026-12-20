@@ -316,3 +316,74 @@
     .bhc-dl-row > :nth-child(n+3) { grid-column: 2; }
     .bhc-dl-remove { justify-self: start; }
 }
+
+/* Lesson editor: the video window for picking a chapter's or overlay's time. */
+/* WHY: WordPress caps this window at 70% of the screen, which hid the controls under the video. */
+.bhc-video-spot.components-modal__frame { max-height: calc(100% - 40px); }
+/* Up to the lesson page's own video width, so the banner preview is true to size;
+   shorter on small windows to keep the buttons in view. */
+.bhc-video-spot-stage {
+    position: relative;
+    width: min(100%, 820px, calc((100vh - 330px) * 16 / 9));
+    margin-inline: auto;
+}
+.bhc-video-spot-stage.has-banner { width: min(100%, 820px, calc((100vh - 450px) * 16 / 9)); }
+.bhc-video-spot-frame {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+}
+.bhc-video-spot-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    bottom: 0;
+    padding-top: 16px;
+    background: #fff;
+}
+.bhc-video-spot-tools .is-primary { margin-left: auto; }
+
+/* Banner placement, width and text size (BannerLook in courses-studio-blocks.ts). */
+.bhc-banner-look {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: flex-start;
+    margin-top: 12px;
+}
+.bhc-banner-look .components-range-control {
+    flex: 1 1 200px;
+    margin-bottom: 0;
+}
+.bhc-banner-look-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+.bhc-banner-places {
+    display: grid;
+    grid-template-columns: repeat(3, 28px);
+    gap: 3px;
+}
+.bhc-banner-places button {
+    height: 18px;
+    padding: 0;
+    border: 1px solid #949494;
+    border-radius: 2px;
+    background: #fff;
+    cursor: pointer;
+}
+.bhc-banner-places button:hover,
+.bhc-banner-places button:focus-visible {
+    border-color: #3858e9;
+    outline: 1px solid #3858e9;
+}
+.bhc-banner-places button[aria-pressed="true"] {
+    border-color: #3858e9;
+    background: #3858e9;
+}

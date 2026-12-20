@@ -1,0 +1,11 @@
+/* The lesson editor's video preview page (BHC_Bunny::ajax_preview): just the player. */
+html,
+body,
+iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    background: #000;
+}

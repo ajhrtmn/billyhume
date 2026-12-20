@@ -68,6 +68,11 @@ class BHC_ContentBridge {
             [],
             defined('BHC_VER') ? BHC_VER : null
         );
+        wp_enqueue_style('bhc-video-banner', BHC_URL . 'assets/css/video-banner.css', [], BHC_VER);
+        $spot_words = [];
+        foreach (['pick', 'title', 'help', 'back', 'forward', 'use', 'time', 'needs_text', 'past_end', 'preview',
+            'place', 'width', 'text_size', 'sample', 'top_left', 'top_center', 'top_right', 'middle_left', 'middle_center', 'middle_right', 'bottom_left', 'bottom_center', 'bottom_right'] as $k) $spot_words[$k] = BHC_Words::get('admin.video_spot.' . $k);
+        wp_localize_script('bhc-courses-studio-blocks', 'bhcVideoSpotWords', $spot_words);
         // Cloudflare Stream only appears once Tier B is enabled in Media & CDN Setup.
         wp_localize_script('bhc-courses-studio-blocks', 'bhcMediaTierB', [
             'enabled' => class_exists('OUS_MediaWizard') && OUS_MediaWizard::tier_b_enabled(),
@@ -86,6 +91,7 @@ class BHC_ContentBridge {
                 'restBase' => esc_url_raw(rest_url('bhc/v1/bunny')),
                 'nonce'    => wp_create_nonce('wp_rest'),
                 'hasApi'   => !empty($signed['bunnyApi']),
+                'preview'  => esc_url_raw(add_query_arg(['action' => 'bhc_bunny_preview', 'nonce' => wp_create_nonce('bhc_bunny_preview')], admin_url('admin-ajax.php'))),
             ]);
         }
     }
@@ -116,6 +122,7 @@ class BHC_ContentBridge {
         if ($screen !== 'bh_lesson') return $settings;
 
         $settings['styles'][] = ['css' => (string) file_get_contents(BHC_PATH . 'assets/css/studio-editor.css')];
+        $settings['styles'][] = ['css' => (string) file_get_contents(BHC_PATH . 'assets/css/video-banner.css')];
         return $settings;
     }
 

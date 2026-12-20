@@ -73,7 +73,8 @@ class BHC_Render {
     }
 
     private static function enqueue_assets(): void {
-        wp_enqueue_style('bhc-front', BHC_URL . 'assets/css/courses.css', [], BHC_VER);
+        wp_enqueue_style('bhc-video-banner', BHC_URL . 'assets/css/video-banner.css', [], BHC_VER);
+        wp_enqueue_style('bhc-front', BHC_URL . 'assets/css/courses.css', ['bhc-video-banner'], BHC_VER);
         // Core's shared catalog styles, by handle; a no-op if core hasn't registered it.
         wp_enqueue_style('ous-catalog');
         // Only when core hasn't already printed the tokens in wp_head (it does on normal pages).

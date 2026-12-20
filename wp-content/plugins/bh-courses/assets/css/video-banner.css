@@ -1,0 +1,90 @@
+/* In-video banners. Its own file because the lesson editor's preview uses it too. */
+/* Lower-third banner: non-blocking, slides in and dismisses itself. */
+.bhc-video-banner {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    /* As wide as its text, up to the width set in the lesson editor (the whole video by default). */
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: calc((100% - 24px) * var(--bhc-banner-wide, 100) / 100);
+    margin-inline: auto;
+    text-align: center;
+    text-wrap: balance;
+    background: rgba(0, 0, 0, 0.82);
+    color: #fff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    animation: bhc-banner-in 0.3s ease;
+}
+.bhc-video-banner-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3; /* the page's taller lines read as extra padding */
+}
+.bhc-video-banner-medium { padding: 4px 10px; }
+.bhc-video-banner-medium .bhc-video-banner-text { font-size: clamp(16px, 2.4vw, 20px); }
+.bhc-video-banner-large {
+    bottom: 16px;
+    padding: 6px 12px;
+}
+.bhc-video-banner-large .bhc-video-banner-text {
+    font-size: clamp(18px, 3.4vw, 28px);
+    font-weight: 600;
+    line-height: 1.3;
+}
+/* Phones: a small player (wide films can be ~110px tall) leaves little room, so every
+   size steps down and sits closer to the edges, still keeping its relative weight. */
+@media (max-width: 480px) {
+    .bhc-video-banner {
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+        padding: 2px 6px;
+    }
+    .bhc-video-banner-text { font-size: 12px; }
+    .bhc-video-banner-medium .bhc-video-banner-text { font-size: 13px; }
+    .bhc-video-banner-large { padding: 3px 7px; }
+    .bhc-video-banner-large .bhc-video-banner-text { font-size: 15px; }
+}
+.bhc-video-banner-out { animation: bhc-banner-out 0.4s ease forwards; }
+@keyframes bhc-banner-in { from {
+    opacity: 0;
+    transform: translateY(12px);
+} to {
+    opacity: 1;
+    transform: none;
+} }
+@keyframes bhc-banner-out { to {
+    opacity: 0;
+    transform: translateY(12px);
+} }
+@media (prefers-reduced-motion: reduce) {
+    .bhc-video-banner, .bhc-video-banner-out { animation: none; }
+}
+
+/* Placement from the lesson editor; only set when it isn't the default (bottom, centred).
+   "translate" because the slide-in animates "transform". */
+.bhc-video-banner[data-bhc-place^="top"] {
+    top: 12px;
+    bottom: auto;
+}
+.bhc-video-banner[data-bhc-place^="middle"] {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+}
+.bhc-video-banner[data-bhc-place$="left"] {
+    margin-inline: 0 auto;
+    text-align: left;
+}
+.bhc-video-banner[data-bhc-place$="right"] {
+    margin-inline: auto 0;
+    text-align: left;
+}
+/* Phones: the player is small, so a narrow limit loosens enough to stay readable. */
+@media (max-width: 480px) {
+    .bhc-video-banner { max-width: max(60%, calc((100% - 12px) * var(--bhc-banner-wide, 100) / 100)); }
+    .bhc-video-banner[data-bhc-place^="top"] { top: 6px; }
+}

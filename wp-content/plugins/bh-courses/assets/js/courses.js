@@ -878,8 +878,19 @@ window.BHCLessonStepDom = {
                 var banner = document.createElement('div');
                 var size = a.payload.size === 'small' || a.payload.size === 'large' ? a.payload.size : 'medium';
                 banner.className = 'bhc-video-banner bhc-video-banner-' + size;
+                var wide = a.payload.width || 100;
+                if (a.payload.place && a.payload.place !== 'bottom-center')
+                    banner.dataset.bhcPlace = a.payload.place;
+                if (wide < 100)
+                    banner.style.setProperty('--bhc-banner-wide', String(wide));
                 banner.innerHTML = '<p class="bhc-video-banner-text">' + escText(a.payload.text) + '</p>';
                 wrap.appendChild(banner);
+                // WHY: once text wraps, CSS leaves the box at its widest; trim it to the longest line.
+                var line = banner.firstElementChild;
+                var range = document.createRange();
+                range.selectNodeContents(line);
+                line.style.width = Math.ceil(range.getBoundingClientRect().width) + 1 + 'px';
+                line.style.maxWidth = '100%';
                 var seconds = Math.max(2, Math.min(30, a.payload.duration || 8));
                 setTimeout(function () {
                     banner.classList.add('bhc-video-banner-out');
@@ -957,10 +968,15 @@ window.BHCLessonStepDom = {
                 if (firstButton)
                     firstButton.focus();
             }
+            var lastTime = 0;
             media.on('timeupdate', function () {
+                var now = media.currentTime();
+                // WHY: Bunny's player sends no 'seeked' event, so spot a rewind by the time going back.
+                if (now < lastTime - 0.5)
+                    syncShownTo(now);
+                lastTime = now;
                 if (overlay)
                     return; // already paused on one; don't stack a second
-                var now = media.currentTime();
                 for (var i = 0; i < annotations.length; i++) {
                     if (shown[i])
                         continue;

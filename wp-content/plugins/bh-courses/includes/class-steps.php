@@ -146,6 +146,9 @@ class BHC_Steps {
     const ANNOTATION_TYPES = ['note', 'hotspot', 'question', 'banner'];
     const BANNER_SIZES = ['small', 'medium', 'large'];
     const BANNER_DEFAULT_SECONDS = 8;
+    // First is the default. 'width' is the widest the banner may get; it hugs its text.
+    const BANNER_PLACES = ['bottom-center', 'bottom-left', 'bottom-right', 'middle-left', 'middle-center', 'middle-right', 'top-left', 'top-center', 'top-right'];
+    const BANNER_MIN_WIDTH = 20;
 
     /**
      * @param mixed $annotations
@@ -177,6 +180,9 @@ class BHC_Steps {
                     $payload['duration'] = max(2, min(30, (int) ($a['payload']['duration'] ?? self::BANNER_DEFAULT_SECONDS)));
                     $size = $a['payload']['size'] ?? 'medium';
                     $payload['size'] = in_array($size, self::BANNER_SIZES, true) ? $size : 'medium';
+                    $place = $a['payload']['place'] ?? '';
+                    $payload['place'] = in_array($place, self::BANNER_PLACES, true) ? $place : self::BANNER_PLACES[0];
+                    $payload['width'] = max(self::BANNER_MIN_WIDTH, min(100, (int) ($a['payload']['width'] ?? 100)));
                 }
             }
 

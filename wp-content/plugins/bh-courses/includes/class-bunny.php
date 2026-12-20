@@ -82,6 +82,24 @@ class BHC_Bunny {
         return true;
     }
 
+    /**
+     * The lesson editor's video preview: a bare page of ours holding Bunny's player.
+     * WHY: the editor canvas is a blob: page that sends no site address, so Bunny's allowed-domains
+     * check refuses a player placed straight in it; from this page the address is sent.
+     */
+    public static function ajax_preview(): void {
+        if (!current_user_can('edit_posts') || !check_ajax_referer('bhc_bunny_preview', 'nonce', false)) wp_die('', '', ['response' => 403]);
+        $url = class_exists('BHY_MediaToken') ? BHY_MediaToken::sign_bunny(sanitize_text_field(wp_unslash((string) ($_GET['guid'] ?? '')))) : null;
+        if (!$url) wp_die('', '', ['response' => 404]);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html><head><meta name="referrer" content="strict-origin-when-cross-origin">'
+            . '<link rel="stylesheet" href="' . esc_url(BHC_URL . 'assets/css/video-preview.css?ver=' . BHC_VER) . '"></head><body>'
+            . '<iframe src="' . esc_url($url) . '" title="' . BHC_Words::e('admin.video_spot.preview') . '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
+            // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- a bare page with no wp_head; the editor drives the player through this.
+            . '<script src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script></body></html>';
+        exit;
+    }
+
     public static function register_routes(): void {
         $can = static fn() => current_user_can('edit_posts') && class_exists('BHY_MediaToken') && BHY_MediaToken::bunny_api_configured();
 

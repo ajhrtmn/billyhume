@@ -123,6 +123,13 @@ class BHC_TestSuite {
             ['time' => 8, 'type' => 'banner', 'payload' => ['text' => 'x', 'duration' => 999, 'size' => '<script>']],
         ]]]);
         $rows[] = OUS_TestRunner::assert_same(['duration' => 30, 'size' => 'medium'], array_intersect_key($result[0]['annotations'][0]['payload'] ?? [], ['duration' => 1, 'size' => 1]), 'Video banner duration clamps to 30s and an unknown size falls back to medium');
+        $banner_spots = BHC_Steps::save(1, [['type' => 'video', 'source' => 'upload', 'attachment_id' => 5, 'annotations' => [
+            ['time' => 1, 'type' => 'banner', 'payload' => ['text' => 'old']],
+            ['time' => 2, 'type' => 'banner', 'payload' => ['text' => 'new', 'place' => 'top-right', 'width' => 45]],
+            ['time' => 3, 'type' => 'banner', 'payload' => ['text' => 'bad', 'place' => 'outside', 'width' => 5]],
+        ]]])[0]['annotations'] ?? [];
+        $rows[] = OUS_TestRunner::assert_same([['bottom-center', 100], ['top-right', 45], ['bottom-center', 20]], array_map(fn($a) => [$a['payload']['place'], $a['payload']['width']], $banner_spots),
+            'Video banner placement: older banners stay full width at the bottom, a chosen spot is kept, nonsense falls back');
 
         $uid = OUS_Debug::get_or_create_test_user('bhc_resume_suite', false);
         delete_user_meta($uid, BHC_Progress::VIDEO_POSITIONS_META);

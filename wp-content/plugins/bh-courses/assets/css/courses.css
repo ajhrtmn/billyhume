@@ -1607,63 +1607,6 @@ video.bhc-step-video {
 }
 .bhc-video-overlay-continue { margin-top: 12px; }
 
-/* Lower-third banner: non-blocking, slides in and dismisses itself. */
-.bhc-video-banner {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    background: rgba(0, 0, 0, 0.82);
-    color: #fff;
-    border-radius: 6px;
-    padding: 10px 16px;
-    animation: bhc-banner-in 0.3s ease;
-}
-.bhc-video-banner-text {
-    margin: 0;
-    font-size: 14px;
-}
-.bhc-video-banner-medium { padding: 14px 20px; }
-.bhc-video-banner-medium .bhc-video-banner-text { font-size: clamp(16px, 2.4vw, 20px); }
-.bhc-video-banner-large {
-    bottom: 16px;
-    padding: 20px 24px;
-}
-.bhc-video-banner-large .bhc-video-banner-text {
-    font-size: clamp(18px, 3.4vw, 28px);
-    font-weight: 600;
-    line-height: 1.3;
-}
-/* Phones: a small player (wide films can be ~110px tall) leaves little room, so every
-   size steps down and sits closer to the edges, still keeping its relative weight. */
-@media (max-width: 480px) {
-    .bhc-video-banner {
-        left: 6px;
-        right: 6px;
-        bottom: 6px;
-        padding: 6px 10px;
-    }
-    .bhc-video-banner-text { font-size: 12px; }
-    .bhc-video-banner-medium .bhc-video-banner-text { font-size: 13px; }
-    .bhc-video-banner-large { padding: 8px 12px; }
-    .bhc-video-banner-large .bhc-video-banner-text { font-size: 15px; }
-}
-.bhc-video-banner-out { animation: bhc-banner-out 0.4s ease forwards; }
-@keyframes bhc-banner-in { from {
-    opacity: 0;
-    transform: translateY(12px);
-} to {
-    opacity: 1;
-    transform: none;
-} }
-@keyframes bhc-banner-out { to {
-    opacity: 0;
-    transform: translateY(12px);
-} }
-@media (prefers-reduced-motion: reduce) {
-    .bhc-video-banner, .bhc-video-banner-out { animation: none; }
-}
-
 /* Chapters: markers are positioned inside Plyr's .plyr__progress (native <video controls>
    can't be styled); the list below the video is the companion. */
 /* WHY: scoped inside .plyr because Plyr's `.plyr button { width: auto }` (0,1,1) otherwise

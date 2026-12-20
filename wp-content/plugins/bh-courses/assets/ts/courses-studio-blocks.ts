@@ -66,6 +66,163 @@
         );
     }
 
+    // Wording for the video spot picker and time boxes (words.php, admin.video_spot.*).
+    function spotWord(key: string, time = ''): string {
+        return String(((window as any).bhcVideoSpotWords || {})[key] || '').replace('{time}', time);
+    }
+
+    // Display-only m:ss (stored as whole seconds); mirrors formatTime() in courses.ts.
+    function fmtTime(total: number) {
+        var s = Math.max(0, Math.floor(total || 0));
+        return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+    }
+
+    /**
+     * "7:28" or "1:02:05" to seconds; null when it isn't a time.
+     * WHY 728 is 7:28, not 728 seconds: it's what people mean when they leave out the colon.
+     */
+    function parseTime(text: string): number | null {
+        var t = text.trim();
+        if (/^\d+(:\d{1,2}){1,2}$/.test(t)) {
+            return t.split(':').reduce(function (sum, part) { return sum * 60 + parseInt(part, 10); }, 0);
+        }
+        if (!/^\d+$/.test(t)) return null;
+        if (t.length < 3) return parseInt(t, 10);
+        return parseInt(t.slice(0, -2), 10) * 60 + parseInt(t.slice(-2), 10);
+    }
+
+    // Time box: type freely, it settles into m:ss on leaving the box or pressing Return.
+    function TimeField(props: { label: string; value: number; onChange: (seconds: number) => void }) {
+        var draftState = wp.element.useState(null as string | null);
+        var draft = draftState[0], setDraft = draftState[1];
+        function settle() {
+            if (draft === null) return;
+            var seconds = parseTime(draft);
+            if (seconds !== null && seconds !== props.value) props.onChange(seconds);
+            setDraft(null);
+        }
+        return el(wp.components.TextControl, {
+            label: props.label, hideLabelFromVision: true, className: 'bhc-studio-time-input',
+            value: draft === null ? fmtTime(props.value) : draft, placeholder: '0:00',
+            onChange: setDraft, onBlur: settle,
+            onKeyDown: function (e: any) { if (e.key === 'Enter') { e.preventDefault(); settle(); } },
+        });
+    }
+
+    /** An overlay's text: grows as you type, and its corner can be dragged. */
+    function overlayText(text: string, onChange: (text: string) => void) {
+        return el(wp.components.TextareaControl, {
+            label: __('Text'), value: text || '', rows: 2, className: 'bhc-studio-overlay-text',
+            // Saved as one line (sanitize_annotations); the banner wraps by itself.
+            onChange: function (v: string) { onChange(v.replace(/\s*\n\s*/g, ' ')); },
+        });
+    }
+
+    var BANNER_PLACES = ['top-left', 'top-center', 'top-right', 'middle-left', 'middle-center', 'middle-right', 'bottom-left', 'bottom-center', 'bottom-right'];
+
+    /** Where a banner sits, how wide it is and how big its text is. */
+    function BannerLook(props: { payload: any; onChange: (patch: any) => void }) {
+        var place = props.payload.place || 'bottom-center';
+        var width = props.payload.width || 100;
+        return el('div', { className: 'bhc-banner-look' },
+            el('div', {},
+                el('span', { className: 'bhc-banner-look-label' }, spotWord('place')),
+                el('div', { className: 'bhc-banner-places', role: 'group', 'aria-label': spotWord('place') },
+                    BANNER_PLACES.map(function (p) {
+                        var name = spotWord(p.replace('-', '_'));
+                        return el('button', {
+                            key: p, type: 'button', title: name, 'aria-label': name, 'aria-pressed': p === place,
+                            onClick: function () {
+                                // WHY: at full width, left and right look the same as centre, so make room to move.
+                                var aside = !/center$/.test(p) && width > 90;
+                                props.onChange(aside ? { place: p, width: 50 } : { place: p });
+                            },
+                        });
+                    }))),
+            el(wp.components.RangeControl, {
+                label: spotWord('width'), value: width, min: 20, max: 100, step: 5,
+                onChange: function (v: any) { props.onChange({ width: v || 100 }); },
+            }),
+            el(wp.components.SelectControl, {
+                label: spotWord('text_size'), value: props.payload.size || 'medium',
+                options: [
+                    { label: __('Small'), value: 'small' },
+                    { label: __('Medium'), value: 'medium' },
+                    { label: __('Large'), value: 'large' },
+                ],
+                onChange: function (v: any) { props.onChange({ size: v }); },
+            })
+        );
+    }
+
+    /** The banner as students see it (same CSS file, attributes and fit as showBanner() in courses.ts). */
+    function BannerPreview(props: { payload: any }) {
+        var payload = props.payload;
+        var lineRef = wp.element.useRef(null);
+        var text = payload.text || spotWord('sample');
+        wp.element.useLayoutEffect(function () {
+            var line = lineRef.current as HTMLElement | null;
+            if (!line) return;
+            line.style.width = '';
+            var range = line.ownerDocument.createRange();
+            range.selectNodeContents(line);
+            line.style.width = Math.ceil(range.getBoundingClientRect().width) + 1 + 'px';
+            line.style.maxWidth = '100%';
+        }, [text, payload.size, payload.width, payload.place]);
+        var attrs: any = { className: 'bhc-video-banner bhc-video-banner-' + (payload.size || 'medium'), style: { pointerEvents: 'none' } };
+        if (payload.place && payload.place !== 'bottom-center') attrs['data-bhc-place'] = payload.place;
+        if ((payload.width || 100) < 100) attrs.style['--bhc-banner-wide'] = String(payload.width);
+        return el('div', attrs, el('p', { className: 'bhc-video-banner-text', ref: lineRef }, text));
+    }
+
+    /**
+     * The video in a window, to stop at a moment and use its time.
+     * WHY a window: the editor canvas is a blob: page, which sends no site address, so Bunny's
+     * allowed-domains check answers 403 to a player placed inside the canvas itself.
+     */
+    function VideoSpotModal(props: { url: string; start: number; banner: any; onBanner: (patch: any) => void; onUse: (seconds: number) => void; onDuration: (seconds: number) => void; onClose: () => void }) {
+        var frameRef = wp.element.useRef(null);
+        var playerRef = wp.element.useRef(null);
+        var timeState = wp.element.useState(props.start);
+        var time = timeState[0], setTime = timeState[1];
+        var readyState = wp.element.useState(false);
+        var ready = readyState[0], setReady = readyState[1];
+        wp.element.useEffect(function () {
+            var ctor = (window as any).playerjs;
+            if (!ctor || !frameRef.current) return;
+            var p: any = new ctor.Player(frameRef.current);
+            playerRef.current = p;
+            p.on('ready', function () {
+                setReady(true);
+                p.getDuration(function (d: number) { if (d > 0) props.onDuration(d); });
+                if (props.start > 0) p.setCurrentTime(props.start);
+            });
+            p.on('timeupdate', function (v: any) { if (v && typeof v.seconds === 'number') setTime(v.seconds); });
+        }, []);
+        // WHY the quarter second: after jumping to 7:30 the player reports 7:29.98.
+        var at = Math.floor(time + 0.25);
+        function nudge(by: number) {
+            var p = playerRef.current;
+            if (!p) return;
+            var to = Math.max(0, at + by);
+            p.pause();
+            p.setCurrentTime(to);
+            setTime(to);
+        }
+        return el(wp.components.Modal, { title: spotWord('title'), onRequestClose: props.onClose, size: 'large', className: 'bhc-video-spot' },
+            el('p', {}, spotWord('help')),
+            el('div', { className: 'bhc-video-spot-stage' + (props.banner ? ' has-banner' : '') },
+                el('iframe', { ref: frameRef, src: props.url, title: spotWord('title'), className: 'bhc-video-spot-frame', allow: 'autoplay; encrypted-media; picture-in-picture', allowFullScreen: true }),
+                props.banner ? el(BannerPreview, { payload: props.banner }) : null),
+            props.banner ? el(BannerLook, { payload: props.banner, onChange: props.onBanner }) : null,
+            el('div', { className: 'bhc-video-spot-tools' },
+                el(wp.components.Button, { variant: 'secondary', disabled: !ready, onClick: function () { nudge(-1); } }, spotWord('back')),
+                el(wp.components.Button, { variant: 'secondary', disabled: !ready, onClick: function () { nudge(1); } }, spotWord('forward')),
+                el(wp.components.Button, { variant: 'primary', disabled: !ready, onClick: function () { props.onUse(at); } }, spotWord('use', fmtTime(at)))
+            )
+        );
+    }
+
     // A labelled "Add another question" appender, so it isn't confused with a
     // question's own "Add choice" button.
     function AddQuestionAppender() {
@@ -357,7 +514,6 @@
             var bunnyModalOpen = bunnyModalState[0], setBunnyModalOpen = bunnyModalState[1];
             var bunnyUploadState = wp.element.useState(null as null | { pct: number; label: string; error?: string });
             var bunnyUpload = bunnyUploadState[0], setBunnyUpload = bunnyUploadState[1];
-            var bunnyPlayerRef = wp.element.useRef(null);
             var bunnyFileRef = wp.element.useRef(null);
             var bunnySyncState = wp.element.useState(null as null | { busy?: boolean; ok?: number; error?: string });
             var bunnySync = bunnySyncState[0], setBunnySync = bunnySyncState[1];
@@ -372,20 +528,21 @@
                 return function () { cancelled = true; };
             }, [attrs.source, attrs.bunny_guid]);
 
-            // Drive previewTime from the Bunny preview iframe via player.js,
-            // so "+ Add chapter at 0:42" works the same as for an upload.
-            wp.element.useEffect(function () {
-                var pjsCtor = (window as any).playerjs;
-                var frame = bunnyPlayerRef.current as HTMLIFrameElement | null;
-                if (!bunnyEmbedUrl || !pjsCtor || !frame) return;
-                var p: any = new pjsCtor.Player(frame);
+            // Which row the video window is open for, or null.
+            var spotState = wp.element.useState(null as null | { kind: 'chapter' | 'overlay'; index: number });
+            var spot = spotState[0], setSpot = spotState[1];
+
+            // The preview page is ours (same origin), so its own player.js reports the time here.
+            function followPreview(e: any) {
+                var win = e.target.contentWindow;
+                var frame = win && win.document.querySelector('iframe');
+                if (!frame || !win.playerjs) return;
+                var p: any = new win.playerjs.Player(frame);
                 p.on('timeupdate', function (v: any) {
                     if (v && typeof v.seconds === 'number') setPreviewTime(v.seconds);
                     if (v && typeof v.duration === 'number' && v.duration > 0) setPreviewDuration(v.duration);
                 });
-                p.on('ready', function () { p.getDuration(function (d: number) { if (d > 0) setPreviewDuration(d); }); });
-                return function () { try { p.off && p.off('timeupdate'); } catch (e) { /* player.js has no off in 0.1 — GC handles it */ } };
-            }, [bunnyEmbedUrl]);
+            }
 
             function bunnyPick(guid: string) {
                 setAttrs({ bunny_guid: (guid || '').trim().toLowerCase() });
@@ -428,19 +585,21 @@
                     .catch(function (e: any) { setBunnyUpload({ pct: 0, label: '', error: String((e && e.message) || __('Upload failed.')) }); });
             }
 
-            // True when there's a preview whose playhead the "Now" buttons can read.
-            var hasScrubPreview = !!previewUrl || (attrs.source === 'bunny_stream' && !!bunnyEmbedUrl);
+            // True when there's an inline preview whose playhead the "Now" buttons can read.
+            var hasScrubPreview = !!previewUrl || (attrs.source === 'bunny_stream' && previewTime > 0);
+            var canPickSpot = attrs.source === 'bunny_stream' && !!bunnyEmbedUrl && !!(window as any).playerjs;
+            function pickSpotButton(kind: 'chapter' | 'overlay', index: number) {
+                return canPickSpot ? el(wp.components.Button, {
+                    variant: 'secondary', size: 'small',
+                    onClick: function () { setSpot({ kind: kind, index: index }); },
+                }, spotWord('pick')) : null;
+            }
 
             var chapters = attrs.chapters || [];
             function updateChapter(i: number, patch: any) {
                 var next = chapters.slice();
                 next[i] = Object.assign({}, next[i], patch);
                 setAttrs({ chapters: next });
-            }
-            // Display-only mm:ss (stored as seconds); mirrors formatTime() in courses.ts.
-            function fmtTime(total: number) {
-                var s = Math.max(0, Math.floor(total || 0));
-                return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
             }
             // Chapters play in time order (sanitize_chapters() sorts on save); show that
             // position without reordering rows mid-edit.
@@ -456,12 +615,8 @@
                     el('div', { className: 'bhc-studio-chapter-row-top' },
                         // Playback position, not array position.
                         el('span', { className: 'bhc-studio-order-badge' }, String(playbackOrder.indexOf(i) + 1)),
-                        el(wp.components.TextControl, {
-                            type: 'number', label: __('Start time, in seconds'), hideLabelFromVision: true,
-                            className: 'bhc-studio-time-input', value: c.time || 0,
-                            onChange: function (v: any) { updateChapter(i, { time: Math.max(0, parseInt(v, 10) || 0) }); },
-                        }),
-                        el('span', { className: 'bhc-studio-time-unit' }, __('sec')),
+                        el(TimeField, { label: spotWord('time'), value: c.time || 0, onChange: function (v: number) { updateChapter(i, { time: v }); } }),
+                        pickSpotButton('chapter', i),
                         hasScrubPreview ? el(wp.components.Button, {
                             variant: 'tertiary', size: 'small', icon: 'controls-forward',
                             label: __('Set this chapter\'s time to the preview\'s current position'), showTooltip: true,
@@ -518,35 +673,21 @@
                     );
                 } else if (a.type === 'banner') {
                     typeFields = el('div', {},
-                        el(wp.components.TextControl, { label: __('Text'), value: a.payload.text || '', onChange: function (v: any) { updatePayload(i, { text: v }); } }),
-                        el('div', { style: { display: 'flex', gap: '8px' } },
-                            el(wp.components.TextControl, {
-                                type: 'number', label: __('Seconds on screen'), min: 2, max: 30,
-                                value: a.payload.duration || 8,
-                                onChange: function (v: any) { updatePayload(i, { duration: Math.max(2, Math.min(30, parseInt(v, 10) || 8)) }); },
-                            }),
-                            el(wp.components.SelectControl, {
-                                label: __('Size'), value: a.payload.size || 'medium',
-                                options: [
-                                    { label: __('Small'), value: 'small' },
-                                    { label: __('Medium'), value: 'medium' },
-                                    { label: __('Large'), value: 'large' },
-                                ],
-                                onChange: function (v: any) { updatePayload(i, { size: v }); },
-                            })
-                        )
+                        overlayText(a.payload.text, function (v: string) { updatePayload(i, { text: v }); }),
+                        el(wp.components.TextControl, {
+                            type: 'number', label: __('Seconds on screen'), min: 2, max: 30,
+                            value: a.payload.duration || 8,
+                            onChange: function (v: any) { updatePayload(i, { duration: Math.max(2, Math.min(30, parseInt(v, 10) || 8)) }); },
+                        }),
+                        el(BannerLook, { payload: a.payload, onChange: function (patch: any) { updatePayload(i, patch); } })
                     );
                 } else {
-                    typeFields = el(wp.components.TextControl, { label: __('Text'), value: a.payload.text || '', onChange: function (v: any) { updatePayload(i, { text: v }); } });
+                    typeFields = overlayText(a.payload.text, function (v: string) { updatePayload(i, { text: v }); });
                 }
                 return el('div', { key: i, className: 'bhc-studio-annotation-row' },
                     el('div', { className: 'bhc-studio-chapter-row-top' },
-                        el(wp.components.TextControl, {
-                            type: 'number', label: __('Time, in seconds'), hideLabelFromVision: true,
-                            className: 'bhc-studio-time-input', value: a.time || 0,
-                            onChange: function (v: any) { updateAnnotation(i, { time: Math.max(0, parseInt(v, 10) || 0) }); },
-                        }),
-                        el('span', { className: 'bhc-studio-time-unit' }, __('sec')),
+                        el(TimeField, { label: spotWord('time'), value: a.time || 0, onChange: function (v: number) { updateAnnotation(i, { time: v }); } }),
+                        pickSpotButton('overlay', i),
                         hasScrubPreview ? el(wp.components.Button, {
                             variant: 'tertiary', size: 'small', icon: 'controls-forward',
                             label: __('Set this overlay\'s time to the preview\'s current position'), showTooltip: true,
@@ -570,7 +711,12 @@
                             onClick: function () { setAttrs({ annotations: annotations.filter(function (_: any, idx: any) { return idx !== i; }) }); },
                         }, __('Remove'))
                     ),
-                    typeFields
+                    typeFields,
+                    // The server drops these on save (sanitize_annotations), or they never come up.
+                    !String((a.type === 'question' ? a.payload.question : a.payload.text) || '').trim()
+                        ? el('p', { className: 'bhc-studio-row-warning' }, spotWord('needs_text')) : null,
+                    previewDuration > 0 && (a.time || 0) >= previewDuration
+                        ? el('p', { className: 'bhc-studio-row-warning' }, spotWord('past_end', fmtTime(previewDuration))) : null
                 );
             });
 
@@ -707,10 +853,18 @@
                                 el('p', { className: 'description' }, bunnyUpload.label || (bunnyUpload.pct + '%')))
                     ) : null,
                     bunnyModalOpen ? el(BunnyLibraryModal, { cfg: bunnyCfg, onPick: bunnyPick, onClose: function () { setBunnyModalOpen(false); } }) : null,
-                    // Signed preview iframe, driven by player.js so "Now" reads the real playhead.
-                    (attrs.bunny_guid && bunnyEmbedUrl) ? el('div', { key: 'prev', className: 'bhc-studio-preview bhc-studio-preview-bunny', style: { aspectRatio: '16 / 9', marginTop: '8px' } },
-                        el('iframe', { ref: bunnyPlayerRef, src: bunnyEmbedUrl, style: { width: '100%', height: '100%', border: '0' }, allow: 'autoplay; encrypted-media; picture-in-picture', allowFullScreen: true })
-                    ) : null
+                    (attrs.bunny_guid && bunnyEmbedUrl && bunnyCfg.preview) ? el('div', { key: attrs.bunny_guid, className: 'bhc-studio-preview bhc-studio-preview-bunny' },
+                        el('iframe', {
+                            title: spotWord('preview'), onLoad: followPreview,
+                            src: bunnyCfg.preview + '&guid=' + encodeURIComponent(attrs.bunny_guid),
+                            allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullScreen: true,
+                        }),
+                        // Banners come and go at their times, as they do for students.
+                        (attrs.annotations || []).map(function (a: any, n: number) {
+                            var upFor = a.payload.duration || 8;
+                            return a.type === 'banner' && a.payload.text && previewTime >= a.time && previewTime < a.time + upFor
+                                ? el(BannerPreview, { key: n, payload: a.payload }) : null;
+                        })) : null
                 );
             } else if (attrs.source === 'signed_r2') {
                 picker = el(wp.components.TextControl, {
@@ -762,7 +916,19 @@
                     : pickerPlaceholder('format-video', __('No video chosen yet'), __('Select the file this lesson step plays.'), uploadButton);
             }
 
+            var spotRow = spot ? (spot.kind === 'chapter' ? chapters : annotations)[spot.index] : null;
             return el(wp.element.Fragment, {},
+                spot && spotRow ? el(VideoSpotModal, {
+                    url: bunnyEmbedUrl, start: spotRow.time || 0, onDuration: setPreviewDuration,
+                    banner: spot.kind === 'overlay' && spotRow.type === 'banner' ? spotRow.payload : null,
+                    onBanner: function (patch: any) { updatePayload(spot.index, patch); },
+                    onClose: function () { setSpot(null); },
+                    onUse: function (seconds: number) {
+                        if (spot.kind === 'chapter') updateChapter(spot.index, { time: seconds });
+                        else updateAnnotation(spot.index, { time: seconds });
+                        setSpot(null);
+                    },
+                }) : null,
                 stepShell('format-video', __('Video'), meta, blockProps, [
                     sourcePicker,
                     picker,

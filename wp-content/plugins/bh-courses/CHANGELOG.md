@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.5 - Lesson editor: chapter and overlay times are typed as minutes:seconds (7:28, or just 728) instead of total seconds, and "Pick in video" opens the Bunny video in a window to stop at the spot and use its time. The preview inside the editor plays again (Bunny was refusing it with a 403) and shows banners at their times. Overlays on Bunny videos show again after rewinding (they came up only once, and never after resuming past them). An overlay's text box grows with its text and can be dragged taller. An overlay with no text, or past the end of the video, now says so. Banners fit their text (with much less padding), can sit in any of nine spots and have a widest-allowed width, with a live preview on the video. 1 new test.
+
 0.37.0 - Sales Page: the course text wraps around the video (or course picture) instead of staying in a left column; phones still show it full width on top. Customize → Sales Page → the course: Choose video opens a searchable list of the Bunny library (videos used in lessons are marked), or paste an ID, link or embed code; new Video size and Video shape choices (4:3 by default, or widescreen). 2 new tests.
 
 0.36.0 - Courses and lessons in Match a Local export: lesson order, steps, downloads, course page and picture come over with their ids matched to the live site. The store link and instructor stay as live has them, and a price of 0 never replaces live's price; a real new price updates the store product too.
