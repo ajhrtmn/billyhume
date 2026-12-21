@@ -313,6 +313,25 @@ class BHC_TestSuite {
         if (!is_wp_error($lid)) wp_delete_post($lid, true);
         if (!is_wp_error($uid)) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user((int) $uid); }
 
+        /* ---------- course feedback: the copy to the support inbox ---------- */
+        if (class_exists('BHC_Feedback')) {
+            $fid = OUS_Debug::get_or_create_test_user('bhc_feedback_suite', false);
+            $fu = get_userdata($fid);
+            $fc = (int) wp_insert_post(['post_type' => 'bh_course', 'post_status' => 'draft', 'post_title' => 'Feedback test', 'meta_input' => ['bhcore_is_test' => 'bhc_feedback']]);
+            $sent = [];
+            // Caught here: a test never sends real mail.
+            $catch = function ($short, $atts) use (&$sent) { $sent[] = $atts; return true; };
+            add_filter('pre_wp_mail', $catch, 10, 2);
+            BHC_Feedback::email_support($fid, $fc, "It's great\nThanks");
+            remove_filter('pre_wp_mail', $catch, 10);
+            $m = $sent[0] ?? ['to' => '', 'subject' => '', 'message' => '', 'headers' => []];
+            $rows[] = OUS_TestRunner::assert_same([1, BHC_Words::get('admin.feedback.email_to'), true, true, true], [
+                count($sent), $m['to'], strpos($m['subject'], 'Feedback test') !== false, strpos($m['message'], "It's great\nThanks") !== false,
+                $fu && strpos(implode("\n", (array) $m['headers']), '<' . $fu->user_email . '>') !== false,
+            ], 'Course feedback: one email to support with the message, and replies go to the student');
+            wp_delete_post($fc, true);
+        }
+
         /* ---------- Sales Page video: what Customize accepts ---------- */
         if (class_exists('BHC_Sales_Page')) {
             $vid = 'b55bedfa-c6f7-4df4-8dea-57c951ec7e39';

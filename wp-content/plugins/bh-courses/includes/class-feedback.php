@@ -4,7 +4,8 @@ if (!defined('ABSPATH')) exit;
 /**
  * Private course feedback from enrolled students, shown on the course page in place of
  * public reviews. Becomes a bh-tickets ticket when that plugin is active, otherwise a
- * notification to the instructor and site admins.
+ * notification to the instructor and site admins. Either way it's also emailed to the
+ * support address (words.php, admin.feedback.email_to).
  */
 class BHC_Feedback {
     const MAX_LENGTH = 5000;
@@ -54,7 +55,27 @@ class BHC_Feedback {
         exit;
     }
 
+    /** A copy to the support inbox; replying to it writes to the student. */
+    public static function email_support(int $uid, int $course_id, string $message): bool {
+        $to = sanitize_email(BHC_Words::get('admin.feedback.email_to'));
+        $user = get_userdata($uid);
+        if (!is_email($to) || !$user) return false;
+        // Letters, digits and spaces only: the name goes into a mail header.
+        $name = trim((string) preg_replace('/[^\p{L}\p{N} ]+/u', ' ', $user->display_name ?: $user->user_login));
+        $title = html_entity_decode(get_the_title($course_id), ENT_QUOTES, 'UTF-8');
+        return wp_mail(
+            $to,
+            BHC_Words::get('admin.feedback.course_feedback') . ' ' . $title,
+            $name . ' (' . $user->user_email . ")\n\n" . $message . "\n\n" . get_permalink($course_id),
+            ['Reply-To: ' . $name . ' <' . $user->user_email . '>']
+        );
+    }
+
     private static function deliver(int $uid, int $course_id, string $message): void {
+        // First, so the copy goes out whichever way the rest is delivered below.
+        if (!self::email_support($uid, $course_id, $message) && class_exists('OUS_DebugLog')) {
+            OUS_DebugLog::log('warning', 'Course feedback: the email to support could not be sent.', ['course' => $course_id, 'user' => $uid], 'BHC_Feedback');
+        }
         $title = get_the_title($course_id);
         if (class_exists('BHT_Tickets')) {
             $ticket = BHT_Tickets::create($uid, BHC_Words::get('admin.feedback.course_feedback') . ' ' . $title, nl2br(esc_html($message)), 'course-feedback');

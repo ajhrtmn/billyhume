@@ -488,6 +488,7 @@ Make sure to click Save Note when you are done.',
 
     /* ---------- feedback (includes/class-feedback.php) ---------- */
     'admin.feedback.course_feedback' => 'Course feedback:',
+    'admin.feedback.email_to'        => 'support@billyhume.net', // gets a copy of every message; empty = no copy
 
     /* ---------- gate (includes/class-gate.php) ---------- */
     'admin.gate.course_access_may_have_changed'       => 'Your course access may have changed',
