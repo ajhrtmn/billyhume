@@ -52,6 +52,8 @@ class OUS_Notifications {
      */
     public static function notify(int $user_id, string $type, string $title, string $body = '', string $url = '', string $source = '', bool $email = true): int {
         if (!$user_id) return 0;
+        // WHY: during a test run only the made-up test accounts get notified, never real people.
+        if (class_exists('OUS_TestRunner') && OUS_TestRunner::running() && !get_user_meta($user_id, 'bhcore_is_test', true)) return 0;
         global $wpdb;
         $inserted = $wpdb->insert(self::table(), [
             'user_id' => $user_id, 'type' => sanitize_key($type), 'source' => sanitize_text_field($source),

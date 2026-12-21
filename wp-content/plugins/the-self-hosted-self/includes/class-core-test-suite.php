@@ -138,6 +138,11 @@ class OUS_CoreTestSuite {
         $swapped = OUS_Site_Import::swap_urls(['a' => 'see http://old.local/x and https://old.local/y', 'b' => ['c' => '"http:\/\/old.local\/z"']], 'http://old.local/', 'https://new.site');
         $rows[] = OUS_TestRunner::assert_same(['a' => 'see https://new.site/x and https://new.site/y', 'b' => ['c' => '"https:\/\/new.site\/z"']], $swapped, 'Local export: the other site\'s address becomes this one, also inside saved lists and escaped JSON');
         $swapped = OUS_Site_Import::swap_urls(["url('http://old.local/staging/9240/wp-content/f.ttf')", '"http:\/\/old.local\/staging\/9240\/a.jpg"', 'is: http://old.local/staging/9240.'], 'http://old.local', 'https://new.site');
+        if (OUS_TestRunner::running()) {
+            $real = (int) (get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID', 'meta_key' => 'bhcore_is_test', 'meta_compare' => 'NOT EXISTS'])[0] ?? 0);
+            $rows[] = OUS_TestRunner::assert_same(0, $real ? OUS_Notifications::notify($real, 'test_only', 'Should not arrive') : 0, 'Tests never notify a real person (only made-up test accounts)');
+            $rows[] = OUS_TestRunner::assert_true(wp_mail('nobody@example.test', 'Test run', 'x'), 'No real email leaves the site while tests run');
+        }
         $tools = apply_filters('ous_debug_tools', []);
         $rows[] = OUS_TestRunner::assert_true(!empty($tools['bh-jobs']['safe_in_production']), 'GitHub Updates: "Check now" can run its queued check on the live site (Job Queue is allowed there)');
         $rows[] = OUS_TestRunner::assert_same(["url('https://new.site/wp-content/f.ttf')", '"https:\/\/new.site\/a.jpg"', 'is: https://new.site.'], $swapped, 'Local export: an old host staging folder in an address (/staging/9240) is dropped');

@@ -54,9 +54,36 @@ class OUS_TestRunner {
 
     /* ---------------- running every registered suite ---------------- */
 
+    /** @var bool */
+    private static $running = false;
+
+    public static function running(): bool {
+        return self::$running;
+    }
+
     /** @return array<string, mixed> */
     public static function run_all(): array {
         $suites = apply_filters('bhcore_test_suites', []);
+        $report = [];
+        // WHY: tests run on the live site too; a test ticket emailed Billy "New support ticket"
+        // on every run. No real mail leaves while they run (tests that capture mail still do).
+        self::$running = true;
+        $no_mail = fn($result) => $result ?? true;
+        add_filter('pre_wp_mail', $no_mail, 999);
+        try {
+            $report = self::run_suites($suites);
+        } finally {
+            remove_filter('pre_wp_mail', $no_mail, 999);
+            self::$running = false;
+        }
+        return $report;
+    }
+
+    /**
+     * @param array<string, mixed> $suites
+     * @return array<string, mixed>
+     */
+    private static function run_suites(array $suites): array {
         $report = [];
         foreach ($suites as $key => $suite) {
             $rows = [];
