@@ -160,6 +160,69 @@
     background: #000;
 }
 [data-bhc-video-shape="wide"] .bhc-sales-trailer-frame { aspect-ratio: 16 / 9; }
+/* End card: matches the video's last frame (the logo on black). It steps aside (is-peeking,
+   sales.ts) when the mouse reaches it or it's tapped. */
+.bhc-sales-end {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    color: #fff;
+    background: #000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility 0s .25s;
+}
+.bhc-sales-trailer-frame .bhc-sales-end img {
+    position: static;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+.is-ended .bhc-sales-end {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .1s ease;
+}
+.is-ended.is-peeking .bhc-sales-end,
+.is-ended:has(iframe:focus-visible) .bhc-sales-end {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility 0s .25s;
+}
+/* "Play with sound", over the video's top right corner. */
+.bhc-sales-sound {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--bh-comp-sales_course-buy_text, #0a090c);
+    background: var(--bh-comp-sales_course-buy_bg, var(--bh-accent, #5d986b));
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+    cursor: pointer;
+    transition: opacity .6s ease;
+}
+.bhc-sales-sound.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+}
+.bhc-sales-sound[hidden] { display: none; }
+.bhc-sales-sound:hover { background: color-mix(in srgb, var(--bh-comp-sales_course-buy_bg, var(--bh-accent, #5d986b)) 82%, #000); }
+.bhc-sales-sound:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
 .bhc-sales-trailer-frame iframe,
 .bhc-sales-trailer-frame img {
     position: absolute;
@@ -168,6 +231,22 @@
     height: 100%;
     border: 0;
     object-fit: cover;
+}
+
+/* Phones: smaller and tighter in the corner, clear of the face in the shot. */
+@media (max-width: 600px) {
+    .bhc-sales-sound {
+        top: 6px;
+        right: 6px;
+        gap: 5px;
+        min-height: 32px;
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+    .bhc-sales-sound svg {
+        width: 14px;
+        height: 14px;
+    }
 }
 
 /* Purchase area: full width under the top row. Picture left, heading/price/text/buttons right. */

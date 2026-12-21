@@ -344,6 +344,14 @@ window.BHCLessonStepDom = {
                     var playCbs = [];
                     // 'loadedmetadata' maps to ready + known duration, so resume can seek before play.
                     pjs.on('ready', function () {
+                        // The Sales Page video starts silent, and Bunny carries that over to lessons (see sales.ts).
+                        try {
+                            if (localStorage.getItem('bhc_trailer_muted')) {
+                                localStorage.removeItem('bhc_trailer_muted');
+                                pjs.unmute();
+                            }
+                        }
+                        catch (e) { /* storage blocked */ }
                         pjs.getDuration(function (d) {
                             if (isFinite(d) && d > 0)
                                 cachedDuration = d;

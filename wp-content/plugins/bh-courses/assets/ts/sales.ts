@@ -3,6 +3,8 @@
  * Pay with PayPal opens the PayPal link in a small window over the page.
  */
 (function () {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     document.addEventListener('click', function (e) {
         const target = e.target as HTMLElement | null;
         if (!target) return;
@@ -45,9 +47,92 @@
         d.addEventListener('close', function () { d.classList.remove('is-open'); });
     });
 
+    /* ---------- trailer: starts silent, "Play with sound" starts it over, ends on a still card ---------- */
+
+    interface TrailerPlayer {
+        on(event: string, cb: (v?: { seconds?: number; duration?: number }) => void): void;
+        play(): void;
+        mute(): void;
+        unmute(): void;
+        setVolume(percent: number): void;
+        setCurrentTime(seconds: number): void;
+        getMuted(cb: (muted: boolean) => void): void;
+    }
+
+    // WHY: Bunny remembers "muted" for all its videos, so our silent start would leave the
+    // lessons silent too. This note tells courses.ts to turn the sound back on, once.
+    function noteMuted(byUs: boolean) {
+        try {
+            if (byUs) localStorage.setItem('bhc_trailer_muted', '1');
+            else localStorage.removeItem('bhc_trailer_muted');
+        } catch (e) { /* storage blocked: nothing to remember */ }
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-bhc-trailer]').forEach(function (box) {
+        const frame = box.querySelector('iframe');
+        const button = box.querySelector<HTMLButtonElement>('[data-bhc-play-sound]');
+        const lib = (window as unknown as { playerjs?: { Player: new (f: HTMLIFrameElement) => TrailerPlayer } }).playerjs;
+        if (!frame || !button || !lib) return;
+        const player = new lib.Player(frame);
+        let time = 0;
+        let lastCheck = Date.now();
+        let leaving = false;
+        function fadeAway() {
+            leaving = true;
+            button!.classList.add('is-leaving');
+            window.setTimeout(function () { button!.hidden = true; }, 700); // after the fade in sales.css
+        }
+        player.on('ready', function () {
+            button.hidden = false;
+            player.getMuted(function (muted) { if (!muted) noteMuted(true); });
+            player.mute();
+            if (!reduceMotion) player.play();
+        });
+        player.on('ended', function () { box.classList.add('is-ended'); });
+        // WHY not :hover: once the card is gone the mouse is over Bunny's frame, which not every
+        // browser reports here, so the card returns when the mouse shows up elsewhere on the page.
+        const card = box.querySelector('.bhc-sales-end');
+        const peek = function () { box.classList.add('is-peeking'); };
+        card?.addEventListener('pointerenter', peek);
+        card?.addEventListener('pointermove', peek);
+        const unpeek = function (e: Event) {
+            if (!box.contains(e.target as Node)) box.classList.remove('is-peeking');
+        };
+        document.addEventListener('pointermove', unpeek);
+        document.addEventListener('pointerdown', unpeek);
+        document.documentElement.addEventListener('pointerleave', function () { box.classList.remove('is-peeking'); });
+        player.on('timeupdate', function (v) {
+            time = v?.seconds ?? time;
+            const left = (v?.duration || 0) - time;
+            // A hair before the end, so the controls never flash up first.
+            if (v?.duration && left < 0.3) box.classList.add('is-ended');
+            else if (left > 1) box.classList.remove('is-ended');
+            // Sound turned on with the player's own control: the button has nothing left to offer.
+            if (button.hidden || leaving || Date.now() - lastCheck < 2000) return;
+            lastCheck = Date.now();
+            player.getMuted(function (muted) {
+                if (muted || leaving) return;
+                noteMuted(false);
+                fadeAway();
+            });
+        });
+        button.addEventListener('click', function () {
+            if (leaving) return;
+            fadeAway();
+            noteMuted(false);
+            box.classList.remove('is-ended');
+            player.unmute();
+            player.setVolume(100);
+            player.setCurrentTime(0);
+            player.play();
+            // WHY: the player can drop a jump while it's still loading, so ask once more.
+            window.setTimeout(function () { if (time > 3) player.setCurrentTime(0); }, 800);
+            frame.focus();
+        });
+    });
+
     /* ---------- testimonials: a slow, endless drift; full text on hover, focus or tap ---------- */
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /**
      * Repeats the testimonials until one run is wider than the row, then doubles that run, so

@@ -155,7 +155,16 @@ class BHC_Sales_Page {
             if ($fonts !== '') wp_enqueue_style('bhc-sales-fonts', $fonts, [], null);
         }
         // The cart panel and PayPal window (sales.ts).
-        if (self::is_sales_page()) wp_enqueue_script('bhc-sales', BHC_URL . 'assets/js/sales.js', [], BHC_VER, true);
+        if (self::is_sales_page()) {
+            $deps = [];
+            foreach (self::course_ids() as $id) {
+                if (!$deps && self::course_setting($id, 'trailer')) {
+                    wp_enqueue_script('bhc-bunny-playerjs', 'https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js', [], null, true);
+                    $deps[] = 'bhc-bunny-playerjs';
+                }
+            }
+            wp_enqueue_script('bhc-sales', BHC_URL . 'assets/js/sales.js', $deps, BHC_VER, true);
+        }
     }
 
     /* ---------------- page ---------------- */
@@ -555,15 +564,23 @@ class BHC_Sales_Page {
         return '';
     }
 
-    /** The Bunny trailer, autoplaying muted on a loop; the course cover until one is set. */
+    /** The Bunny trailer, autoplaying muted, once; the course cover until one is set. */
     private static function trailer(int $course_id): string {
         $guid = (string) self::course_setting($course_id, 'trailer');
         $embed = ($guid !== '' && class_exists('BHY_MediaToken')) ? BHY_MediaToken::sign_bunny($guid) : null;
         if ($embed) {
-            // WHY: muted is what lets browsers autoplay; loop keeps the trailer going.
-            $embed = add_query_arg(['autoplay' => 'true', 'muted' => 'true', 'loop' => 'true', 'preload' => 'true'], $embed);
-            return '<div class="bhc-sales-trailer-frame"><iframe src="' . esc_url($embed) . '" title="' . esc_attr(BHC_Words::get('sales.trailer_title', ['course' => get_the_title($course_id)])) . '"'
-                . ' allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe></div>';
+            // WHY autoplay is off here: Bunny remembers a visitor's sound setting over "muted", so
+            // sales.ts turns the sound off and then plays. It plays once, from the start each visit.
+            $embed = add_query_arg(['autoplay' => 'false', 'loop' => 'false', 'rememberPosition' => 'false', 'preload' => 'true'], $embed);
+            $end = self::logo_img($course_id);
+            return '<div class="bhc-sales-trailer-frame" data-bhc-trailer><iframe src="' . esc_url($embed) . '" title="' . esc_attr(BHC_Words::get('sales.trailer_title', ['course' => get_the_title($course_id)])) . '"'
+                . ' allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>'
+                // Over the finished video, so the player's controls stay out of sight until hover.
+                . '<div class="bhc-sales-end" aria-hidden="true">' . ($end !== '' ? $end : '<span>' . esc_html(get_the_title($course_id)) . '</span>') . '</div>'
+                // Hidden until sales.ts can reach the player, so it's never a button that does nothing.
+                . '<button type="button" class="bhc-sales-sound" data-bhc-play-sound hidden>'
+                . '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>'
+                . '<span>' . BHC_Words::e('sales.play_with_sound') . '</span></button></div>';
         }
         $img = has_post_thumbnail($course_id) ? get_the_post_thumbnail($course_id, 'large') : '';
         return '<div class="bhc-sales-trailer-frame bhc-sales-trailer-placeholder">' . $img . '</div>';

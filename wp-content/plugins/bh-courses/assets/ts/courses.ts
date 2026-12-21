@@ -107,6 +107,7 @@ interface BHCPlayerJsInstance {
     play(): void;
     pause(): void;
     setCurrentTime(seconds: number): void;
+    unmute(): void;
     getCurrentTime(cb: (seconds: number) => void): void;
     getDuration(cb: (seconds: number) => void): void;
 }
@@ -448,6 +449,13 @@ function bhcSetVisibleStep(root: ParentNode, index: number): number {
                 var playCbs: Array<() => void> = [];
                 // 'loadedmetadata' maps to ready + known duration, so resume can seek before play.
                 pjs.on('ready', function () {
+                    // The Sales Page video starts silent, and Bunny carries that over to lessons (see sales.ts).
+                    try {
+                        if (localStorage.getItem('bhc_trailer_muted')) {
+                            localStorage.removeItem('bhc_trailer_muted');
+                            pjs.unmute();
+                        }
+                    } catch (e) { /* storage blocked */ }
                     pjs.getDuration(function (d) {
                         if (isFinite(d) && d > 0) cachedDuration = d;
                         for (var k = 0; k < metaCbs.length; k++) metaCbs[k]!();

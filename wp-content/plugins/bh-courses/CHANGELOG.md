@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.11 - Sales Page video: starts silent from the beginning on every visit, plays once, and has a "Play with sound" button (top right) that starts it over with sound and fades away. When it ends, a still card with the course logo covers the player's controls until you hover. Lessons keep their sound (Bunny carries "muted" from one video to the next).
+
 0.38.5 - Lesson editor: chapter and overlay times are typed as minutes:seconds (7:28, or just 728) instead of total seconds, and "Pick in video" opens the Bunny video in a window to stop at the spot and use its time. The preview inside the editor plays again (Bunny was refusing it with a 403) and shows banners at their times. Overlays on Bunny videos show again after rewinding (they came up only once, and never after resuming past them). An overlay's text box grows with its text and can be dragged taller. An overlay with no text, or past the end of the video, now says so. Banners fit their text (with much less padding), can sit in any of nine spots and have a widest-allowed width, with a live preview on the video. 1 new test.
 
 0.37.0 - Sales Page: the course text wraps around the video (or course picture) instead of staying in a left column; phones still show it full width on top. Customize → Sales Page → the course: Choose video opens a searchable list of the Bunny library (videos used in lessons are marked), or paste an ID, link or embed code; new Video size and Video shape choices (4:3 by default, or widescreen). 2 new tests.
