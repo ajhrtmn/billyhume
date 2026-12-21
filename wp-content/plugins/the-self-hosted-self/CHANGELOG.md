@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.32.6 - Visitors' pages can be cached again: the pop-up message cookie (bhcore_toast_sid) was set on every page for anyone not logged in, and the host's page cache skips any page that sets a cookie, so every visit hit PHP and the database. It's now set only when a message is actually queued. 2 new tests.
+
 3.32.5 - Running the tests no longer notifies or emails real people. On live, the Support messages test ticket sent the admins a "New support ticket: Suite: cannot access course" notification and email on every run. While tests run, only made-up test accounts get notifications and no email leaves the site. 2 new tests.
 
 3.32.4 - GitHub Updates' "Check now" works on the live site: the Job Queue's "Run due jobs now" is no longer blocked there, so the check actually runs and new versions show up. 1 new test.

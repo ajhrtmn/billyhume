@@ -143,6 +143,18 @@ class OUS_CoreTestSuite {
             $rows[] = OUS_TestRunner::assert_same(0, $real ? OUS_Notifications::notify($real, 'test_only', 'Should not arrive') : 0, 'Tests never notify a real person (only made-up test accounts)');
             $rows[] = OUS_TestRunner::assert_true(wp_mail('nobody@example.test', 'Test run', 'x'), 'No real email leaves the site while tests run');
         }
+        $rows[] = OUS_TestRunner::assert_false((bool) has_action('init', [OUS_Toast::class, 'maybe_set_guest_cookie']), 'Visitors get no cookie on a normal page view, so the host can cache the page');
+        $was_user = get_current_user_id();
+        $was_cookie = $_COOKIE[OUS_Toast::COOKIE] ?? null;
+        wp_set_current_user(0);
+        unset($_COOKIE[OUS_Toast::COOKIE]);
+        $queued = OUS_Toast::queue('Guest toast test', 'success');
+        ob_start();
+        OUS_Toast::print_and_consume();
+        $printed = (string) ob_get_clean();
+        $rows[] = OUS_TestRunner::assert_true($queued && strpos($printed, 'Guest toast test') !== false, 'A visitor still sees a pop-up message: the cookie is set only when one is queued');
+        wp_set_current_user($was_user);
+        if ($was_cookie === null) unset($_COOKIE[OUS_Toast::COOKIE]); else $_COOKIE[OUS_Toast::COOKIE] = $was_cookie;
         $tools = apply_filters('ous_debug_tools', []);
         $rows[] = OUS_TestRunner::assert_true(!empty($tools['bh-jobs']['safe_in_production']), 'GitHub Updates: "Check now" can run its queued check on the live site (Job Queue is allowed there)');
         $rows[] = OUS_TestRunner::assert_same(["url('https://new.site/wp-content/f.ttf')", '"https:\/\/new.site\/a.jpg"', 'is: https://new.site.'], $swapped, 'Local export: an old host staging folder in an address (/staging/9240) is dropped');

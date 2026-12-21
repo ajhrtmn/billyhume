@@ -11,9 +11,6 @@ class OUS_Toast {
     const DEFAULT_TTL = 60; // seconds — only needs to survive one redirect round-trip, not sit around
 
     public static function init(): void {
-        // Priority 1 so the guest cookie exists before anything on 'init' calls queue().
-        add_action('init', [self::class, 'maybe_set_guest_cookie'], 1);
-
         add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
         add_action('wp_enqueue_scripts',    [self::class, 'enqueue_assets']);
 
@@ -40,6 +37,7 @@ class OUS_Toast {
     public static function queue(string $message, string $type = 'info', int $ttl_seconds = self::DEFAULT_TTL): bool {
         if (!class_exists('OUS_ReliableStore')) return false;
 
+        if (!is_user_logged_in()) self::maybe_set_guest_cookie();
         $key = self::store_key();
         if (!$key) return false;
 
@@ -69,8 +67,9 @@ class OUS_Toast {
     }
 
     /**
-     * Sets the guest cookie if missing and mirrors it into $_COOKIE, so a
-     * queue() later in this same request can resolve a key.
+     * Sets the guest cookie if missing and mirrors it into $_COOKIE so this request can use it.
+     * WHY: only when a toast is queued. Set on every visit, it stopped the host's page cache
+     * from storing any page, so every visitor hit PHP and the database.
      */
     public static function maybe_set_guest_cookie(): void {
         if (is_user_logged_in() || headers_sent()) return;
