@@ -34,6 +34,7 @@ class BHI_Portal {
             add_action($hook, [self::class, 'reset_back_link']);
         }
         // Logged-out panel deep links go to the base URL, which shows the login card.
+        add_filter('wp_redirect', [self::class, 'keep_redirects_temporary'], 10, 2);
         add_action('template_redirect', [self::class, 'maybe_redirect_panel_when_logged_out']);
         add_action('template_redirect', [self::class, 'never_cache_portal']);
         add_action('template_redirect', [self::class, 'maybe_redirect_logged_in']);
@@ -461,6 +462,18 @@ class BHI_Portal {
         if (!self::is_account_request()) return;
         wp_safe_redirect(home_url('/' . self::REWRITE_SLUG . '/'));
         exit;
+    }
+
+    /**
+     * WHY: the live host lets browsers keep any response for 8 hours, temporary redirects too. An
+     * account tab then bounced back after login, and Buy Now would skip adding to the cart.
+     * @param mixed $location
+     * @param mixed $status
+     * @return mixed
+     */
+    public static function keep_redirects_temporary($location, $status = 302) {
+        if (in_array((int) $status, [302, 303, 307], true) && !headers_sent()) nocache_headers();
+        return $location;
     }
 
     // WHY: the page is per-user, so a full-page cache must never serve the
