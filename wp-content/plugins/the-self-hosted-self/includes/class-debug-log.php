@@ -16,10 +16,10 @@ class OUS_DebugLog {
         add_action('wp_ajax_ous_log_js_error', [self::class, 'ajax_log_js_error']);
 
         add_action('doing_it_wrong_run', function ($function_name, $message) {
-            self::log('warning', "doing_it_wrong: $function_name — $message", [], 'WordPress');
+            self::log_wp_warning("doing_it_wrong: $function_name — $message");
         }, 10, 2);
         add_action('deprecated_function_run', function ($function_name, $replacement) {
-            self::log('warning', "Deprecated function: $function_name" . ($replacement ? " (use $replacement instead)" : ''), [], 'WordPress');
+            self::log_wp_warning("Deprecated function: $function_name" . ($replacement ? " (use $replacement instead)" : ''));
         }, 10, 2);
 
         // Chains to any previously installed handler rather than replacing it.
@@ -118,6 +118,18 @@ class OUS_DebugLog {
     /** @return array<int, array<string, mixed>> */
     public static function request_buffer(): array {
         return self::$request_buffer;
+    }
+
+    /** @var array<string, true> */
+    private static $seen_wp_warnings = [];
+
+    // WHY: plugins can raise the same WordPress warning on every request (8 per page on live);
+    // writing each one made the log a steady load on the database. One row per warning per hour.
+    public static function log_wp_warning(string $message): void {
+        $key = 'wpw_' . md5($message);
+        if (isset(self::$seen_wp_warnings[$key])) return;
+        self::$seen_wp_warnings[$key] = true;
+        self::log_throttled('warning', $key, HOUR_IN_SECONDS, $message, [], 'WordPress');
     }
 
     // Logs at most once per $seconds per $key. WHY: the throttle key goes to wp_options

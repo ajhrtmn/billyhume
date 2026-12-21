@@ -108,6 +108,15 @@ class OUS_ReliabilityTestSuite {
         $wpdb->delete($wpdb->options, ['option_name' => 'ous_log_throttle_' . sanitize_key($key)]);
         $wpdb->delete($wpdb->options, ['option_name' => 'ous_log_throttle_' . sanitize_key($key2)]);
 
+        // A WordPress warning repeated on every request is saved once, not every time.
+        $msg = 'doing_it_wrong: reliability suite ' . $key;
+        $wp_count = fn() => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE message = %s", $msg));
+        OUS_DebugLog::log_wp_warning($msg);
+        OUS_DebugLog::log_wp_warning($msg);
+        $rows[] = OUS_TestRunner::assert_same(1, $wp_count(), 'A repeated WordPress warning is written to the log once, not every time');
+        $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE message = %s", $msg));
+        $wpdb->delete($wpdb->options, ['option_name' => 'ous_log_throttle_wpw_' . md5($msg)]);
+
         return $rows;
     }
 
