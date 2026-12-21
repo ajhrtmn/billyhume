@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.32.4 - GitHub Updates' "Check now" works on the live site: the Job Queue's "Run due jobs now" is no longer blocked there, so the check actually runs and new versions show up. 1 new test.
+
 3.32.3 - The error log saves a repeated WordPress warning once an hour instead of on every page load. On live a WooCommerce add-on raised 8 warnings per request, each one a database write. 1 new test.
 
 3.32.2 - Match a Local export drops an old host staging folder from addresses (/staging/9240/...), which had broken the Optima heading font on live. One test now accepts how newer WordPress strips scripts.

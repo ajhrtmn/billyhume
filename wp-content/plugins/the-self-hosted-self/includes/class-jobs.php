@@ -154,6 +154,9 @@ class OUS_Jobs {
             'handle' => [self::class, 'handle_debug_action'],
             'reset' => [self::class, 'reset_debug'],
             'group' => OUS_Debug::GROUP_MONITORING,
+            // WHY: "Run due jobs now" only runs what cron would run anyway, and GitHub Updates'
+            // "Check now" relies on it; blocked on live, the check never ran.
+            'safe_in_production' => true,
         ];
         return $tools;
     }
