@@ -137,6 +137,8 @@ class OUS_CoreTestSuite {
 
         $swapped = OUS_Site_Import::swap_urls(['a' => 'see http://old.local/x and https://old.local/y', 'b' => ['c' => '"http:\/\/old.local\/z"']], 'http://old.local/', 'https://new.site');
         $rows[] = OUS_TestRunner::assert_same(['a' => 'see https://new.site/x and https://new.site/y', 'b' => ['c' => '"https:\/\/new.site\/z"']], $swapped, 'Local export: the other site\'s address becomes this one, also inside saved lists and escaped JSON');
+        $swapped = OUS_Site_Import::swap_urls(["url('http://old.local/staging/9240/wp-content/f.ttf')", '"http:\/\/old.local\/staging\/9240\/a.jpg"', 'is: http://old.local/staging/9240.'], 'http://old.local', 'https://new.site');
+        $rows[] = OUS_TestRunner::assert_same(["url('https://new.site/wp-content/f.ttf')", '"https:\/\/new.site\/a.jpg"', 'is: https://new.site.'], $swapped, 'Local export: an old host staging folder in an address (/staging/9240) is dropped');
 
         $markup = '<!-- wp:etch/component {"ref":5} /--><img class="wp-image-7"> {"mediaId":"7"} {"mediaId":9} <!-- wp:image {"id":7} -->';
         $rows[] = OUS_TestRunner::assert_same(

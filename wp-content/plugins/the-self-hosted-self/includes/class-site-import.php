@@ -360,7 +360,12 @@ class OUS_Site_Import {
             $pairs[$scheme . $host] = $to;
             $pairs[str_replace('/', '\\/', $scheme . $host)] = str_replace('/', '\\/', $to);
         }
-        if (is_string($value)) return strtr($value, $pairs);
+        if (is_string($value)) {
+            // WHY: the site was once copied from a host staging folder; addresses like
+            // <site>/staging/9240/wp-content still sit in Etch's font settings and break fonts.
+            $value = (string) preg_replace('#(https?:(?:\\\\?/){2}' . preg_quote($host, '#') . ')(\\\\?/)staging\2\d+(?![\w-])#', '$1', $value);
+            return strtr($value, $pairs);
+        }
         if (is_array($value)) {
             foreach ($value as $k => $v) $value[$k] = self::swap_urls($v, $from, $to);
         }

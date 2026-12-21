@@ -501,7 +501,8 @@ class BH_Props {
             $r[] = OUS_TestRunner::assert_true(is_wp_error(self::set("$p:greet", 'Hi there')), 'Dropping a {placeholder} is refused');
             $r[] = OUS_TestRunner::assert_true(self::set("$p:greet", 'Hi there', true) === true, '--force saves it anyway');
             self::set("$p:plain", 'Bold <script>alert(1)</script><strong>ok</strong>');
-            $r[] = OUS_TestRunner::assert_same('Bold alert(1)<strong>ok</strong>', self::get("$p:plain")['value'], 'Scripts are stripped; inline HTML is kept');
+            // WHY: newer WordPress drops a script's text too, older keeps it; both are safe.
+            $r[] = OUS_TestRunner::assert_true(in_array(self::get("$p:plain")['value'], ['Bold alert(1)<strong>ok</strong>', 'Bold <strong>ok</strong>'], true), 'Scripts are stripped; inline HTML is kept');
             $r[] = OUS_TestRunner::assert_same(['other' => 'Y'], self::apply($p, ['other' => 'Y']), 'apply() ignores overrides for keys the code no longer has');
             self::set("$p:plain", 'Plain text');
             $r[] = OUS_TestRunner::assert_false(isset(self::overrides($p)['plain']), 'Setting a value back to its default removes the override');

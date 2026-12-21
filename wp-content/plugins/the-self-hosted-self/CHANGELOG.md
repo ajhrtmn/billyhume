@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.32.2 - Match a Local export drops an old host staging folder from addresses (/staging/9240/...), which had broken the Optima heading font on live. One test now accepts how newer WordPress strips scripts.
+
 3.32.1 - Support box: "Support" in the top bar opens a small form (name, email, what's the problem, Send) over the page instead of the empty supporter tiers page. It emails support@billyhume.net, replies go to the person who wrote, and administrators get a copy in their notifications. Robot trap and 5 messages an hour per visitor. Wording in words.php (support_box.*). 3 new tests.
 
 3.31.1 - Temporary redirects are no longer remembered by browsers (the live host kept them for 8 hours). An account tab opened while logged out, such as Notifications, kept bouncing back after logging in; a second click on Buy Now could have reached checkout without the course in the cart.

@@ -10,6 +10,18 @@ The plugin is **WooCommerce PayPal Payments** (free, made by WooCommerce). Blueh
 - Money lands in **your PayPal business account**. Move it to your bank from PayPal.
 - When someone pays, their order completes and the course opens **right away**, with nothing for you to approve.
 
+## Where things stand (December 21, 2026)
+
+Already done on billyhume.net: the site update (step 1), the PayPal plugin installed and turned on (step 2), and the course price set to $99 (step 4). Payments & Shipping is off. **Billy starts at step 3.**
+
+What we need from Billy:
+
+- [ ] His **PayPal Business** login, used by him in step 3 (nobody else should type it).
+- [ ] A **second PayPal account** (a personal one, or a friend's) for the real test purchase in step 6.
+- [ ] Which email address buyers' receipts come **from**. It's currently `hello@codegreer.com`; `support@billyhume.net` would match the rest of the site. Change it in **WooCommerce → Settings → Emails**.
+- [ ] His business address for **WooCommerce → Settings → General**. It's blank, with the state set to California.
+- [ ] The day to open the store (step 5). Until then visitors can't see checkout.
+
 ## Before you start
 
 - [ ] Sarah, AJ and you have agreed on the day.
