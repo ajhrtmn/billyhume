@@ -812,3 +812,15 @@ dialog.bhc-cart::backdrop { background: rgba(0, 0, 0, .55); }
 }
 .bhc-site-footer a:hover,
 .bhc-site-footer a:focus-visible { color: var(--bh-accent, #5d986b); }
+
+/* Support and feedback addresses in the footer. */
+.bhc-site-footer-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+}
+.bhc-site-footer-contact a {
+    color: var(--bh-text, #f3eef7);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

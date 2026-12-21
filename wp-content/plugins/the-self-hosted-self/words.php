@@ -14,6 +14,27 @@
 if (!defined('ABSPATH')) exit;
 
 return [
+    /* ---------- Top bar on the course pages ---------- */
+    'nav.support'               => 'Support',
+    'nav.support_email'         => 'support@billyhume.net', // Support messages go here; empty = no box, and the link opens the supporter tiers page
+
+    /* ---------- The Support box (opens from Support in the top bar and the footer addresses) ---------- */
+    'support_box.support_heading'  => 'How can we help?',
+    'support_box.support_message'  => 'What\'s the problem?',
+    'support_box.support_subject'  => 'Support message from',
+    'support_box.feedback_heading' => 'Send us your feedback',
+    'support_box.feedback_message' => 'What would you like to tell us?',
+    'support_box.feedback_subject' => 'Feedback from',
+    'support_box.name'             => 'Your name',
+    'support_box.email'            => 'Your email',
+    'support_box.send'             => 'Send',
+    'support_box.sending'          => 'Sending…',
+    'support_box.close'            => 'Close',
+    'support_box.sent'             => 'Thanks, your message was sent.',
+    'support_box.missing'          => 'Please fill in your name, a working email address and your message.',
+    'support_box.limit'            => 'That\'s a lot of messages in a short time. Please try again in an hour.',
+    'support_box.failed'           => 'That didn\'t send. Please try again, or write to {email}.',
+
     /* ---------- Log in ---------- */
     'reset.title'               => 'Reset your password',
     'reset.back'                => '← Back to log in',

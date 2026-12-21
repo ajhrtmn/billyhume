@@ -84,6 +84,16 @@ class OUS_MenuSync {
                 $items[] = ['label' => $label, 'url' => (string) get_permalink($pid), 'id' => $pid, 'match' => $label];
             }
         }
+        // WHY: people click "Support" for help, and the supporter tiers page is empty. The email
+        // comes first; with none set, the link goes to that page as before.
+        $support = OUS_SupportBox::address();
+        if ($support !== '') {
+            $items = array_values(array_filter($items, fn($it) => $it['match'] !== 'Support'));
+            $item = ['label' => OUS_Words::get('nav.support'), 'url' => 'mailto:' . $support, 'id' => 0, 'match' => 'Support', 'box' => 'support'];
+            // Just before Account, where it was.
+            $at = array_search('Account', array_column($items, 'match'), true);
+            array_splice($items, $at === false ? count($items) : (int) $at, 0, [$item]);
+        }
         /**
          * @param array<int, array{label:string,url:string,id:int,match:string}> $items
          * @param int $current queried object id
@@ -108,8 +118,8 @@ class OUS_MenuSync {
         if ($items) {
             echo '<span class="bh-eco-nav-links">';
             foreach ($items as $it) {
-                $active = ((int) ($it['id'] ?? 0) === $current) || (($it['match'] ?? '') !== '' && $it['match'] === $active_match);
-                echo '<a class="bh-eco-nav-link' . ($active ? ' is-active' : '') . '" href="' . esc_url($it['url']) . '">'
+                $active = ($current && (int) ($it['id'] ?? 0) === $current) || (($it['match'] ?? '') !== '' && $it['match'] === $active_match);
+                echo '<a class="bh-eco-nav-link' . ($active ? ' is-active' : '') . '" href="' . esc_url($it['url']) . '"' . (!empty($it['box']) ? ' data-bh-support="' . esc_attr($it['box']) . '"' : '') . '>'
                     . esc_html($it['label']) . '</a>';
             }
             echo '</span>';

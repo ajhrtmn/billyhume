@@ -147,7 +147,7 @@ class BHC_Sales_Page {
     }
 
     public static function enqueue(): void {
-        if (!self::is_sales_page() && !apply_filters('bh_standalone_surface', false)) return;
+        if (!self::is_sales_page() && !self::is_checkout() && !apply_filters('bh_standalone_surface', false)) return;
         wp_enqueue_style('bhc-sales', BHC_URL . 'assets/css/sales.css', [], BHC_VER);
         // Fonts picked with the text boxes' Font menu (all of them while editing in Customize).
         if (self::is_sales_page() && class_exists('BHY_Style')) {
@@ -588,8 +588,13 @@ class BHC_Sales_Page {
 
     /* ---------------- footer on every course-site page ---------------- */
 
+    /** WooCommerce's checkout, and the thank-you page after it: they come with no footer of their own. */
+    private static function is_checkout(): bool {
+        return function_exists('is_checkout') && is_checkout();
+    }
+
     public static function render_footer(): void {
-        if (is_admin() || (!self::is_sales_page() && !apply_filters('bh_standalone_surface', false))) return;
+        if (is_admin() || (!self::is_sales_page() && !self::is_checkout() && !apply_filters('bh_standalone_surface', false))) return;
         $s = self::settings();
         $copyright = str_replace('{year}', gmdate('Y'), (string) ($s['footer_copyright'] ?? BHC_Words::get('footer.copyright')));
         $links = '';
@@ -599,7 +604,15 @@ class BHC_Sales_Page {
                 $links .= '<a href="' . esc_url((string) get_permalink($page)) . '">' . BHC_Words::e('footer.' . $word) . '</a>';
             }
         }
+        // antispambot() writes the address as character codes: the same to people, harder for spam robots to collect.
+        $contact = '';
+        foreach (['support', 'feedback'] as $word) {
+            $email = sanitize_email(BHC_Words::get('footer.' . $word . '_email'));
+            if (!is_email($email)) continue;
+            $contact .= '<span>' . BHC_Words::e('footer.' . $word . '_label') . ' <a href="mailto:' . antispambot($email) . '" data-bh-support="' . $word . '">' . antispambot($email) . '</a></span>';
+        }
         echo '<footer class="bhc-site-footer" data-bh-keep><div class="bhc-site-footer-inner"><span>' . esc_html($copyright) . '</span>'
+            . ($contact !== '' ? '<div class="bhc-site-footer-contact">' . $contact . '</div>' : '')
             . ($links !== '' ? '<nav aria-label="' . esc_attr(BHC_Words::get('footer.nav_label')) . '">' . $links . '</nav>' : '') . '</div></footer>';
     }
 

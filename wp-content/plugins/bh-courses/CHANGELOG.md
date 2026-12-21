@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.16 - The footer on the Sales Page, course, lesson, Downloads, account and checkout pages shows support@ and feedback@; clicking one opens the Support box (words.php, footer.*).
+
 0.38.12 - Course feedback is also emailed to support@billyhume.net (words.php, admin.feedback.email_to), and replying writes to the student. Site notifications are unchanged. 1 new test.
 
 0.38.11 - Sales Page video: starts silent from the beginning on every visit, plays once, and has a "Play with sound" button (top right) that starts it over with sound and fades away. When it ends, a still card with the course logo covers the player's controls until you hover. Lessons keep their sound (Bunny carries "muted" from one video to the next).

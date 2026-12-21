@@ -202,6 +202,10 @@ return [
     'footer.privacy'            => 'Privacy Policy',
     'footer.terms'              => 'Terms of Service',
     'footer.nav_label'          => 'Policies',
+    'footer.support_label'      => 'Need help?',
+    'footer.support_email'      => 'support@billyhume.net', // empty = not shown
+    'footer.feedback_label'     => 'Feedback:',
+    'footer.feedback_email'     => 'feedback@billyhume.net', // empty = not shown
 
     'catalog.kicker'            => 'Course Catalog',
     'catalog.title'             => 'Courses',
