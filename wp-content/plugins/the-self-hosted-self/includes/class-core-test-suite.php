@@ -157,6 +157,15 @@ class OUS_CoreTestSuite {
         if ($was_cookie === null) unset($_COOKIE[OUS_Toast::COOKIE]); else $_COOKIE[OUS_Toast::COOKIE] = $was_cookie;
         $tools = apply_filters('ous_debug_tools', []);
         $rows[] = OUS_TestRunner::assert_true(!empty($tools['bh-jobs']['safe_in_production']), 'GitHub Updates: "Check now" can run its queued check on the live site (Job Queue is allowed there)');
+        if (class_exists('ActionScheduler') && OUS_Jobs::library_available()) {
+            $ran = false;
+            $job = function () use (&$ran) { $ran = true; };
+            add_action('bhcore_test_run_now', $job);
+            OUS_Jobs::enqueue('bhcore_test_run_now', ['test' => 1]);
+            OUS_Jobs::run_due_library_jobs(5, 'bhcore_test_run_now');
+            remove_action('bhcore_test_run_now', $job);
+            $rows[] = OUS_TestRunner::assert_true($ran, '"Run due jobs now" runs queued jobs (such as the GitHub update check) straight away');
+        }
         $rows[] = OUS_TestRunner::assert_same(["url('https://new.site/wp-content/f.ttf')", '"https:\/\/new.site\/a.jpg"', 'is: https://new.site.'], $swapped, 'Local export: an old host staging folder in an address (/staging/9240) is dropped');
 
         $markup = '<!-- wp:etch/component {"ref":5} /--><img class="wp-image-7"> {"mediaId":"7"} {"mediaId":9} <!-- wp:image {"id":7} -->';

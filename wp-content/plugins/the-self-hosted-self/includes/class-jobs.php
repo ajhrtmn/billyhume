@@ -187,6 +187,7 @@ class OUS_Jobs {
 
     public static function handle_debug_action(string $action): string {
         if ($action === 'run_now') {
+            self::run_due_library_jobs(100);
             self::run_due_jobs(100);
             return OUS_Words::get('admin.jobs.ran_up_100_due_jobs');
         }
@@ -269,6 +270,18 @@ class OUS_Jobs {
             'run_after' => gmdate('Y-m-d H:i:s', time() + $delay_seconds),
         ]);
         return (int) $wpdb->insert_id;
+    }
+
+    // WHY: with Action Scheduler, enqueue() puts jobs there, not in the fallback table, so
+    // "Run due jobs now" did nothing and GitHub Updates' "Check now" never showed new versions.
+    public static function run_due_library_jobs(int $batch_size = 20, string $hook = ''): int {
+        if (!class_exists('ActionScheduler') || !function_exists('as_get_scheduled_actions')) return 0;
+        $ids = as_get_scheduled_actions([
+            'group' => 'bhcore', 'hook' => $hook, 'status' => ActionScheduler_Store::STATUS_PENDING,
+            'date' => as_get_datetime_object(), 'date_compare' => '<=', 'per_page' => $batch_size,
+        ], 'ids');
+        foreach ((array) $ids as $id) ActionScheduler::runner()->process_action((int) $id, 'Debug Tools');
+        return count((array) $ids);
     }
 
     // Runs a bounded batch of due fallback-queue jobs from WP-Cron every minute. Left hooked even
