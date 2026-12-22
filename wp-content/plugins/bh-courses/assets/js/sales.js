@@ -263,6 +263,26 @@
      * Repeats the testimonials until one run is wider than the row, then doubles that run, so
      * sliding by exactly half (the CSS animation) loops with no visible jump.
      */
+    const drifts = new Map();
+    /**
+     * Moves the row a little every frame. WHY not a CSS animation: Safari played the long
+     * slide wrong on some Macs (a fast pass, then empty space), with correct measurements.
+     */
+    function drift(root, track, viewport, shift, seconds) {
+        window.cancelAnimationFrame(drifts.get(root) || 0);
+        const perMs = shift / (seconds * 1000);
+        let pos = 0;
+        let last = 0;
+        function frame(now) {
+            const held = root.classList.contains('is-paused') || viewport.matches(':hover, :focus-within');
+            if (last && !held)
+                pos = (pos + (now - last) * perMs) % shift;
+            last = now;
+            track.style.transform = 'translateX(' + (-pos).toFixed(2) + 'px)';
+            drifts.set(root, window.requestAnimationFrame(frame));
+        }
+        drifts.set(root, window.requestAnimationFrame(frame));
+    }
     function buildDrift(root) {
         const track = root.querySelector('.bhc-testi-track');
         const viewport = root.querySelector('.bhc-testi-viewport');
@@ -271,6 +291,8 @@
         track.querySelectorAll('[data-bhc-clone]').forEach(function (c) { c.remove(); });
         const originals = Array.from(track.children);
         root.classList.remove('is-moving');
+        window.cancelAnimationFrame(drifts.get(root) || 0);
+        track.style.transform = '';
         if (!originals.length || reduceMotion)
             return;
         function clone(el) {
@@ -285,8 +307,16 @@
         for (let r = 1; r < repeats; r++)
             originals.forEach(function (o) { track.appendChild(clone(o)); });
         Array.from(track.children).slice(0, originals.length * repeats).forEach(function (o) { track.appendChild(clone(o)); });
-        track.style.setProperty('--bhc-testi-count', String(originals.length * repeats));
+        // Slide exactly to where the repeated set starts, then wrap: a seamless loop.
+        const all = track.children;
+        const copyStart = all[originals.length * repeats];
+        const shift = copyStart ? copyStart.offsetLeft - all[0].offsetLeft : 0;
+        if (shift <= 0)
+            return;
+        // Customize -> Course boxes -> testimonial speed: seconds per box.
+        const perBox = parseFloat(getComputedStyle(root).getPropertyValue('--bh-comp-sales_course-testimonial_speed')) || 8;
         root.classList.add('is-moving');
+        drift(root, track, viewport, shift, perBox * originals.length * repeats);
     }
     function setupTestimonials(root) {
         const pop = root.querySelector('.bhc-testi-pop');

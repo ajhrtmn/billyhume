@@ -424,22 +424,12 @@
     mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
 /* WHY margin, not gap: each box carries its own spacing, so two identical runs are exactly
-   half the track and the loop has no hitch. */
+   half the track and the loop has no hitch. sales.ts moves the track each frame. */
 .bhc-testi-track {
     display: flex;
     width: max-content;
     padding: 4px 0;
     will-change: transform;
-}
-.bhc-sales-testimonials.is-moving .bhc-testi-track {
-    animation: bhc-testi-drift calc(var(--bh-comp-sales_course-testimonial_speed, 8s) * var(--bhc-testi-count, 4)) linear infinite;
-}
-.bhc-sales-testimonials.is-paused .bhc-testi-track,
-.bhc-testi-viewport:hover .bhc-testi-track,
-.bhc-testi-viewport:focus-within .bhc-testi-track { animation-play-state: paused; }
-@keyframes bhc-testi-drift {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
 }
 /* WHY display: block: Automatic.css makes a <figure> holding a <blockquote> a spaced-out
    flex column, which opened a two-line gap above the name. */
@@ -447,6 +437,9 @@
     display: block;
     box-sizing: border-box;
     flex: 0 0 300px;
+    /* WHY width too: Safari sizes the max-content track from each box's one-line text,
+       ignoring flex-basis, so the drift raced past and then scrolled empty space. */
+    width: 300px;
     margin: 0 20px 0 0;
     padding: 16px 18px;
     /* Customize -> Course boxes -> Testimonial box colors */
