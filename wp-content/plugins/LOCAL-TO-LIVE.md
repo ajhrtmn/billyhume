@@ -32,7 +32,7 @@ Code changes travel through GitHub, never by copying files.
 
 1. Ask Claude on your computer to **commit and push dev**.
 2. On live: **Site Tools → Debug Tools → GitHub Updates → Check now → Update now**.
-3. Purge the cache: black bar at the top → **Caching → Purge All**.
+3. Purge the cache: **Settings → WP Super Cache → Delete Cache**.
 
 ## Match a Local export
 
@@ -46,7 +46,7 @@ The easy way to bring your design, Etch, course and lesson work across: one zip,
 3. Choose the zip and click **Upload zip**. It goes up in small pieces, so leave the page open until it finishes (a few minutes for a big site).
 4. You get a list of everything it can bring over, each marked **New** (not on live yet), **Changed** (different on live) or **Same**. Tick what you want, or click **Tick everything new or changed**.
 5. Click **Bring over what's ticked**. Pictures, PDFs and other files those pages, courses and lessons use are copied too.
-6. Purge the cache (**Caching → Purge All**) and look at the pages.
+6. Purge the cache (**Settings → WP Super Cache → Delete Cache**) and look at the pages.
 7. Doesn't look right? Click **Undo last zip** in the same section. It puts back what live had before.
 
 **Good to know:**
@@ -69,7 +69,7 @@ A smaller alternative for wording, Design Suite, Sales Page boxes, and the text 
 2. wp-admin → **Site Tools → Debug Tools → Copy settings between sites**.
 3. Choose the file and click **Upload and apply**.
 4. Read the message it shows. It lists what was copied and anything it **skipped**, for example a lesson that doesn't exist on live yet.
-5. Purge the cache (**Caching → Purge All**) and look at the pages.
+5. Purge the cache (**Settings → WP Super Cache → Delete Cache**) and look at the pages.
 6. Doesn't look right? Click **Undo last upload** in the same section, straight away.
 
 It only updates courses and lessons that already exist on live, and doesn't copy files. For new ones, or their files, use **Match a Local export**.

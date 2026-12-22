@@ -33,7 +33,7 @@ What we need from Billy:
 
 1. wp-admin → **Site Tools → Debug Tools → GitHub Updates**.
 2. Click **Check now**, then **Update now**.
-3. Purge the page cache: in the black bar at the top, **Caching → Purge All**.
+3. Clear the page cache: **Settings → WP Super Cache → Delete Cache**.
 
 ## Step 2: Install the PayPal plugin
 
@@ -63,7 +63,7 @@ WooCommerce may be in "Coming soon" mode, which hides the cart and checkout from
 
 1. **WooCommerce → Settings → Site visibility**.
 2. Choose **Live** and click **Save changes**.
-3. Purge the page cache again (**Caching → Purge All**).
+3. Clear the page cache again (**Settings → WP Super Cache → Delete Cache**).
 
 ## Step 6: Check it works
 

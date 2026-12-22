@@ -12,7 +12,7 @@ How changes on `dev` reach `billyhume.net`. Third-party plugins (WooCommerce, Ma
    (With a private repo, check on the GitHub website instead; this URL needs a login.)
 3. **Live wp-admin → Site Tools → Debug Tools → GitHub Updates → Check now.** It queues a background check; reload after a moment, and click Check now again if the "On GitHub" column still shows the old number.
 4. **Update now** on each row that says "Update available". Update the core plugin first when it has an update.
-5. **Purge the page cache**: admin bar → Caching → Purge All (and Cloudflare, if it's in front). The host caches pages for 8 hours, and a cached page still loads the old CSS/JS.
+5. **The page cache** (the free WP Super Cache plugin) clears itself after an update. To clear it by hand: Settings → WP Super Cache → **Delete Cache**. Saved pages last an hour at most; signed-in people always get fresh pages. (Bluehost's own plugin and its "Caching" menu were turned off in December 2026.)
 6. **Check**: open a lesson and a contest page (also at phone width) and confirm the asset version changed:
    ```bash
    curl -s "https://billyhume.net/lesson/<any-lesson>/" | grep -oE "courses\.js\?ver=[0-9.]+"
@@ -47,7 +47,7 @@ The repo dropped seven plugins (bh-streaming, bh-video, bh-live, bh-feedback, bh
 
 | Problem | Where |
 |---|---|
-| FTP, host page cache, Cloudflare, DNS | Billy's host developer (CodeGreer) |
+| FTP, Cloudflare, DNS | Billy's host developer (CodeGreer) |
 | Bunny Stream (403s, chapters, allowed domains) | Bunny dashboard → Stream; see `PRIVATE-VIDEO-SETUP.md` |
 | Update now fails or the panel is blank | Debug Tools → Console & Logs, then `class-github-updates.php` |
 | White screen after an update | Turn on `WP_DEBUG_LOG` in `wp-config.php`, read `wp-content/debug.log`, turn it off again |

@@ -18,6 +18,7 @@ class OUS_CoreTestSuite {
      */
     public static function register($suites): array {
         $suites['the-self-hosted-self'] = ['label' => 'The Self-Hosted Self (core)', 'callback' => [self::class, 'run']];
+        $suites['the-self-hosted-self-page-cache'] = ['label' => 'Page cache', 'callback' => ['OUS_PageCache', 'run_tests']];
         $suites['the-self-hosted-self-auth'] = ['label' => 'The Self-Hosted Self (auth & sign-up security)', 'callback' => [self::class, 'run_auth']];
         return $suites;
     }

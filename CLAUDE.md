@@ -82,7 +82,7 @@ The live site updates its plugins from the **`dev`** branch on GitHub, through *
 
 1. Commit on `dev` (version bump and CHANGELOG in the same commit).
 2. Push `dev` **only when Billy says to**.
-3. On the live site: GitHub Updates → **Check now** → **Update now**, then purge the page cache (admin bar → Caching → Purge All).
+3. On the live site: GitHub Updates → **Check now** → **Update now**. The page cache (WP Super Cache) clears itself; by hand it's Settings → WP Super Cache → **Delete Cache**.
 
 If the GitHub repository is private, the live site needs a read-only GitHub token saved in GitHub Updates (see the runbook) or updates stop.
 

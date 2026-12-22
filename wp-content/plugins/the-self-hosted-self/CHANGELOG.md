@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.33.0 - Saved pages (WP Super Cache) are cleared automatically after a plugin update or a change to the Sales Page, colors, wording or Etch styles, so visitors see it straight away.
+
 3.32.9 - Code checker (PHPStan) warnings about the Support link in the top bar cleared; nothing changes on the site.
 
 3.32.8 - The site's own emails (course notices, the Support box) come from "Billy Hume" at support@billyhume.net instead of "WordPress". WooCommerce's emails already set their own sender and are unchanged (words.php: mail.from_name, mail.from_email). 1 new test.
