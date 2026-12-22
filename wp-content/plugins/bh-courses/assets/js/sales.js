@@ -59,6 +59,7 @@
         return e;
     }
     function setUpCart(dialog) {
+        var _a;
         const base = dialog.dataset.store || '';
         const product = parseInt(dialog.dataset.product || '0', 10);
         const words = JSON.parse(dialog.dataset.words || '{}');
@@ -69,6 +70,8 @@
         if (!base || !product || !list || !total || !checkout)
             return null;
         const fallback = checkout.href;
+        // WHY: the course keeps the cart picture picked in Customize, not the store's product image (the logo).
+        const coursePic = (_a = list.querySelector('.bhc-cart-thumb img')) === null || _a === void 0 ? void 0 : _a.cloneNode(true);
         let nonce = '';
         function call(path, body) {
             return fetch(base + path, {
@@ -93,7 +96,10 @@
                 const row = el('div', 'bhc-cart-item');
                 const thumb = el('div', 'bhc-cart-thumb');
                 const pic = item.images[0];
-                if (pic) {
+                if (item.id === product && coursePic) {
+                    thumb.appendChild(coursePic.cloneNode(true));
+                }
+                else if (pic) {
                     const img = el('img', '');
                     img.src = pic.thumbnail;
                     img.alt = text(pic.alt || item.name);

@@ -2,6 +2,7 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.20 - The cart panel shows the course's cart picture from Customize (not the store's product image, which is the logo).
 0.38.19 - The Sales Page cart panel is now the real WooCommerce cart: Add to Cart puts the course in the cart and the panel shows what's really there, with Remove, and plus/minus for anything sold in more than one (future merch; a course stays at one). Check Out goes to the checkout with the cart as it is. Without WooCommerce or JavaScript the old buy link still works.
 0.38.17 - The course card says "Continue" as soon as someone has watched part of any video, and Continue (also in the bottom bar) goes back to the lesson they were last watching. Getting a course no longer sends a second "You're in" email (the store's welcome email covers it); it stays in the site's notifications. 2 new tests.
 0.38.16 - The footer on the Sales Page, course, lesson, Downloads, account and checkout pages shows support@ and feedback@; clicking one opens the Support box (words.php, footer.*).

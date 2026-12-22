@@ -87,6 +87,8 @@
         const note = dialog.querySelector<HTMLElement>('.bhc-cart-note');
         if (!base || !product || !list || !total || !checkout) return null;
         const fallback = checkout.href;
+        // WHY: the course keeps the cart picture picked in Customize, not the store's product image (the logo).
+        const coursePic = list.querySelector('.bhc-cart-thumb img')?.cloneNode(true) as HTMLImageElement | undefined;
         let nonce = '';
 
         function call(path: string, body?: object): Promise<StoreCart> {
@@ -112,7 +114,9 @@
                 const row = el('div', 'bhc-cart-item');
                 const thumb = el('div', 'bhc-cart-thumb');
                 const pic = item.images[0];
-                if (pic) {
+                if (item.id === product && coursePic) {
+                    thumb.appendChild(coursePic.cloneNode(true));
+                } else if (pic) {
                     const img = el('img', '');
                     img.src = pic.thumbnail;
                     img.alt = text(pic.alt || item.name);
