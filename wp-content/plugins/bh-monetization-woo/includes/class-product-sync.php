@@ -92,8 +92,10 @@ class BHM_ProductSync {
         $meta_key = '_bhm_purchase_wc_product_id';
         $existing_id = (int) get_post_meta($object_id, $meta_key, true);
         $title = get_the_title($object_id);
-        $labels = ['bhs_release' => 'Album', 'bh_course' => 'Course'];
-        $name = $title . ' (' . ($labels[$post_type] ?? 'Track') . ')';
+        // WHY no "(Course)": buyers see this name in the cart, at checkout and on receipts (Billy's call).
+        $labels = ['bhs_release' => 'Album', 'bh_course' => ''];
+        $label = $labels[$post_type] ?? 'Track';
+        $name = $label === '' ? $title : $title . ' (' . $label . ')';
 
         if (class_exists('BH_Commerce')) {
             $product_id = BH_Commerce::upsert_product($existing_id, [
