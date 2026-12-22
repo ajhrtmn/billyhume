@@ -318,17 +318,20 @@ class BHC_Progress {
         foreach ($lesson_ids as $lesson_id) {
             if (get_post_status($lesson_id) !== 'publish') continue;
             if (class_exists('BHC_Gate') && !BHC_Gate::lesson_is_open($user_id, $lesson_id)) continue;
-            $step_count = BHC_Steps::count($lesson_id);
-            if (!$step_count) continue;
-            $done_count = $user_id ? count(self::completed_steps($user_id, $lesson_id)) : 0;
-            if ($done_count < $step_count) return $lesson_id;
+            if (BHC_Steps::count($lesson_id) && !self::lesson_is_done($user_id, $lesson_id)) return $lesson_id;
         }
         return null;
     }
 
+    private static function lesson_is_done(int $user_id, int $lesson_id): bool {
+        $step_count = BHC_Steps::count($lesson_id);
+        return $user_id && $step_count && count(self::completed_steps($user_id, $lesson_id)) >= $step_count;
+    }
+
     /**
-     * The lesson the student was last partway through a video in, or null. Video positions are
-     * saved most recent last and cleared when a video is finished (save_video_position).
+     * The unfinished lesson the student was last partway through a video in, or null.
+     * WHY skip finished ones: rewatching part of a video saves a spot again, and a finished
+     * course would say "Continue" forever instead of "Review".
      */
     public static function last_watched_lesson(int $user_id, int $course_id): ?int {
         if (!$user_id) return null;
@@ -336,6 +339,7 @@ class BHC_Progress {
         foreach (self::lessons_by_recent_watch(is_array($positions) ? $positions : [], BHC_PostTypes::lesson_order($course_id)) as $lesson_id) {
             if (get_post_status($lesson_id) !== 'publish') continue;
             if (class_exists('BHC_Gate') && !BHC_Gate::lesson_is_open($user_id, $lesson_id)) continue;
+            if (self::lesson_is_done($user_id, $lesson_id)) continue;
             return $lesson_id;
         }
         return null;
@@ -357,7 +361,7 @@ class BHC_Progress {
         return $found;
     }
 
-    /** Where Continue goes: the lesson last watched, else the first unfinished one. */
+    /** Where Continue goes: the unfinished lesson last watched, else the first unfinished one. */
     public static function resume_lesson(int $user_id, int $course_id): ?int {
         return self::last_watched_lesson($user_id, $course_id) ?? self::first_incomplete_lesson($user_id, $course_id);
     }

@@ -95,7 +95,7 @@ class OUS_MenuSync {
             array_splice($items, $at === false ? count($items) : (int) $at, 0, [$item]);
         }
         /**
-         * @param array<int, array{label:string,url:string,id:int,match:string}> $items
+         * @param array<int, array{label:string,url:string,id:int,match:string,box?:string}> $items
          * @param int $current queried object id
          */
         $items = apply_filters('bh_eco_nav_items', $items, $current);

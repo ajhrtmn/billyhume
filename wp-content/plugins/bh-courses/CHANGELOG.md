@@ -2,6 +2,7 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.26 - Continue skips lessons already finished. Rewatching part of a video after finishing the course left the button on "Continue" instead of "Review course", and mid-course it led back to a finished lesson. 2 new tests.
 0.38.25 - After paying for a course, a window over My Courses confirms the order (order number, course, total), says the receipt was emailed and, for an account made at checkout, that a set-password email was sent too, with a Start the course button. Wording in words.php (thanks.*).
 0.38.24 - Phones: tapping a testimonial opens it again. The row stops the moment a finger touches it, lifting opens that testimonial, and a second tap or a tap elsewhere closes it. Mouse hover on computers is unchanged.
 0.38.23 - Safari (and DuckDuckGo on Macs): the Sales Page testimonials no longer race across and then leave a long empty gap on some computers. The row is now moved by the page itself each frame instead of a CSS animation (same speed setting, same pause on hover or tap), and each box has a fixed width.

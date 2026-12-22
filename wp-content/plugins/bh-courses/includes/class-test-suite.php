@@ -201,6 +201,11 @@ class BHC_TestSuite {
         $wpdb->delete(BHC_Tables::progress(), ['user_id' => $uid, 'lesson_id' => $pl]);
         BHC_Progress::mark_step_complete($uid, $pl, 0);
         $rows[] = OUS_TestRunner::assert_same(50, BHC_Progress::course_percent($uid, $pc), 'Progress: adding a step to a finished lesson shows what is left');
+        BHC_Progress::save_video_position($uid, $pl, 0, 60);
+        $rows[] = OUS_TestRunner::assert_same($pl, BHC_Progress::last_watched_lesson($uid, $pc), 'Continue: goes to the unfinished lesson whose video was last watched');
+        BHC_Progress::mark_step_complete($uid, $pl, 1);
+        $rows[] = OUS_TestRunner::assert_same(null, BHC_Progress::resume_lesson($uid, $pc), 'Continue: rewatching part of a finished lesson does not bring it back (a finished course says Review)');
+        BHC_Progress::save_video_position($uid, $pl, 0, 0);
         $wpdb->delete(BHC_Tables::progress(), ['user_id' => $uid, 'lesson_id' => $pl]);
         wp_delete_post($pl, true);
         wp_delete_post($pc, true);
