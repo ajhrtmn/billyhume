@@ -323,6 +323,10 @@
         if (!pop)
             return;
         let hideTimer = 0;
+        // WHY: after a touch, phones send a pretend hover and click; those are ignored so a
+        // tap is handled once, by the touch code below.
+        let lastTouch = 0;
+        const fromTouch = function () { return Date.now() - lastTouch < 800; };
         function show(box) {
             window.clearTimeout(hideTimer);
             pop.innerHTML = box.innerHTML;
@@ -344,15 +348,59 @@
                 root.classList.remove('is-paused');
             }, 180);
         }
+        function hideNow() {
+            window.clearTimeout(hideTimer);
+            pop.hidden = true;
+            root.classList.remove('is-paused');
+        }
+        // Phones: the row stops the moment a finger touches it, so the tap lands on the box
+        // under the finger; lifting opens it, and a second tap (or a tap elsewhere) closes it.
+        root.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse')
+                return;
+            lastTouch = Date.now();
+            root.classList.add('is-paused');
+        });
+        root.addEventListener('pointercancel', function () {
+            if (pop.hidden)
+                root.classList.remove('is-paused');
+        });
+        root.addEventListener('pointerup', function (e) {
+            if (e.pointerType === 'mouse')
+                return;
+            lastTouch = Date.now();
+            const target = e.target;
+            const box = target.closest('.bhc-testi');
+            if (target.closest('.bhc-testi-pop') || !box) {
+                hideNow();
+                return;
+            }
+            const index = String(Array.from(box.parentElement.children).indexOf(box));
+            if (!pop.hidden && pop.dataset.bhcFor === index) {
+                hideNow();
+                return;
+            }
+            show(box);
+            pop.dataset.bhcFor = index;
+        });
+        document.addEventListener('pointerup', function (e) {
+            if (e.pointerType !== 'mouse' && !pop.hidden && !root.contains(e.target))
+                hideNow();
+        });
         root.addEventListener('mouseover', function (e) {
+            if (fromTouch())
+                return;
             const box = e.target.closest('.bhc-testi');
             if (box)
                 show(box);
             else if (e.target.closest('.bhc-testi-pop'))
                 window.clearTimeout(hideTimer);
         });
-        root.addEventListener('mouseleave', hideSoon);
+        root.addEventListener('mouseleave', function () { if (!fromTouch())
+            hideSoon(); });
         root.addEventListener('mouseout', function (e) {
+            if (fromTouch())
+                return;
             const to = e.relatedTarget;
             if (!to || !to.closest || !(to.closest('.bhc-testi') || to.closest('.bhc-testi-pop')))
                 hideSoon();
@@ -363,8 +411,10 @@
                 show(box);
         });
         root.addEventListener('focusout', hideSoon);
-        // Phones: a tap opens it, a second tap (or a tap elsewhere) closes it.
+        // Keyboard and older browsers without pointer events: a click opens and closes it.
         root.addEventListener('click', function (e) {
+            if (fromTouch())
+                return;
             // The opened testimonial covers its box, so tapping it is the "close" tap.
             if (e.target.closest('.bhc-testi-pop')) {
                 pop.hidden = true;
