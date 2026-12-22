@@ -12,7 +12,7 @@ How changes on `dev` reach `billyhume.net`. Third-party plugins (WooCommerce, Ma
    (With a private repo, check on the GitHub website instead; this URL needs a login.)
 3. **Live wp-admin → Site Tools → Debug Tools → GitHub Updates → Check now.** It queues a background check; reload after a moment, and click Check now again if the "On GitHub" column still shows the old number.
 4. **Update now** on each row that says "Update available". Update the core plugin first when it has an update.
-5. **The page cache** (the free WP Super Cache plugin) clears itself after an update. To clear it by hand: Settings → WP Super Cache → **Delete Cache**. Saved pages last an hour at most; signed-in people always get fresh pages. (Bluehost's own plugin and its "Caching" menu were turned off in December 2026.)
+5. **The page cache** (the free WP Super Cache plugin) clears itself after an update. To clear it by hand: Settings → WP Super Cache → **Delete Cache**. Saved pages last an hour at most; signed-in people always get fresh pages. (Bluehost's own plugin and its "Caching" menu were turned off in December 2026.) Never saved, because they are personal or take payment: account, cart, checkout, `/product/`, gifts, contests, lessons and courses (Settings → WP Super Cache → Advanced → Rejected URL Strings).
 6. **Check**: open a lesson and a contest page (also at phone width) and confirm the asset version changed:
    ```bash
    curl -s "https://billyhume.net/lesson/<any-lesson>/" | grep -oE "courses\.js\?ver=[0-9.]+"
