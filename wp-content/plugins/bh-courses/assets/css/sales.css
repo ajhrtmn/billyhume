@@ -867,3 +867,58 @@ dialog.bhc-cart[data-busy="1"] .bhc-cart-items { opacity: .5; }
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+/* "Order confirmed" window over My Courses after paying (BHC_PortalPanel). */
+dialog.bhc-thanks {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    background: rgba(0, 0, 0, .65);
+}
+dialog.bhc-thanks:not([open]) { display: none; }
+.bhc-thanks-box {
+    position: relative;
+    box-sizing: border-box;
+    width: min(460px, 100%);
+    padding: 28px 24px 24px;
+    border: 1px solid var(--bh-border, #332640);
+    border-radius: 14px;
+    color: var(--bh-text, #f3eef7);
+    background: var(--bh-surface, #16131b);
+    text-align: center;
+}
+.bhc-thanks-box h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    color: inherit;
+}
+.bhc-thanks-box p {
+    margin: 0 0 12px;
+    line-height: 1.5;
+}
+.bhc-thanks-order { color: var(--bh-text-dim, #b5a5c5); }
+.bhc-thanks-box .bhc-btn { margin-top: 8px; }
+.bhc-thanks-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    min-width: 40px;
+    min-height: 40px;
+    border: 0;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--bh-text-dim, #b5a5c5);
+    background: none;
+    cursor: pointer;
+}
+.bhc-thanks-close:hover { color: var(--bh-text, #f3eef7); }

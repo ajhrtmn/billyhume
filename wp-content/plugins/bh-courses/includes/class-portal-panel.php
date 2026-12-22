@@ -12,7 +12,8 @@ class BHC_PortalPanel {
         add_filter('bhi_portal_default_panel', [self::class, 'default_panel_for_students'], 10, 2);
         // Both hooks come from bh-monetization-woo; they never fire when it's inactive.
         add_action('bhm_entitlement_granted', [self::class, 'enroll_on_purchase'], 10, 4);
-        add_filter('bhm_post_purchase_redirect', [self::class, 'redirect_after_course_purchase'], 10, 2);
+        add_filter('bhm_post_purchase_redirect', [self::class, 'redirect_after_course_purchase'], 10, 3);
+        add_action('wp_footer', [self::class, 'render_order_confirmed']);
         add_filter('bhm_send_entitlement_notice', [self::class, 'skip_generic_purchase_notice'], 10, 4);
     }
 
@@ -36,9 +37,43 @@ class BHC_PortalPanel {
     }
 
     /** @param array<string, array<int, int>> $purchased post type => object ids */
-    public static function redirect_after_course_purchase(string $target, array $purchased): string {
+    public static function redirect_after_course_purchase(string $target, array $purchased, int $order_id = 0): string {
         if ($target !== '' || empty($purchased['bh_course']) || !class_exists('BHI_Portal')) return $target;
-        return home_url('/' . BHI_Portal::REWRITE_SLUG . '/courses/');
+        // bhc_order: My Courses opens with the "order confirmed" window (render_order_confirmed).
+        return add_query_arg(array_filter(['bhc_order' => $order_id]), home_url('/' . BHI_Portal::REWRITE_SLUG . '/courses/'));
+    }
+
+    /**
+     * After paying, a window over My Courses: the order went through, the receipt is in their
+     * email, and (for an account made at checkout) the set-password email too. Only for the
+     * signed-in buyer's own paid order. <dialog open> + method="dialog" closes without script.
+     */
+    public static function render_order_confirmed(): void {
+        $order_id = isset($_GET['bhc_order']) ? absint($_GET['bhc_order']) : 0;
+        if (!$order_id || !is_user_logged_in() || !function_exists('wc_get_order')) return;
+        $order = wc_get_order($order_id);
+        if (!$order instanceof \WC_Order || (int) $order->get_customer_id() !== get_current_user_id() || !$order->is_paid()) return;
+        $course_id = 0;
+        foreach ($order->get_items() as $item) {
+            if (!$item instanceof \WC_Order_Item_Product) continue;
+            $object_id = (int) get_post_meta($item->get_product_id(), '_bhm_purchase_object_id', true);
+            if ($object_id && get_post_type($object_id) === 'bh_course') { $course_id = $object_id; break; }
+        }
+        if (!$course_id) return;
+        $user = wp_get_current_user();
+        $created = $order->get_date_created();
+        // An account made at checkout is minutes older than the order at most.
+        $new_account = $created && abs($created->getTimestamp() - (int) strtotime($user->user_registered . ' UTC')) < HOUR_IN_SECONDS;
+        $lesson = class_exists('BHC_Progress') ? BHC_Progress::resume_lesson($user->ID, $course_id) : null;
+        $start = (string) get_permalink($lesson ?: $course_id);
+        echo '<dialog open class="bhc-thanks" aria-labelledby="bhc-thanks-title"><form method="dialog" class="bhc-thanks-box">';
+        echo '<button type="submit" class="bhc-thanks-close" aria-label="' . esc_attr(BHC_Words::get('thanks.close')) . '">&times;</button>';
+        echo '<h2 id="bhc-thanks-title">' . BHC_Words::e('thanks.title') . '</h2>';
+        echo '<p class="bhc-thanks-order">' . BHC_Words::e('thanks.order', ['number' => $order->get_order_number(), 'course' => get_the_title($course_id)]) . ' &middot; ' . wp_kses_post($order->get_formatted_order_total()) . '</p>';
+        echo '<p>' . BHC_Words::e('thanks.receipt', ['email' => $order->get_billing_email()]) . '</p>';
+        if ($new_account) echo '<p>' . BHC_Words::e('thanks.password') . '</p>';
+        echo '<a class="bhc-btn" href="' . esc_url($start) . '">' . BHC_Words::e('thanks.start') . '</a>';
+        echo '</form></dialog>';
     }
 
     // User-bar quick link only when there's a course in progress: the most recently

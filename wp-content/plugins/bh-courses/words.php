@@ -233,6 +233,13 @@ return [
 
     /* ---------- "My Courses" in the account area ---------- */
     'portal.tab'                => 'My Courses',
+    /* The window over My Courses right after paying */
+    'thanks.title'              => 'Thanks! Your order is confirmed.',
+    'thanks.order'              => 'Order #{number}: {course}',
+    'thanks.receipt'            => 'We\'ve emailed your receipt to {email}.',
+    'thanks.password'           => 'We\'ve also emailed you a link to set your password, so you can sign in next time.',
+    'thanks.start'              => 'Start the course →',
+    'thanks.close'              => 'Close',
     'portal.heading'            => 'My Courses',
     'portal.achievements'       => 'Achievements',
     'portal.none'               => 'You\'re not enrolled in any courses yet.',
