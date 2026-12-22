@@ -293,7 +293,9 @@
         let pos = 0;
         let last = 0;
         function frame(now: number) {
-            const held = root.classList.contains('is-paused') || viewport.matches(':hover, :focus-within');
+            // WHY is-touched: phones keep :hover on the last spot tapped, which held the row still.
+            const held = root.classList.contains('is-paused') || viewport.matches(':focus-within')
+                || (!root.classList.contains('is-touched') && viewport.matches(':hover'));
             if (last && !held) pos = (pos + (now - last) * perMs) % shift;
             last = now;
             track.style.transform = 'translateX(' + (-pos).toFixed(2) + 'px)';
@@ -376,7 +378,10 @@
         root.addEventListener('pointerdown', function (e) {
             if (e.pointerType === 'mouse') return;
             lastTouch = Date.now();
-            root.classList.add('is-paused');
+            root.classList.add('is-paused', 'is-touched');
+        });
+        root.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'mouse') root.classList.remove('is-touched');
         });
         root.addEventListener('pointercancel', function () {
             if (pop.hidden) root.classList.remove('is-paused');
@@ -408,6 +413,9 @@
             const to = e.relatedTarget as HTMLElement | null;
             if (!to || !to.closest || !(to.closest('.bhc-testi') || to.closest('.bhc-testi-pop'))) hideSoon();
         });
+        // WHY: a tap also focuses the box, which reopened a testimonial the same tap had just closed
+        // (and kept the row stopped). Cancelling the pretend mousedown keeps focus where it was.
+        root.addEventListener('mousedown', function (e) { if (fromTouch()) e.preventDefault(); });
         root.addEventListener('focusin', function (e) {
             const box = (e.target as HTMLElement).closest<HTMLElement>('.bhc-testi');
             if (box) show(box);

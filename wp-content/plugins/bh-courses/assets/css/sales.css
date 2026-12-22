@@ -907,7 +907,19 @@ dialog.bhc-thanks:not([open]) { display: none; }
     line-height: 1.5;
 }
 .bhc-thanks-order { color: var(--bh-text-dim, #b5a5c5); }
-.bhc-thanks-box .bhc-btn { margin-top: 8px; }
+/* WHY styled here: the window sits outside the account page's main box, so neither portal.css nor
+   courses.css reaches this button, and it showed as a plain underlined link. */
+.bhc-thanks-box .bhc-btn {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 11px 22px;
+    border-radius: var(--bh-radius-sm, 6px);
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--bh-accent-contrast, #0a090c);
+    background: var(--bh-accent, #5d986b);
+}
+.bhc-thanks-box .bhc-btn:hover { background: var(--bh-accent-hover, #4f835c); }
 .bhc-thanks-close {
     position: absolute;
     top: 6px;
