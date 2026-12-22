@@ -43,6 +43,131 @@
     document.querySelectorAll('dialog.bhc-cart').forEach(function (d) {
         d.addEventListener('close', function () { d.classList.remove('is-open'); });
     });
+    function text(html) {
+        return new DOMParser().parseFromString(html, 'text/html').documentElement.textContent || '';
+    }
+    function money(value, m) {
+        const minor = m.currency_minor_unit || 0;
+        return m.currency_prefix + (parseInt(value, 10) / Math.pow(10, minor)).toFixed(minor) + m.currency_suffix;
+    }
+    function el(tag, cls, label) {
+        const e = document.createElement(tag);
+        if (cls)
+            e.className = cls;
+        if (label !== undefined)
+            e.textContent = label;
+        return e;
+    }
+    function setUpCart(dialog) {
+        const base = dialog.dataset.store || '';
+        const product = parseInt(dialog.dataset.product || '0', 10);
+        const words = JSON.parse(dialog.dataset.words || '{}');
+        const list = dialog.querySelector('[data-bhc-cart-items]');
+        const total = dialog.querySelector('[data-bhc-cart-total]');
+        const checkout = dialog.querySelector('[data-bhc-cart-checkout]');
+        const note = dialog.querySelector('.bhc-cart-note');
+        if (!base || !product || !list || !total || !checkout)
+            return null;
+        const fallback = checkout.href;
+        let nonce = '';
+        function call(path, body) {
+            return fetch(base + path, {
+                method: body ? 'POST' : 'GET',
+                credentials: 'same-origin',
+                headers: body ? { 'Content-Type': 'application/json', Nonce: nonce } : {},
+                body: body ? JSON.stringify(body) : undefined,
+            }).then(function (r) {
+                nonce = r.headers.get('Nonce') || nonce;
+                if (!r.ok)
+                    throw new Error(String(r.status));
+                return r.json();
+            });
+        }
+        function render(cart) {
+            list.replaceChildren();
+            dialog.dataset.busy = '';
+            if (!cart.items.length) {
+                list.appendChild(el('p', 'bhc-cart-empty', words.empty));
+            }
+            cart.items.forEach(function (item) {
+                const row = el('div', 'bhc-cart-item');
+                const thumb = el('div', 'bhc-cart-thumb');
+                const pic = item.images[0];
+                if (pic) {
+                    const img = el('img', '');
+                    img.src = pic.thumbnail;
+                    img.alt = text(pic.alt || item.name);
+                    thumb.appendChild(img);
+                }
+                const name = el('div', 'bhc-cart-name');
+                name.appendChild(el('strong', '', text(item.name)));
+                const tools = el('div', 'bhc-cart-tools');
+                // Plus and minus only for things you can have more than one of (not a course).
+                if (item.quantity_limits.maximum > 1) {
+                    const step = item.quantity_limits.multiple_of || 1;
+                    const less = el('button', 'bhc-cart-qty-btn', '−');
+                    less.type = 'button';
+                    less.setAttribute('aria-label', words.fewer || '');
+                    less.disabled = item.quantity - step < item.quantity_limits.minimum;
+                    less.addEventListener('click', function () { change('update-item', { key: item.key, quantity: item.quantity - step }); });
+                    const more = el('button', 'bhc-cart-qty-btn', '+');
+                    more.type = 'button';
+                    more.setAttribute('aria-label', words.more || '');
+                    more.disabled = item.quantity + step > item.quantity_limits.maximum;
+                    more.addEventListener('click', function () { change('update-item', { key: item.key, quantity: item.quantity + step }); });
+                    tools.append(less, el('span', 'bhc-cart-qty', String(item.quantity)), more);
+                }
+                const remove = el('button', 'bhc-cart-remove', words.remove);
+                remove.type = 'button';
+                remove.addEventListener('click', function () { change('remove-item', { key: item.key }); });
+                tools.appendChild(remove);
+                name.appendChild(tools);
+                row.append(thumb, name, el('span', 'bhc-cart-price', money(item.totals.line_total, item.totals)));
+                list.appendChild(row);
+            });
+            total.textContent = money(cart.totals.total_price, cart.totals);
+            checkout.hidden = !cart.items.length;
+            checkout.href = dialog.dataset.checkout || fallback;
+            if (note)
+                note.hidden = !cart.items.length;
+        }
+        function failed() {
+            var _a;
+            dialog.dataset.busy = '';
+            (_a = list.querySelector('.bhc-cart-error')) === null || _a === void 0 ? void 0 : _a.remove();
+            list.appendChild(el('p', 'bhc-cart-error', words.error));
+            // Without the Store API, Check Out still works: the buy link puts the course in the cart.
+            checkout.href = fallback;
+            checkout.hidden = false;
+        }
+        function change(path, body) {
+            dialog.dataset.busy = '1';
+            call('cart/' + path, body).then(render).catch(function () { call('cart').then(render).catch(failed); });
+        }
+        // Opening the panel: put the course in the real cart (once), then show what's in it.
+        return function open() {
+            dialog.dataset.busy = '1';
+            call('cart')
+                .then(function (cart) {
+                if (cart.items.some(function (i) { return i.id === product; }))
+                    return cart;
+                return call('cart/add-item', { id: product, quantity: 1 });
+            })
+                .then(render)
+                .catch(failed);
+        };
+    }
+    const cartOpeners = new Map();
+    document.addEventListener('click', function (e) {
+        var _a, _b;
+        const opener = (_a = e.target) === null || _a === void 0 ? void 0 : _a.closest('[data-bhc-cart-open]');
+        const dialog = opener ? document.getElementById(opener.dataset.bhcCartOpen || '') : null;
+        if (!dialog || !dialog.dataset.store)
+            return;
+        if (!cartOpeners.has(dialog))
+            cartOpeners.set(dialog, setUpCart(dialog));
+        (_b = cartOpeners.get(dialog)) === null || _b === void 0 ? void 0 : _b();
+    });
     // WHY: Bunny remembers "muted" for all its videos, so our silent start would leave the
     // lessons silent too. This note tells courses.ts to turn the sound back on, once.
     function noteMuted(byUs) {

@@ -388,6 +388,9 @@ class BHC_Sales_Page {
      * for people who already bought. The cart panel opens from Add to Cart (sales.ts).
      * Free and supporter-only courses get a plain way in instead.
      */
+    // The cart panel's wording for sales.ts (words.php cart.*).
+    const CART_WORDS = ['remove', 'fewer', 'more', 'empty', 'error'];
+
     private static function purchase(int $course_id): string {
         $title = get_the_title($course_id);
         $heading = (string) (self::course_setting($course_id, 'purchase_heading') ?? BHC_Words::get('sales.purchase_heading', ['course' => $title]));
@@ -425,16 +428,21 @@ class BHC_Sales_Page {
         $out .= '</div></div>';
 
         // The cart panel: a <dialog>, so Esc, focus and the dimmed backdrop come from the browser.
-        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title">';
+        // With WooCommerce, sales.ts makes it the real cart (Store API); this markup is the fallback.
+        $live = self::for_sale($course_id) && (string) self::course_setting($course_id, 'checkout_url') === '' && function_exists('wc_get_checkout_url');
+        $store = $live ? ' data-store="' . esc_url(rest_url('wc/store/v1/')) . '" data-product="' . (int) self::product_id($course_id) . '" data-checkout="' . esc_url(wc_get_checkout_url()) . '" data-words="' . esc_attr((string) wp_json_encode(array_combine(self::CART_WORDS, array_map(fn($k) => BHC_Words::get('cart.' . $k), self::CART_WORDS)))) . '"' : '';
+        $out .= '<dialog class="bhc-cart" id="' . esc_attr($dialog_id) . '" aria-labelledby="' . esc_attr($dialog_id) . '-title"' . $store . '>';
         $out .= '<div class="bhc-cart-head"><h2 id="' . esc_attr($dialog_id) . '-title">' . BHC_Words::e('cart.title') . '</h2>'
             . '<button type="button" class="bhc-cart-close" data-bhc-cart-close aria-label="' . esc_attr(BHC_Words::get('cart.close')) . '">&times;</button></div>';
-        $out .= '<div class="bhc-cart-item"><div class="bhc-cart-thumb">' . $cart_img . '</div>'
+        $out .= '<div class="bhc-cart-items" data-bhc-cart-items aria-live="polite"><div class="bhc-cart-item"><div class="bhc-cart-thumb">' . $cart_img . '</div>'
             . '<div class="bhc-cart-name"><strong>' . esc_html($title) . '</strong>'
+            // WHY: the panel is a preview (nothing is in WooCommerce's cart until Check Out), so Remove just closes it.
+            . '<button type="button" class="bhc-cart-remove" data-bhc-cart-close>' . BHC_Words::e('cart.remove') . '</button>'
             . '</div>'
-            . '<span class="bhc-cart-price" data-bhc-cart-price>' . esc_html($price) . '</span></div>';
-        $out .= '<div class="bhc-cart-total"><span>' . BHC_Words::e('cart.estimated_total') . '</span><strong data-bhc-cart-price>' . esc_html($price) . '</strong></div>';
+            . '<span class="bhc-cart-price" data-bhc-cart-price>' . esc_html($price) . '</span></div></div>';
+        $out .= '<div class="bhc-cart-total"><span>' . BHC_Words::e('cart.estimated_total') . '</span><strong data-bhc-cart-price data-bhc-cart-total>' . esc_html($price) . '</strong></div>';
         $out .= '<p class="bhc-cart-note">' . BHC_Words::e('cart.note') . '</p>';
-        $out .= '<a class="bhc-btn bhc-cart-checkout" href="' . esc_url($checkout) . '">' . BHC_Words::e('cart.checkout') . '</a>';
+        $out .= '<a class="bhc-btn bhc-cart-checkout" data-bhc-cart-checkout href="' . esc_url($checkout) . '">' . BHC_Words::e('cart.checkout') . '</a>';
         $out .= '</dialog>';
         return $out;
     }
