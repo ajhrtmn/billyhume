@@ -96,6 +96,12 @@ class OUS_CoreTestSuite {
         }
         if (class_exists('OUS_Site_Import')) $rows = array_merge($rows, self::run_site_import_tests());
 
+        $rows[] = OUS_TestRunner::assert_same(
+            ['support@billyhume.net', 'Billy Hume', 'shop@example.com', 'My Shop'],
+            [BH_Mail::from_address('wordpress@billyhume.net'), BH_Mail::from_name('WordPress'), BH_Mail::from_address('shop@example.com'), BH_Mail::from_name('My Shop')],
+            'Email sender: WordPress\'s default sender becomes Billy Hume at support@; a sender someone else set (WooCommerce) is left alone'
+        );
+
         return $rows;
     }
 

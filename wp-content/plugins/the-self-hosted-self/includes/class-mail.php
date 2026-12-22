@@ -7,6 +7,27 @@ if (!defined('ABSPATH')) exit;
  * Returns true when handed to the transport, not when delivered.
  */
 class BH_Mail {
+    public static function init(): void {
+        add_filter('wp_mail_from', [self::class, 'from_address']);
+        add_filter('wp_mail_from_name', [self::class, 'from_name']);
+    }
+
+    // Only WordPress's own default ("WordPress", wordpress@<site>) is replaced; WooCommerce
+    // and anything else that sets its own sender are left alone.
+    /** @param mixed $address */
+    public static function from_address($address): string {
+        $address = (string) $address;
+        $ours = sanitize_email(OUS_Words::get('mail.from_email'));
+        return (stripos($address, 'wordpress@') === 0 && is_email($ours)) ? $ours : $address;
+    }
+
+    /** @param mixed $name */
+    public static function from_name($name): string {
+        $name = (string) $name;
+        $ours = OUS_Words::get('mail.from_name');
+        return ($name === 'WordPress' && $ours !== '') ? $ours : $name;
+    }
+
     /**
      * @param array $args {
      *   @type string $to           Raw recipient email. Takes priority over user_id if both given.

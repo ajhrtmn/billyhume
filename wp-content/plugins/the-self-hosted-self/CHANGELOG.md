@@ -2,6 +2,7 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.32.8 - The site's own emails (course notices, the Support box) come from "Billy Hume" at support@billyhume.net instead of "WordPress". WooCommerce's emails already set their own sender and are unchanged (words.php: mail.from_name, mail.from_email). 1 new test.
 3.32.7 - "Run due jobs now" in Debug Tools runs the waiting background jobs straight away. It only looked in the backup job list, which is empty when Action Scheduler is in use, so it did nothing; that is also why GitHub Updates' "Check now" still showed no new version on live. 1 new test.
 
 3.32.6 - Visitors' pages can be cached again: the pop-up message cookie (bhcore_toast_sid) was set on every page for anyone not logged in, and the host's page cache skips any page that sets a cookie, so every visit hit PHP and the database. It's now set only when a message is actually queued. 2 new tests.

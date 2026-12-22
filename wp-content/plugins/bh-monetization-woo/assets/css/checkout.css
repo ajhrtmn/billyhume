@@ -78,6 +78,22 @@
 	padding-top: 16px;
 }
 
+/* "Add coupons": launch codes are typed here, so it has to stand out on the dark page. */
+.wc-block-components-totals-coupon .wc-block-components-panel__button {
+	padding: 10px 14px;
+	border: 1px solid var(--bh-accent, #5d986b);
+	border-radius: 8px;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--bh-accent, #5d986b);
+	background: color-mix(in srgb, var(--bh-accent, #5d986b) 12%, transparent);
+	opacity: 1;
+}
+.wc-block-components-totals-coupon .wc-block-components-panel__button:hover {
+	background: color-mix(in srgb, var(--bh-accent, #5d986b) 22%, transparent);
+}
+.wc-block-components-totals-coupon .wc-block-components-panel__button svg { fill: currentColor; }
+
 @media (prefers-reduced-motion: reduce) {
 	.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button {
 		transition: none;

@@ -96,10 +96,11 @@ add_action('bhc_enrolled', function ($user_id, $course_id) {
     OUS_Notifications::notify(
         $user_id,
         'course_enrolled',
-        'Enrolled: ' . $course->post_title,
+        BHC_Words::get('notifications.enrolled', ['course' => $course->post_title]),
         BHC_Words::get('admin.crm_integration.re_start_whenever_re_ready'),
         get_permalink($course_id),
-        BHC_Words::get('admin.crm_integration.bh_courses')
+        BHC_Words::get('admin.crm_integration.bh_courses'),
+        false // WHY: site notification only; the store's welcome email already tells them (Billy's call)
     );
 }, 10, 2);
 

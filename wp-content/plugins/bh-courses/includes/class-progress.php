@@ -326,6 +326,42 @@ class BHC_Progress {
         return null;
     }
 
+    /**
+     * The lesson the student was last partway through a video in, or null. Video positions are
+     * saved most recent last and cleared when a video is finished (save_video_position).
+     */
+    public static function last_watched_lesson(int $user_id, int $course_id): ?int {
+        if (!$user_id) return null;
+        $positions = get_user_meta($user_id, self::VIDEO_POSITIONS_META, true);
+        foreach (self::lessons_by_recent_watch(is_array($positions) ? $positions : [], BHC_PostTypes::lesson_order($course_id)) as $lesson_id) {
+            if (get_post_status($lesson_id) !== 'publish') continue;
+            if (class_exists('BHC_Gate') && !BHC_Gate::lesson_is_open($user_id, $lesson_id)) continue;
+            return $lesson_id;
+        }
+        return null;
+    }
+
+    /**
+     * This course's lessons that have a saved video position, most recently watched first.
+     * @param array<string, int> $positions "lesson:step" => seconds, oldest first
+     * @param array<int, int> $lesson_ids
+     * @return array<int, int>
+     */
+    public static function lessons_by_recent_watch(array $positions, array $lesson_ids): array {
+        $in_course = array_flip(array_map('intval', $lesson_ids));
+        $found = [];
+        foreach (array_reverse(array_keys($positions)) as $key) {
+            $lesson_id = (int) strtok((string) $key, ':');
+            if (isset($in_course[$lesson_id]) && !in_array($lesson_id, $found, true)) $found[] = $lesson_id;
+        }
+        return $found;
+    }
+
+    /** Where Continue goes: the lesson last watched, else the first unfinished one. */
+    public static function resume_lesson(int $user_id, int $course_id): ?int {
+        return self::last_watched_lesson($user_id, $course_id) ?? self::first_incomplete_lesson($user_id, $course_id);
+    }
+
     /* ---------------- enrollment (drip scheduling's clock-start) ---------------- */
 
     // Cheap no-op on repeat visits (INSERT IGNORE). Returns true only on the first-ever

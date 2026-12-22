@@ -24,6 +24,7 @@ return [
     'course.credits_heading'    => 'Credits',
     'course.start'              => 'Start →',
     'course.continue'           => 'Continue →',
+    'notifications.enrolled'    => 'Enrolled: {course}', // the bell notification when someone gets a course
     'course.review'             => 'Review course',
     'progress.complete'         => 'complete',
     'progress.mastery'          => 'Mastery: {pct}%',

@@ -374,9 +374,11 @@ class BHC_Render_Course {
 
     // "Where should this student go next", shared with the catalog card.
     public static function render_continue_cta(int $uid, int $course_id, int $percent): string {
-        $target_lesson = BHC_Progress::first_incomplete_lesson($uid, $course_id);
+        // WHY: "Continue" as soon as any video was watched, not only after a whole lesson is finished.
+        $watched = BHC_Progress::last_watched_lesson($uid, $course_id);
+        $target_lesson = $watched ?? BHC_Progress::first_incomplete_lesson($uid, $course_id);
         if ($target_lesson) {
-            return '<a class="bhc-btn bhc-continue-btn" href="' . esc_url(get_permalink($target_lesson)) . '">' . BHC_Words::e($percent > 0 ? 'course.continue' : 'course.start') . '</a>';
+            return '<a class="bhc-btn bhc-continue-btn" href="' . esc_url(get_permalink($target_lesson)) . '">' . BHC_Words::e($percent > 0 || $watched ? 'course.continue' : 'course.start') . '</a>';
         }
         // Nothing to resume: only offer "Review" when actually complete.
         if ($percent >= 100) {

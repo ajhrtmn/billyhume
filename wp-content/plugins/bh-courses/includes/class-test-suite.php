@@ -728,6 +728,10 @@ class BHC_TestSuite {
         // Cleanup.
         $wpdb->delete($table, ['user_id' => $uid, 'lesson_id' => $lesson_id]);
 
+        $positions = ['11:0' => 40, '99:0' => 10, '12:1' => 75, '11:2' => 5];
+        $rows[] = OUS_TestRunner::assert_same([11, 12], BHC_Progress::lessons_by_recent_watch($positions, [10, 11, 12]), 'Continue: lessons this course has a saved video spot in, most recently watched first; other courses ignored');
+        $rows[] = OUS_TestRunner::assert_same([], BHC_Progress::lessons_by_recent_watch([], [10, 11]), 'Continue: nothing watched yet means no lesson to go back to (the button says Start)');
+
         return $rows;
     }
 

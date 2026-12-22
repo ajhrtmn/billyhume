@@ -2,14 +2,14 @@
 /**
  * Plugin Name: Site Core (The Self-Hosted Self)
  * Description: The required base for Billy Hume's site: accounts and the member portal, the Design Suite (colors, fonts, spacing), Debug Tools, logs, tests, email, background jobs and GitHub Updates. The Courses, Contests, Sales, Support, People and Mailing-list plugins all build on it.
- * Version:     3.32.7
+ * Version:     3.32.8
  * Requires PHP: 8.2
  */
 if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('OUS_VER', '3.32.7');
+define('OUS_VER', '3.32.8');
 
 define('OUS_PATH', plugin_dir_path(__FILE__));
 define('OUS_URL',  plugin_dir_url(__FILE__));
@@ -118,6 +118,7 @@ add_action('init', function () {
 }, 20);
 add_action('init',          ['OUS_UserBar', 'init']);
 add_action('init',          ['OUS_SupportBox', 'init']);
+add_action('init',          ['BH_Mail', 'init']);
 add_action('init',          ['OUS_Audit', 'init']);
 add_action('init',          ['OUS_Revisions', 'init']);
 // WHY deferred to 'init': this class implements WC_Log_Handler_Interface, which

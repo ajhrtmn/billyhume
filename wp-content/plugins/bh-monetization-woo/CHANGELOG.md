@@ -2,6 +2,7 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.10.2 - The "Add coupons" link on the checkout and cart pages is green, bigger and outlined so buyers can find where to type a code.
 0.10.1 - The red "test mode on the live site" warning (and its test) now also recognizes WooCommerce PayPal Payments, the PayPal plugin this site will use. PAYMENTS-SETUP.md rewritten for that plugin. 1 new test.
 
 0.10.0 - Checkout looks right on phone and desktop: proper side padding and spacing (it touched the screen edges), field labels you can read on a dark site, and Place Order is a real full-width button (color and text color adjustable in the Design Suite under "Checkout page"). A course-only order asks only for name, email and country, no street address. 1 new test.

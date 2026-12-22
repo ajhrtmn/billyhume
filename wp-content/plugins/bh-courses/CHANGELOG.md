@@ -2,6 +2,7 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.17 - The course card says "Continue" as soon as someone has watched part of any video, and Continue (also in the bottom bar) goes back to the lesson they were last watching. Getting a course no longer sends a second "You're in" email (the store's welcome email covers it); it stays in the site's notifications. 2 new tests.
 0.38.16 - The footer on the Sales Page, course, lesson, Downloads, account and checkout pages shows support@ and feedback@; clicking one opens the Support box (words.php, footer.*).
 
 0.38.12 - Course feedback is also emailed to support@billyhume.net (words.php, admin.feedback.email_to), and replying writes to the student. Site notifications are unchanged. 1 new test.

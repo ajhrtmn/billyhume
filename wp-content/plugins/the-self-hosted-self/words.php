@@ -16,6 +16,8 @@ if (!defined('ABSPATH')) exit;
 return [
     /* ---------- Top bar on the course pages ---------- */
     'nav.support'               => 'Support',
+    'mail.from_name'            => 'Billy Hume', // the sender on the site's own emails (in place of "WordPress")
+    'mail.from_email'           => 'support@billyhume.net',
     'nav.support_email'         => 'support@billyhume.net', // Support messages go here; empty = no box, and the link opens the supporter tiers page
 
     /* ---------- The Support box (opens from Support in the top bar and the footer addresses) ---------- */
