@@ -70,12 +70,12 @@ class BHC_ProgressAdmin {
         $students = $matrix['user_ids'];
         if (!$lesson_ids || !$students) return;
 
-        $stalled_cutoff = current_time('timestamp') - (self::STALLED_DAYS * DAY_IN_SECONDS);
+        $stalled_cutoff = time() - (self::STALLED_DAYS * DAY_IN_SECONDS);
         $stalled = 0;
         foreach ($students as $user_id) {
             if (isset($completed_user_ids[$user_id])) continue;
             $last = $matrix['last_activity'][$user_id] ?? null;
-            if ($last && strtotime($last) < $stalled_cutoff) $stalled++;
+            if ($last && OUS_Clock::from_db((string) $last) < $stalled_cutoff) $stalled++;
         }
 
         echo '<div class="bhy-card">';
@@ -229,7 +229,7 @@ class BHC_ProgressAdmin {
         foreach ($lesson_titles as $title) echo '<th>' . esc_html($title) . '</th>';
         echo '</tr></thead><tbody>';
 
-        $stalled_cutoff = current_time('timestamp') - (self::STALLED_DAYS * DAY_IN_SECONDS);
+        $stalled_cutoff = time() - (self::STALLED_DAYS * DAY_IN_SECONDS);
 
         foreach ($students as $user_id) {
             $done_total = 0;
@@ -239,13 +239,13 @@ class BHC_ProgressAdmin {
             $last_activity = $matrix['last_activity'][$user_id] ?? null;
             $user = get_userdata($user_id);
             $name = $user ? ($user->display_name ?: $user->user_login) : "User #$user_id";
-            $is_stalled = !$completed && $last_activity && strtotime($last_activity) < $stalled_cutoff;
+            $is_stalled = !$completed && $last_activity && OUS_Clock::from_db((string) $last_activity) < $stalled_cutoff;
 
             echo '<tr>';
             echo '<td><strong>' . esc_html($name) . '</strong>' . ($is_stalled ? ' <span title="Quiet ' . self::STALLED_DAYS . '+ days, not finished" style="color:#b32d2e;">&#9888;</span>' : '') . '</td>';
             echo '<td><div class="bhc-admin-progress-bar" style="background:#e0e0e0;border-radius:3px;width:120px;height:8px;display:inline-block;overflow:hidden;vertical-align:middle;"><div style="background:#2271b1;height:100%;width:' . (int) $percent . '%;"></div></div> ' . (int) $percent . '%</td>';
             echo '<td>' . ($completed ? '&#10003; Yes' : '&#8212;') . '</td>';
-            echo '<td>' . ($last_activity ? esc_html(human_time_diff(strtotime($last_activity), current_time('timestamp')) . ' ago') : '&#8212;') . '</td>';
+            echo '<td>' . ($last_activity ? esc_html(OUS_Clock::since(OUS_Clock::from_db((string) $last_activity)) . ' ago') : '&#8212;') . '</td>';
 
             foreach ($lesson_ids as $lesson_id) {
                 $done = count($matrix['completed'][$user_id][$lesson_id] ?? []);

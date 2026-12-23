@@ -326,7 +326,7 @@ class BHCRM_CardLog {
         } else {
             echo '<ul class="bhcrm-card-log-list" style="list-style:none;margin:0;padding:0;">';
             foreach ($feedback as $entry) {
-                $when = mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $entry['created_at']);
+                $when = wp_date(get_option('date_format') . ' ' . get_option('time_format'), OUS_Clock::from_db((string) $entry['created_at']));
                 echo '<li style="border-bottom:1px solid #dcdcde;padding:8px 0;">';
                 echo '<div style="font-size:12px;color:#646970;">' . esc_html($entry['author_name']) . ' &middot; ' . esc_html($when) . '</div>';
                 echo '<div>' . esc_html($entry['note']) . '</div>';

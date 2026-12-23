@@ -117,11 +117,15 @@ class BHCRM_Notes {
 
         $note_id = $wpdb->insert_id;
         if ($reminder_mysql && class_exists('OUS_Jobs')) {
-            $delay = max(0, strtotime($reminder_mysql) - time());
-            OUS_Jobs::enqueue('bhcrm_note_reminder', ['note_id' => $note_id], $delay);
+            OUS_Jobs::enqueue('bhcrm_note_reminder', ['note_id' => $note_id], self::reminder_delay($reminder_mysql));
         }
 
         return $note_id;
+    }
+
+    /** Seconds until a reminder is due, 0 once it is. It was typed in the site's time zone, not universal time. */
+    public static function reminder_delay(string $reminder_at): int {
+        return max(0, OUS_Clock::from_site($reminder_at) - time());
     }
 
     // Reminder job handler: notifies the note's author only.
@@ -176,12 +180,12 @@ class BHCRM_Notes {
         foreach ($notes as $n) {
             $author = $n['author_id'] ? get_userdata($n['author_id']) : null;
             $author_name = $author ? ($author->display_name ?: $author->user_login) : 'Unknown';
-            $when = mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $n['created_at']);
+            $when = wp_date(get_option('date_format') . ' ' . get_option('time_format'), OUS_Clock::from_db((string) $n['created_at']));
             echo '<li style="border-bottom:1px solid #dcdcde;padding:10px 0;">';
             echo '<div style="font-size:12px;color:#646970;">' . esc_html($author_name) . ' &middot; ' . esc_html($when) . '</div>';
             echo '<div style="white-space:pre-wrap;">' . esc_html($n['note']) . '</div>';
             if ($n['reminder_at']) {
-                $due = strtotime($n['reminder_at']) <= time();
+                $due = self::reminder_delay((string) $n['reminder_at']) === 0;
                 $reminder_when = mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $n['reminder_at']);
                 $dismissed = (int) $n['reminder_dismissed'] === 1;
                 echo '<div style="margin-top:4px;font-size:12px;">'

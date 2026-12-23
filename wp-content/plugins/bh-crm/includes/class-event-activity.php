@@ -115,7 +115,7 @@ class BHCRM_Event_Activity {
             $subject = $r['subject_type'] !== '' ? esc_html($r['subject_type']) . ' #' . (int) $r['subject_id'] : '—';
 
             echo '<tr>';
-            echo '<td>' . esc_html(mysql2date('M j, Y g:ia', $r['occurred_at'])) . '</td>';
+            echo '<td>' . esc_html((string) wp_date('M j, Y g:ia', OUS_Clock::from_utc((string) $r['occurred_at']))) . '</td>';
             echo '<td>' . esc_html(self::type_label($r['type'])) . '</td>';
             echo '<td>' . $subject . '</td>';
             echo '<td>' . ($details ? esc_html(implode(', ', $details)) : '—') . '</td>';

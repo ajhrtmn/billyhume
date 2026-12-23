@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.16.7 - The times of a person's votes, in People, show in the site's time zone.
+
 3.16.6 - The "public" boxes on the sign-up and entry forms show their tick again; a ticked box looked empty. The note above them now says why we ask and who sees the answers (that wording was being replaced by an older sentence).
 
 3.16.5 - The Live Console also shows people's Instagram name (from their profile). Fix: ticking "public" next to Discord, Twitch or YouTube on the entry form was never saved, so the Live Console said not to mention them; and a name saved as private no longer comes back ticked as public. 1 new test. The entry form says why it asks for a real name and contact details: to reach winners, and only the team sees them unless "public" is ticked.

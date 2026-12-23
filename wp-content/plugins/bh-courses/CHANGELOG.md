@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.30 - Student Progress: "Last activity" and the "quiet for a while" flag (and its reminder) no longer run a few hours off.
+
 0.38.29 - Sales Page: "Buy it as a gift" under the buy buttons, for visitors and for students who already have the course. It was only on the course's own page, which the Sales Page doesn't link to.
 
 0.38.28 - Erase Personal Data now also removes course reviews, enrollments and completions; reviews are in the export too.

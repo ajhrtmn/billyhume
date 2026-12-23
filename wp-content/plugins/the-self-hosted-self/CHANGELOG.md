@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.34.2 - Times are right in the error log ("5 hours ago" for something that just happened) and in the notifications list. Stored times use three different clocks and some were compared with the wrong one; the new `OUS_Clock` converts them, and other plugins use it too. 4 new tests.
+
 3.34.1 - Security: a new password (changed on the Profile page, reset by email or set by staff) now cancels an email-change link that hasn't been clicked yet. Before, someone who knew the old password could still move the account to their own address for 48 hours. Fix: "Email confirmed" and the welcome message after signing up never appeared, because they ran before the pop-up script had loaded. 2 new tests.
 
 3.34.0 - Account → Profile: members can change their screen name, their username and email under "Sign-in details", and their password under "Change password" (changing the email or password asks for the current password, and that box only appears once the email is changed; a new email takes over once its link is clicked). Works for accounts made at checkout and by gift. These sit below the sign-in boxes, with a note that avatar, banner, bio and social names (Discord, Twitch, YouTube and now Instagram) are for upcoming contests. Banner and Bio each have a "Hide from other people" checkbox. "Real name" is gone from this page: the contest entry form asks for it itself, and what people already entered is kept. A username can no longer be someone else's email address. Wording in words.php (account.*).

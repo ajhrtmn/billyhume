@@ -97,6 +97,7 @@ class OUS_CoreTestSuite {
             $rows = array_merge($rows, self::run_marketing_consent_tests());
             $rows = array_merge($rows, self::run_activity_privacy_tests());
         }
+        $rows = array_merge($rows, self::run_clock_tests());
         if (class_exists('OUS_Site_Import')) $rows = array_merge($rows, self::run_site_import_tests());
 
         $rows[] = OUS_TestRunner::assert_same(
@@ -278,6 +279,22 @@ class OUS_CoreTestSuite {
         OUS_Debug::get_or_create_test_user('consent', false);
         remove_action('user_register', $probe, 10);
         $rows[] = OUS_TestRunner::assert_same('no', $seen_at_sync, 'The answer is already saved when the mailing-list sync runs');
+        return $rows;
+    }
+
+    /**
+     * OUS_Clock: "now", stored each of the three ways, is always read back as now.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function run_clock_tests(): array {
+        global $wpdb;
+        $rows = [];
+        $near = static fn(int $moment): bool => abs($moment - time()) <= 5;
+        $rows[] = OUS_TestRunner::assert_true($near(OUS_Clock::from_utc(current_time('mysql', true))), 'Times: one saved in universal time (the error log) reads back as now');
+        $rows[] = OUS_TestRunner::assert_true($near(OUS_Clock::from_db((string) $wpdb->get_var('SELECT NOW()'))), 'Times: one filled in by the database (notifications, course progress) reads back as now');
+        $rows[] = OUS_TestRunner::assert_true($near(OUS_Clock::from_site(current_time('mysql'))), 'Times: one saved in the site\'s time zone reads back as now');
+        $rows[] = OUS_TestRunner::assert_same(human_time_diff(0, 7200), OUS_Clock::since(time() - 7200), 'Times: two hours ago says two hours');
         return $rows;
     }
 

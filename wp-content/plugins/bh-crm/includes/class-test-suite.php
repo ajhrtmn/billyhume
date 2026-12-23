@@ -24,6 +24,8 @@ class BHCRM_TestSuite {
         $rows = [];
         $rows = array_merge($rows, self::run_segment_condition_tests());
         $rows = array_merge($rows, self::run_csv_safe_tests());
+        $delay = BHCRM_Notes::reminder_delay((string) wp_date('Y-m-d H:i:s', time() + 7200));
+        $rows[] = OUS_TestRunner::assert_true($delay > 7190 && $delay <= 7200, 'A note reminder typed for two hours from now is due in two hours, whatever the site\'s time zone');
         $rows = array_merge($rows, self::run_subtasks_tree_tests());
         if (class_exists('BHCRM_Projects')) {
             $rows = array_merge($rows, self::run_project_scene_tests());

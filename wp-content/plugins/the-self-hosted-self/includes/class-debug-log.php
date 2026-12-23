@@ -455,7 +455,7 @@ class OUS_DebugLog {
             echo ('<table class="widefat striped" style="margin-top:8px;"><thead><tr><th>' . OUS_Words::get('admin.debug_log.source') . '</th><th>' . OUS_Words::get('admin.campaigns.message') . '</th><th style="width:140px;">' . OUS_Words::get('admin.debug_log.muted_2') . '</th><th style="width:80px;"></th></tr></thead><tbody>');
             foreach ($muted as $key => $m) {
                 echo '<tr><td>' . esc_html($m['source'] ?: '&#8212;') . '</td><td>' . esc_html($m['message']) . '</td>';
-                echo '<td>' . esc_html(human_time_diff(strtotime($m['muted_at']), current_time('timestamp')) . ' ago by ' . ($m['muted_by'] ?: 'unknown')) . '</td>';
+                echo '<td>' . esc_html(OUS_Clock::since(OUS_Clock::from_site((string) $m['muted_at'])) . ' ago by ' . ($m['muted_by'] ?: 'unknown')) . '</td>';
                 echo '<td>';
                 OUS_Debug::button('bh-console', 'unmute_log_signature', 'Unmute', "<input type='hidden' name='ous_log_signature' value='" . esc_attr($key) . "'>", '', false);
                 echo '</td></tr>';
@@ -512,7 +512,7 @@ class OUS_DebugLog {
                 if ($has_detail) echo ' <span class="ous-log-details-hint">[details &#9662;]</span>';
                 echo '</td>';
                 echo '<td>' . ($r['user_id'] ? esc_html(get_userdata($r['user_id']) ? get_userdata($r['user_id'])->user_login : ('#' . $r['user_id'])) : '&#8212;') . '</td>';
-                echo '<td>' . esc_html(human_time_diff(strtotime($r['created_at']), current_time('timestamp')) . ' ago') . '</td>';
+                echo '<td>' . esc_html(OUS_Clock::since(OUS_Clock::from_utc((string) $r['created_at'])) . ' ago') . '</td>';
                 // stopPropagation: keeps button clicks from toggling the detail row.
                 echo '<td onclick="event.stopPropagation();" style="white-space:nowrap;">';
                 OUS_Debug::button('bh-console', 'delete_log_row', 'Delete', "<input type='hidden' name='ous_log_row_id' value='" . esc_attr($r['id']) . "'>", OUS_Words::get('admin.debug_log.delete_one_log_entry_cannot'), false);

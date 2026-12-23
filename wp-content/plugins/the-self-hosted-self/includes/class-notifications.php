@@ -275,7 +275,7 @@ class OUS_Notifications {
             echo '<div class="bhcore-notif-source">' . esc_html($n['source']) . '</div>';
             echo '<div class="bhcore-notif-title">' . ($n['url'] ? '<a href="' . esc_url($n['url']) . '">' . esc_html($n['title']) . '</a>' : esc_html($n['title'])) . '</div>';
             if ($n['body']) echo '<div class="bhcore-notif-body">' . wp_kses_post($n['body']) . '</div>';
-            echo '<div class="bhcore-notif-time">' . esc_html(human_time_diff(strtotime($n['created_at']), current_time('timestamp'))) . ' ago</div>';
+            echo '<div class="bhcore-notif-time">' . esc_html(OUS_Clock::since(OUS_Clock::from_db((string) $n['created_at']))) . ' ago</div>';
             echo '</div>';
         }
         echo '</div>';

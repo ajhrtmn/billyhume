@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+2.4.31 - Note reminders go out at the time you typed; they went out several hours early. Dates on notes, card feedback and the activity list show in the site's time zone. 1 new test.
+
 2.4.30 - A person's Instagram name shows in People and in the spreadsheet export.
 
 2.4.29 - Stalled-card days on project boards are measured on MySQL's clock, the same clock that records the moves, so they're no longer off by the timezone offset.

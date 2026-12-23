@@ -81,7 +81,7 @@ class BH_CRMIntegration {
                 echo '<tr>'
                    . '<td>' . ($track ? esc_html($track->post_title) : '<em>deleted track</em>') . '</td>'
                    . '<td>' . esc_html($cat_name) . '</td>'
-                   . '<td>' . esc_html(mysql2date('M j, Y g:ia', $v->created_at)) . '</td>'
+                   . '<td>' . esc_html((string) wp_date('M j, Y g:ia', OUS_Clock::from_db((string) $v->created_at))) . '</td>'
                    . '</tr>';
             }
             echo '</tbody></table></div>';

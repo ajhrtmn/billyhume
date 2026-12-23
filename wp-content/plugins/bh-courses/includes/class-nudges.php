@@ -40,7 +40,7 @@ class BHC_Nudges {
             foreach ($students as $user_id) {
                 if (BHC_Progress::is_course_completed($user_id, $course->ID)) continue;
                 $last = BHC_Progress::last_activity_for_course($user_id, $course->ID);
-                if (!$last || strtotime($last) >= $cutoff) continue;
+                if (!$last || OUS_Clock::from_db($last) >= $cutoff) continue;
 
                 $meta_key = '_bhc_last_nudge_' . $course->ID;
                 $last_nudge = (int) get_user_meta($user_id, $meta_key, true);
