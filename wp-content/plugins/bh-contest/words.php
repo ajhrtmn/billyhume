@@ -92,12 +92,12 @@ return [
     'submit.done'               => 'Track submitted! It will appear once an admin approves it.',
     'submit.failed'             => 'Upload failed. Check the file and try again.',
     // {items} is a list built from the three lines after it, joined by submit.list_and.
-    'submit.need_these'         => 'We need {items} before you can submit.',
+    'submit.need_these'         => 'We need {items}, so we can contact you if you win. Only our team sees these unless you tick "public".',
     'submit.need_real_name'     => 'your real name',
     'submit.need_handle'        => 'at least one way to reach you (Discord, Twitch, or YouTube)',
     'submit.need_phone'         => 'a phone number',
     'submit.list_and'           => ' and ',
-    'submit.all_optional'       => 'Optional — fill in whatever you\'d like below.',
+    'submit.all_optional'       => 'Optional — fill in whatever you\'d like below. Only our team sees these unless you tick "public".',
 
     /* After submitting: share box */
     'share.title'               => 'You\'re in! 🎉',

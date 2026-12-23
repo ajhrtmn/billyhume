@@ -691,8 +691,10 @@ body.bhi-has-user-bar .bh-now-playing-bar { bottom: var(--bhi-user-bar-height, 5
     font-weight: 600;
 }
 
-/* accent-color themes native checkboxes. */
+/* accent-color themes native checkboxes.
+   WHY appearance: the reset at the top removes it, and a ticked box then looks empty. */
 .bh-modal-content input[type="checkbox"] {
+    appearance: auto;
     accent-color: var(--bh-accent);
     width: 15px;
     height: 15px;

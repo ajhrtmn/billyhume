@@ -416,12 +416,13 @@ class BHI_Auth {
         }
         ?>
         <script>
-        (function () {
+        // WHY wait: the pop-up script is printed after this one.
+        document.addEventListener('DOMContentLoaded', function () {
             if (typeof BHCoreToast !== 'undefined') { BHCoreToast.show(<?php echo wp_json_encode($msg, JSON_HEX_TAG | JSON_HEX_AMP); ?>, <?php echo wp_json_encode($ok ? 'success' : 'error'); ?>); }
             var url = new URL(window.location.href);
             url.searchParams.delete(<?php echo wp_json_encode($param); ?>);
             window.history.replaceState({}, '', url);
-        })();
+        });
         </script>
         <?php
     }

@@ -122,14 +122,18 @@ class BHI_AccountDetails {
         $user = get_userdata($user_id);
         if (!$user) return;
         $token = wp_generate_password(32, false, false);
-        update_user_meta($user_id, self::PENDING, ['email' => $email, 'hash' => wp_hash($token), 'sent' => time()]);
+        update_user_meta($user_id, self::PENDING, ['email' => $email, 'hash' => wp_hash($token), 'sent' => time(), 'pass' => wp_hash($user->user_pass)]);
         $url = add_query_arg(['action' => self::CONFIRM, 'uid' => $user_id, 'token' => $token], admin_url('admin-post.php'));
         self::mail($email, 'email', ['name' => $user->display_name, 'url' => $url, 'hours' => self::LINK_HOURS]);
     }
 
     public static function pending_email(int $user_id): string {
         $p = get_user_meta($user_id, self::PENDING, true);
-        return is_array($p) && time() - (int) ($p['sent'] ?? 0) < self::LINK_HOURS * HOUR_IN_SECONDS ? (string) ($p['email'] ?? '') : '';
+        $user = get_userdata($user_id);
+        if (!$user || !is_array($p) || time() - (int) ($p['sent'] ?? 0) >= self::LINK_HOURS * HOUR_IN_SECONDS) return '';
+        // WHY: any new password (changed here, reset by email or set by staff) cancels the link, so someone who
+        // knew the old one can't still take the account over.
+        return hash_equals((string) ($p['pass'] ?? ''), wp_hash($user->user_pass)) ? (string) ($p['email'] ?? '') : '';
     }
 
     public static function confirm_email(int $user_id, string $token): bool {

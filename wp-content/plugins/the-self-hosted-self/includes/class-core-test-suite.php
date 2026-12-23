@@ -163,6 +163,15 @@ class OUS_CoreTestSuite {
         $printed = (string) ob_get_clean();
         $rows[] = OUS_TestRunner::assert_true($queued && strpos($printed, 'Guest toast test') !== false, 'A visitor still sees a pop-up message: the cookie is set only when one is queued');
         wp_set_current_user($was_user);
+
+        $was_get = $_GET;
+        $_GET = ['bhi_verified' => '1'];
+        ob_start();
+        BHI_Auth::maybe_print_auth_notice();
+        $printed = (string) ob_get_clean();
+        $_GET = $was_get;
+        $wait = strpos($printed, 'DOMContentLoaded');
+        $rows[] = OUS_TestRunner::assert_true($wait !== false && $wait < (int) strpos($printed, 'BHCoreToast.show'), '"Email confirmed" waits for the pop-up script, which loads after it');
         if ($was_cookie === null) unset($_COOKIE[OUS_Toast::COOKIE]); else $_COOKIE[OUS_Toast::COOKIE] = $was_cookie;
         $tools = apply_filters('ous_debug_tools', []);
         $rows[] = OUS_TestRunner::assert_true(!empty($tools['bh-jobs']['safe_in_production']), 'GitHub Updates: "Check now" can run its queued check on the live site (Job Queue is allowed there)');
@@ -286,6 +295,8 @@ class OUS_CoreTestSuite {
         $sent = [];
         $catch = function ($short, $atts) use (&$sent) { $sent[] = $atts; return true; };
         add_filter('pre_wp_mail', $catch, 10, 2);
+        $sent_to = function () use (&$sent): string { return (string) ($sent[0]['to'] ?? ''); };
+        $token_sent = function () use (&$sent): string { return preg_match('/token=([A-Za-z0-9]+)/', (string) ($sent[0]['message'] ?? ''), $m) ? $m[1] : ''; };
         $try = fn(array $in) => BHI_AccountDetails::apply($uid, $in + ['current_password' => $pass]);
         $code = fn($r) => is_wp_error($r) ? $r->get_error_code() : $r;
 
@@ -312,14 +323,28 @@ class OUS_CoreTestSuite {
         $sent = [];
         $new_email = "moved-$tag@example.com";
         $pending = BHI_AccountDetails::apply($uid, ['email' => $new_email, 'current_password' => $new_pass]);
-        preg_match('/token=([A-Za-z0-9]+)/', (string) ($sent[0]['message'] ?? ''), $m);
+        $token = $token_sent();
         $before = get_userdata($uid)->user_email;
         $bad = BHI_AccountDetails::confirm_email($uid, 'wrong');
-        $good = BHI_AccountDetails::confirm_email($uid, $m[1] ?? '');
+        $good = BHI_AccountDetails::confirm_email($uid, $token);
         clean_user_cache($uid);
         $rows[] = OUS_TestRunner::assert_same([['email_pending'], $new_email, $email, false, true, $new_email, false], [
-            $pending, $sent[0]['to'] ?? '', $before, $bad, $good, get_userdata($uid)->user_email, BHI_AccountDetails::confirm_email($uid, $m[1] ?? ''),
+            $pending, $sent_to(), $before, $bad, $good, get_userdata($uid)->user_email, BHI_AccountDetails::confirm_email($uid, $token),
         ], 'Sign-in details: a new email takes over only when the link sent to it is clicked, and the link works once');
+
+        $cancelled = [];
+        foreach (['changed' => fn($p) => BHI_AccountDetails::apply($uid, ['new_password' => $p, 'current_password' => $new_pass]), 'reset' => fn($p) => reset_password(get_userdata($uid), $p)] as $how => $set) {
+            $sent = [];
+            BHI_AccountDetails::apply($uid, ['email' => "late-$tag@example.com", 'current_password' => $new_pass]);
+            $token = $token_sent();
+            $waiting = BHI_AccountDetails::pending_email($uid);
+            $next = 'Next-' . wp_generate_password(14, false);
+            $set($next);
+            clean_user_cache($uid);
+            $new_pass = $next;
+            $cancelled[$how] = [$waiting, BHI_AccountDetails::pending_email($uid), BHI_AccountDetails::confirm_email($uid, $token), get_userdata($uid)->user_email];
+        }
+        $rows[] = OUS_TestRunner::assert_same(array_fill_keys(['changed', 'reset'], ["late-$tag@example.com", '', false, $new_email]), $cancelled, 'Sign-in details: a new password cancels an email link that is still waiting');
 
         for ($i = 0; $i < BHI_AccountDetails::MAX_FAILS; $i++) BHI_AccountDetails::apply($uid, ['email' => "g$tag@example.com", 'current_password' => 'guess']);
         $rows[] = OUS_TestRunner::assert_same('locked', $code(BHI_AccountDetails::apply($uid, ['email' => "g$tag@example.com", 'current_password' => $new_pass])), 'Sign-in details: guessing the current password is stopped after a few tries');
