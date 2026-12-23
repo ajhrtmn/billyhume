@@ -190,6 +190,7 @@ class BHCRM_People {
             ['Discord',   $p['discord_name'], $p['discord_public']],
             ['Twitch',    $p['twitch_name'], $p['twitch_public']],
             ['YouTube',   $p['youtube_name'], $p['youtube_public']],
+            ['Instagram', $p['instagram_name'] ?? '', $p['instagram_public'] ?? 0],
         ], fn($r) => $r[1] !== '');
 
         echo ('<h3>' . BHCRM_Words::get('admin.people.profile') . '</h3>');

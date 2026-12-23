@@ -11,12 +11,13 @@ const CAT_COLORS = [
     'var(--bh-cat-5, #38BDF8)', 'var(--bh-cat-6, #A3E635)', 'var(--bh-cat-7, #FBBF24)', 'var(--bh-cat-8, #FB7185)',
 ];
 // WHY: the single JS-side map of server profile key -> DOM class suffix.
-// Keep in sync with BHI_Profiles::TEXT_COLS (the PHP source of truth).
+// Keep in sync with BHI_Profiles::TEXT_COLS and BOOL_COLS (the PHP source of truth): `pub` isn't
+// always key + '_public'.
 const PROFILE_FIELDS = [
-    { key: 'real_name', cls: 'realname' },
-    { key: 'discord_name', cls: 'discord' },
-    { key: 'twitch_name', cls: 'twitch' },
-    { key: 'youtube_name', cls: 'youtube' },
+    { key: 'real_name', pub: 'real_name_public', cls: 'realname' },
+    { key: 'discord_name', pub: 'discord_public', cls: 'discord' },
+    { key: 'twitch_name', pub: 'twitch_public', cls: 'twitch' },
+    { key: 'youtube_name', pub: 'youtube_public', cls: 'youtube' },
 ];
 const CONTACT_FIELD_KEYS = PROFILE_FIELDS.map(f => f.key).concat(['typical_platform', 'phone']);
 class BHPlayer {
@@ -405,11 +406,11 @@ class BHPlayer {
     // profile fields have a value, plus their public/private checkbox, to
     // an outgoing FormData using the given field prefix ('reg' or 'sub').
     appendProfileFields(fd, prefix) {
-        for (const { key: serverKey, cls } of PROFILE_FIELDS) {
+        for (const { key: serverKey, pub, cls } of PROFILE_FIELDS) {
             const val = this.q(`.bh-${prefix}-${cls}`).value.trim();
             if (val) {
                 fd.append(serverKey, val);
-                fd.append(`${serverKey}_public`, this.q(`.bh-${prefix}-${cls}-pub`).checked ? '1' : '0');
+                fd.append(pub, this.q(`.bh-${prefix}-${cls}-pub`).checked ? '1' : '0');
             }
         }
         const platform = this.q(`.bh-${prefix}-platform`).value;
@@ -537,12 +538,13 @@ class BHPlayer {
             return;
         const p = body.profile;
         const pRecord = p;
-        for (const { key: serverKey, cls } of PROFILE_FIELDS) {
+        for (const { key: serverKey, pub, cls } of PROFILE_FIELDS) {
             const input = this.q(`.bh-sub-${cls}`);
             const val = pRecord[serverKey];
             if (val && !input.value)
                 input.value = String(val);
-            this.q(`.bh-sub-${cls}-pub`).checked = !!pRecord[`${serverKey}_public`];
+            // WHY Number(): the site sends "0" as text, which counts as true.
+            this.q(`.bh-sub-${cls}-pub`).checked = Number(pRecord[pub]) === 1;
         }
         if (p.typical_platform) {
             const sel = this.q('.bh-sub-platform');

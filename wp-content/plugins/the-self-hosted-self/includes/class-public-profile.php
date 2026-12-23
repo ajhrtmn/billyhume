@@ -146,6 +146,8 @@ class BHI_PublicProfile {
         $user = get_userdata($user_id);
         $badges = BHI_Profiles::badges_for($user_id);
 
+        if (BHI_Profiles::is_hidden($user_id, 'banner')) $data['banner_id'] = 0;
+        if (BHI_Profiles::is_hidden($user_id, 'bio')) $data['bio'] = '';
         $avatar = $data['avatar_id'] ? wp_get_attachment_image_url((int) $data['avatar_id'], 'medium') : '';
         $banner = $data['banner_id'] ? wp_get_attachment_image_url((int) $data['banner_id'], 'large') : '';
         if (!$avatar) $avatar = get_avatar_url($user_id, ['size' => 200]);
@@ -220,6 +222,9 @@ class BHI_PublicProfile {
                 <?php if ($data['youtube_public'] && $data['youtube_name']): ?>
                     <li><a href="https://youtube.com/<?php echo esc_attr($data['youtube_name']); ?>"><?php echo OUS_Words::get('admin.public_profile.youtube'); ?></a></li>
                 <?php endif; ?>
+                <?php if ($data['instagram_public'] && $data['instagram_name']): ?>
+                    <li><a href="https://instagram.com/<?php echo esc_attr(ltrim($data['instagram_name'], '@')); ?>"><?php echo OUS_Words::e('admin.public_profile.instagram'); ?></a></li>
+                <?php endif; ?>
             </ul>
             <?php if (get_current_user_id() !== $user_id && class_exists('BHI_Reports')): ?>
                 <?php echo BHI_Reports::report_button_html('profile', $user_id); ?>
@@ -241,12 +246,21 @@ class BHI_PublicProfile {
 
         ob_start(); ?>
         <div class="bhi-profile bhi-profile--edit">
+            <?php BHI_AccountDetails::render($user_id); ?>
+
+            <div class="bhi-sign-in-details" id="bhi-profile"><h2><?php echo OUS_Words::e('account.profile_heading'); ?></h2>
             <?php echo $notice; ?>
             <form method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="bhi_save_profile" />
                 <?php wp_nonce_field('bhi_save_profile', 'bhi_profile_nonce'); ?>
-                <input type="hidden" name="_wp_http_referer" value="<?php echo esc_url(remove_query_arg(['bhi_saved', 'bhi_error'])); ?>" />
+                <input type="hidden" name="_wp_http_referer" value="<?php echo esc_url(remove_query_arg(['bhi_saved', 'bhi_error', 'bhi_deleted', 'bhi_details', 'bhi_details_error', 'bhi_box'])); ?>" />
 
+                <label><?php echo OUS_Words::e('account.screen_name'); ?>
+
+                    <input type="text" name="screen_name" value="<?php echo esc_attr((string) get_the_author_meta('display_name', $user_id)); ?>" maxlength="<?php echo (int) BHI_AccountDetails::NAME_MAX; ?>" autocomplete="nickname" required />
+                    <span class="bhi-current"><?php echo OUS_Words::e('account.screen_name_hint'); ?></span>
+                </label>
+                <?php if (!self::public_enabled()): ?><p class="bhi-profile-later"><?php echo OUS_Words::e('account.profile_later'); ?></p><?php endif; ?>
                 <label><?php echo OUS_Words::get('admin.public_profile.avatar'); ?>
 
                     <input type="file" name="avatar_file" accept="image/*" />
@@ -257,10 +271,12 @@ class BHI_PublicProfile {
                     <input type="file" name="banner_file" accept="image/*" />
                     <?php if ($data['banner_id']): ?><span class="bhi-current"><?php echo OUS_Words::get('admin.public_profile.current_image_set'); ?></span><?php endif; ?>
                 </label>
+                <label class="bhi-checkbox"><input type="checkbox" name="hide_banner" value="1" <?php checked(BHI_Profiles::is_hidden($user_id, 'banner')); ?> /> <?php echo OUS_Words::e('account.hide_banner'); ?></label>
                 <label><?php echo OUS_Words::get('admin.public_profile.bio'); ?>
 
                     <textarea name="bio" rows="4" maxlength="2000"><?php echo esc_textarea($data['bio']); ?></textarea>
                 </label>
+                <label class="bhi-checkbox"><input type="checkbox" name="hide_bio" value="1" <?php checked(BHI_Profiles::is_hidden($user_id, 'bio')); ?> /> <?php echo OUS_Words::e('account.hide_bio'); ?></label>
                 <?php if (self::public_enabled()): ?>
                 <label><?php echo OUS_Words::get('admin.public_profile.profile_url_slug'); ?>
 
@@ -291,11 +307,15 @@ class BHI_PublicProfile {
                 </fieldset>
                 <?php endif; ?>
 
+                <?php // The contest entry form asks for a real name itself.
+                if (self::public_enabled()): ?>
                 <fieldset>
                     <legend><?php echo OUS_Words::get('admin.public_profile.real_name'); ?></legend>
                     <input type="text" name="real_name" value="<?php echo esc_attr($data['real_name']); ?>" />
                     <label class="bhi-checkbox"><input type="checkbox" name="real_name_public" value="1" <?php checked($data['real_name_public'], 1); ?> /> <?php echo OUS_Words::get('admin.public_profile.show_publicly'); ?></label>
                 </fieldset>
+                <?php endif; ?>
+                <p class="bhi-current bhi-social-hint"><?php echo OUS_Words::e('account.social_hint'); ?></p>
                 <fieldset>
                     <legend><?php echo OUS_Words::get('admin.public_profile.discord_2'); ?></legend>
                     <input type="text" name="discord_name" value="<?php echo esc_attr($data['discord_name']); ?>" />
@@ -311,18 +331,24 @@ class BHI_PublicProfile {
                     <input type="text" name="youtube_name" value="<?php echo esc_attr($data['youtube_name']); ?>" />
                     <label class="bhi-checkbox"><input type="checkbox" name="youtube_public" value="1" <?php checked($data['youtube_public'], 1); ?> /> <?php echo OUS_Words::get('admin.public_profile.show_publicly'); ?></label>
                 </fieldset>
+                <fieldset>
+                    <legend><?php echo OUS_Words::get('admin.public_profile.instagram'); ?></legend>
+                    <input type="text" name="instagram_name" value="<?php echo esc_attr($data['instagram_name']); ?>" />
+                    <label class="bhi-checkbox"><input type="checkbox" name="instagram_public" value="1" <?php checked($data['instagram_public'], 1); ?> /> <?php echo OUS_Words::get('admin.public_profile.show_publicly'); ?></label>
+                </fieldset>
 
                 <button type="submit" class="bhi-btn bhi-btn--primary"><?php echo OUS_Words::get('admin.public_profile.save_profile'); ?></button>
                 <?php if (self::public_enabled() && $data['profile_public']): ?>
                     <a class="bhi-view-link" href="<?php echo esc_url(self::profile_url($user_id)); ?>"><?php echo OUS_Words::get('admin.public_profile.view_public_page'); ?></a>
                 <?php endif; ?>
             </form>
+            </div>
 
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="bhi-delete-form"
-                  onsubmit="return confirm('Clear your profile — bio, avatar, banner, URL slug, and platform handles? This can\'t be undone. (Purchases, entitlements, and wallet history are separate and are not affected.)');">
+                  onsubmit="return confirm('Clear your bio, pictures and contest contact details? This can\'t be undone. Your account, courses, notes and orders are not affected.');">
                 <input type="hidden" name="action" value="bhi_delete_profile_data" />
                 <?php wp_nonce_field('bhi_delete_profile_data', 'bhi_delete_nonce'); ?>
-                <input type="hidden" name="_wp_http_referer" value="<?php echo esc_url(remove_query_arg(['bhi_saved', 'bhi_error', 'bhi_deleted'])); ?>" />
+                <input type="hidden" name="_wp_http_referer" value="<?php echo esc_url(remove_query_arg(['bhi_saved', 'bhi_error', 'bhi_deleted', 'bhi_details', 'bhi_details_error', 'bhi_box'])); ?>" />
                 <button type="submit" class="bhi-btn bhi-btn--danger"><?php echo OUS_Words::get('admin.public_profile.delete_my_profile_data'); ?></button>
                 <span class="bhi-current"><?php echo OUS_Words::get('admin.public_profile.removes_bio_images_slug_handles'); ?></span>
             </form>
@@ -338,7 +364,7 @@ class BHI_PublicProfile {
         }
         $referer = !empty($_POST['_wp_http_referer']) ? esc_url_raw($_POST['_wp_http_referer']) : home_url('/');
         BHI_Profiles::delete_personal_data(get_current_user_id());
-        wp_safe_redirect(add_query_arg('bhi_deleted', '1', $referer));
+        wp_safe_redirect(add_query_arg('bhi_deleted', '1', $referer) . '#bhi-profile');
         exit;
     }
 
@@ -364,23 +390,28 @@ class BHI_PublicProfile {
 
         $data = [
             'bio' => isset($_POST['bio']) ? wp_unslash($_POST['bio']) : '',
-            'profile_slug' => ($public_on && isset($_POST['profile_slug'])) ? wp_unslash($_POST['profile_slug']) : BHI_Profiles::get($user_id)['profile_slug'],
-            'links' => $public_on ? $links : BHI_Profiles::get($user_id)['links'],
-            'profile_public' => $public_on && !empty($_POST['profile_public']),
-            'real_name' => isset($_POST['real_name']) ? wp_unslash($_POST['real_name']) : '',
             'discord_name' => isset($_POST['discord_name']) ? wp_unslash($_POST['discord_name']) : '',
             'twitch_name' => isset($_POST['twitch_name']) ? wp_unslash($_POST['twitch_name']) : '',
             'youtube_name' => isset($_POST['youtube_name']) ? wp_unslash($_POST['youtube_name']) : '',
-            'real_name_public' => !empty($_POST['real_name_public']),
+            'instagram_name' => isset($_POST['instagram_name']) ? wp_unslash($_POST['instagram_name']) : '',
             'discord_public' => !empty($_POST['discord_public']),
             'twitch_public' => !empty($_POST['twitch_public']),
             'youtube_public' => !empty($_POST['youtube_public']),
+            'instagram_public' => !empty($_POST['instagram_public']),
+            'profile_slug' => ($public_on && isset($_POST['profile_slug'])) ? wp_unslash($_POST['profile_slug']) : BHI_Profiles::get($user_id)['profile_slug'],
+            'links' => $public_on ? $links : BHI_Profiles::get($user_id)['links'],
+            'profile_public' => $public_on && !empty($_POST['profile_public']),
+        ];
+        // WHY only then: the boxes aren't shown otherwise, and saving blanks would wipe what a contest entry stored.
+        if ($public_on) $data += [
+            'real_name' => isset($_POST['real_name']) ? wp_unslash($_POST['real_name']) : '',
+            'real_name_public' => !empty($_POST['real_name_public']),
         ];
 
         if (!empty($_FILES['avatar_file']['name'])) {
             $id = self::handle_image_upload('avatar_file', $user_id);
             if (is_wp_error($id)) {
-                wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($id->get_error_message()), $referer));
+                wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($id->get_error_message()), $referer) . '#bhi-profile');
                 exit;
             }
             if ($id) $data['avatar_id'] = $id;
@@ -388,19 +419,30 @@ class BHI_PublicProfile {
         if (!empty($_FILES['banner_file']['name'])) {
             $id = self::handle_image_upload('banner_file', $user_id);
             if (is_wp_error($id)) {
-                wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($id->get_error_message()), $referer));
+                wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($id->get_error_message()), $referer) . '#bhi-profile');
                 exit;
             }
             if ($id) $data['banner_id'] = $id;
         }
 
+        if (isset($_POST['screen_name']) && is_string($_POST['screen_name'])) {
+            $name = trim(sanitize_text_field(wp_unslash($_POST['screen_name'])));
+            $problem = BHI_AccountDetails::screen_name_problem($name);
+            if ($problem !== '') {
+                wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($problem), $referer) . '#bhi-profile');
+                exit;
+            }
+            wp_update_user(['ID' => $user_id, 'display_name' => wp_slash($name), 'nickname' => wp_slash($name)]);
+        }
+
+        foreach (BHI_Profiles::HIDEABLE as $what) BHI_Profiles::set_hidden($user_id, $what, !empty($_POST['hide_' . $what]));
         $result = BHI_Profiles::save($user_id, $data);
         if (is_wp_error($result)) {
-            wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($result->get_error_message()), $referer));
+            wp_safe_redirect(add_query_arg('bhi_error', rawurlencode($result->get_error_message()), $referer) . '#bhi-profile');
             exit;
         }
 
-        wp_safe_redirect(add_query_arg('bhi_saved', '1', $referer));
+        wp_safe_redirect(add_query_arg('bhi_saved', '1', $referer) . '#bhi-profile');
         exit;
     }
 

@@ -52,6 +52,10 @@ return [
      * original, like <code> or &rarr; (an arrow); leave those as they are.
      * ================================================================= */
 
+    /* ---------- privacy (includes/class-privacy.php) ---------- */
+    'admin.privacy.support_messages' => 'Support messages',
+    'admin.privacy.not_all_removed'  => 'Some support messages could not be removed. Please run this again.',
+
     /* ---------- admin (includes/class-admin.php) ---------- */
     'admin.admin.support_tickets'    => 'Support Tickets',
     'admin.admin.all'                => 'All',

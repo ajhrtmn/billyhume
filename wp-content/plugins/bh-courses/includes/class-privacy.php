@@ -2,8 +2,8 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Core personal-data export/erase for bhc_progress and bhc_achievements, which are safe to
- * delete. bhc_reviews is excluded: public content needs its own anonymize-vs-delete policy.
+ * Core personal-data export/erase for everything a student leaves behind: progress,
+ * completions, enrollments, achievements, My Notes, video positions and reviews.
  */
 class BHC_Privacy {
     public static function init(): void {
@@ -77,6 +77,23 @@ class BHC_Privacy {
             ];
         }
 
+        $reviews = $wpdb->get_results($wpdb->prepare(
+            "SELECT id, course_id, rating, body, created_at FROM " . BHC_Tables::reviews() . " WHERE user_id = %d", $user->ID
+        ), ARRAY_A);
+        foreach ($reviews as $row) {
+            $data[] = [
+                'group_id' => 'bh-courses-reviews',
+                'group_label' => BHC_Words::get('admin.privacy.course_reviews'),
+                'item_id' => 'review-' . $row['id'],
+                'data' => [
+                    ['name' => 'course', 'value' => get_the_title((int) $row['course_id'])],
+                    ['name' => 'rating', 'value' => (string) $row['rating']],
+                    ['name' => 'review', 'value' => (string) $row['body']],
+                    ['name' => 'created_at', 'value' => (string) $row['created_at']],
+                ],
+            ];
+        }
+
         return ['data' => $data, 'done' => true];
     }
 
@@ -90,11 +107,16 @@ class BHC_Privacy {
 
         $removed_progress = $wpdb->delete(BHC_Tables::progress(), ['user_id' => $user->ID]);
         $removed_achievements = $wpdb->delete(BHC_Tables::achievements(), ['user_id' => $user->ID]);
+        // Course access itself comes from the purchase or gift, so these rows are only history.
+        $removed_history = 0;
+        foreach ([BHC_Tables::completions(), BHC_Tables::enrollments(), BHC_Tables::reviews()] as $table) {
+            $removed_history += (int) $wpdb->delete($table, ['user_id' => $user->ID]);
+        }
         $removed_notes = class_exists('BHC_Notes') ? BHC_Notes::erase_all($user->ID) : 0;
         delete_user_meta($user->ID, BHC_Progress::VIDEO_POSITIONS_META);
 
         return [
-            'items_removed' => (bool) ($removed_progress || $removed_achievements || $removed_notes),
+            'items_removed' => (bool) ($removed_progress || $removed_achievements || $removed_history || $removed_notes),
             'items_retained' => false,
             'messages' => [],
             'done' => true,

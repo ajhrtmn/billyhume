@@ -63,6 +63,18 @@ class BHT_TestSuite {
             $rows[] = OUS_TestRunner::assert_true(count($links) > 0, 'A ticket links to its requester via BHCRM_Links when bh-crm is active');
         }
 
+        // Export/Erase Personal Data: only the requester's tickets, with their replies.
+        $other = OUS_Debug::get_or_create_test_user('bht_suite_other', false);
+        $other_ticket = BHT_Tickets::create($other, 'Suite: someone else', 'Keep me.');
+        $email = (string) get_userdata($requester)->user_email;
+        $rows[] = OUS_TestRunner::assert_same(1, count(BHT_Privacy::export($email)['data']), 'Export Personal Data includes the person\'s ticket');
+        $rows[] = OUS_TestRunner::assert_true(BHT_Privacy::erase($email)['items_removed'], 'Erase Personal Data reports the ticket as removed');
+        $rows[] = OUS_TestRunner::assert_same(null, BHT_Tickets::get($ticket_id), 'The erased ticket is gone');
+        $rows[] = OUS_TestRunner::assert_same(0, count(BHT_Replies::for_ticket($ticket_id)), 'Its messages are gone too');
+        $rows[] = OUS_TestRunner::assert_same(1, count(BHT_Replies::for_ticket((int) $other_ticket)), 'Another person\'s ticket is untouched');
+        $wpdb->delete(BHT_Tables::replies(), ['ticket_id' => $other_ticket]);
+        $wpdb->delete(BHT_Tables::tickets(), ['id' => $other_ticket]);
+
         // Cleanup.
         $wpdb->delete(BHT_Tables::replies(), ['ticket_id' => $ticket_id]);
         $wpdb->delete(BHT_Tables::tickets(), ['id' => $ticket_id]);

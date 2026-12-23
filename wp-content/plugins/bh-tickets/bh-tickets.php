@@ -2,18 +2,18 @@
 /**
  * Plugin Name: BH Tickets
  * Description: The Support page contact form, support tickets on the account page, and private course feedback, answered from wp-admin.
- * Version:     1.1.2
+ * Version:     1.1.3
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
 if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
-define('BHT_VER',  '1.1.2');
+define('BHT_VER',  '1.1.3');
 define('BHT_PATH', plugin_dir_path(__FILE__));
 define('BHT_URL',  plugin_dir_url(__FILE__));
 
-foreach (['words', 'tables', 'activator', 'tickets', 'replies', 'admin', 'portal', 'support', 'debug', 'test-suite'] as $f) {
+foreach (['words', 'tables', 'activator', 'tickets', 'replies', 'admin', 'portal', 'support', 'privacy', 'debug', 'test-suite'] as $f) {
     require_once BHT_PATH . "includes/class-$f.php";
 }
 
@@ -32,6 +32,7 @@ add_action('plugins_loaded', function () {
     BHT_Admin::init();
     BHT_Portal::init();
     BHT_Support::init();
+    BHT_Privacy::init();
     BHT_Debug::init();
     if (class_exists('OUS_TestRunner')) BHT_TestSuite::init();
 

@@ -93,7 +93,9 @@ class OUS_CoreTestSuite {
 
         if (class_exists('BH_Mail')) {
             $rows = array_merge($rows, self::run_mail_tests());
+            $rows = array_merge($rows, self::run_account_details_tests());
             $rows = array_merge($rows, self::run_marketing_consent_tests());
+            $rows = array_merge($rows, self::run_activity_privacy_tests());
         }
         if (class_exists('OUS_Site_Import')) $rows = array_merge($rows, self::run_site_import_tests());
 
@@ -210,6 +212,31 @@ class OUS_CoreTestSuite {
     }
 
     /**
+     * Erase Personal Data clears one person's activity log and notifications only.
+     *
+     * @return array<int, mixed>
+     */
+    private static function run_activity_privacy_tests(): array {
+        global $wpdb;
+        $rows = [];
+        if (!class_exists('OUS_Debug')) return $rows;
+        $events = OUS_Tables::events();
+        $uid = OUS_Debug::get_or_create_test_user('activity_privacy', false);
+        $other = OUS_Debug::get_or_create_test_user('activity_privacy', false);
+        foreach ([$uid, $other] as $id) {
+            $wpdb->insert($events, ['type' => 'suite/privacy', 'user_id' => $id, 'context' => '{}', 'occurred_at' => current_time('mysql', true)]);
+        }
+        $count = static fn(int $id): int => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $events WHERE user_id = %d AND type = 'suite/privacy'", $id));
+        $email = (string) get_userdata($uid)->user_email;
+        $rows[] = OUS_TestRunner::assert_true(count(OUS_Privacy::export_activity($email)['data']) >= 1, 'Export Personal Data includes the activity log');
+        $rows[] = OUS_TestRunner::assert_true(OUS_Privacy::erase_activity($email)['items_removed'], 'Erase Personal Data clears the activity log');
+        $rows[] = OUS_TestRunner::assert_same(0, $count($uid), 'No activity is left for the erased person');
+        $rows[] = OUS_TestRunner::assert_same(1, $count($other), 'Another person\'s activity is untouched');
+        $wpdb->delete($events, ['type' => 'suite/privacy']);
+        return $rows;
+    }
+
+    /**
      * OUS_MarketingConsent: which countries are asked, and that a sign-up's answer is stored
      * before the mailing-list sync runs on user_register.
      *
@@ -242,6 +269,71 @@ class OUS_CoreTestSuite {
         OUS_Debug::get_or_create_test_user('consent', false);
         remove_action('user_register', $probe, 10);
         $rows[] = OUS_TestRunner::assert_same('no', $seen_at_sync, 'The answer is already saved when the mailing-list sync runs');
+        return $rows;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private static function run_account_details_tests(): array {
+        $rows = [];
+        $uid = OUS_Debug::get_or_create_test_user('account_details_suite', false);
+        $other = get_userdata(OUS_Debug::get_or_create_test_user('account_details_other', false));
+        $tag = strtolower(wp_generate_password(8, false));
+        $pass = 'Old-pass-' . wp_generate_password(12, false);
+        wp_set_password($pass, $uid);
+        $user = get_userdata($uid);
+        [$login, $email] = [$user->user_login, $user->user_email];
+        OUS_ReliableStore::delete('bhi_details_fail_' . $uid);
+        $sent = [];
+        $catch = function ($short, $atts) use (&$sent) { $sent[] = $atts; return true; };
+        add_filter('pre_wp_mail', $catch, 10, 2);
+        $try = fn(array $in) => BHI_AccountDetails::apply($uid, $in + ['current_password' => $pass]);
+        $code = fn($r) => is_wp_error($r) ? $r->get_error_code() : $r;
+
+        $rows[] = OUS_TestRunner::assert_same(['need_password', 'wrong_password', []], [
+            $code($try(['email' => "n$tag@example.com", 'current_password' => ''])), $code($try(['new_password' => "Good-one-$tag", 'current_password' => 'nope'])), $try(['username' => $login, 'email' => $email]),
+        ], 'Sign-in details: the email and password need the right current password, and saving with no change is harmless');
+        $rows[] = OUS_TestRunner::assert_same(array_fill(0, 5, 'invalid'), array_map(fn($in) => $code($try($in)), [
+            ['username' => $other->user_login], ['username' => 'someone.else@example.com'], ['username' => 'José!'], ['email' => $other->user_email], ['username' => "ok $tag", 'new_password' => 'short'],
+        ]), 'Sign-in details: a taken username, someone else\'s email as a username, odd characters, a taken email and a weak password are refused');
+        clean_user_cache($uid);
+        $rows[] = OUS_TestRunner::assert_same([$login, 0], [get_userdata($uid)->user_login, count($sent)], 'Sign-in details: one bad box means nothing is saved, and no email goes out');
+
+        $rows[] = OUS_TestRunner::assert_same(['username'], BHI_AccountDetails::apply($uid, ['username' => "solo $tag"]), 'Sign-in details: a username alone changes without a password');
+        $sent = [];
+        $new_pass = "It's \\ok-" . wp_generate_password(12, false);
+        $changed = $try(['username' => "Mix Fan $tag", 'new_password' => $new_pass]);
+        clean_user_cache($uid);
+        $signed_in = fn(string $who, string $pw) => ($u = wp_authenticate_username_password(null, $who, $pw)) instanceof \WP_User ? $u->ID : 0;
+        $rows[] = OUS_TestRunner::assert_same([['username', 'password'], $uid, 0, $uid], [
+            $changed, $signed_in("Mix Fan $tag", $new_pass), $signed_in($login, $new_pass), (int) username_exists("Mix Fan $tag"),
+        ], 'Sign-in details: the new username and password sign in to the same account, and the old username no longer does');
+        $rows[] = OUS_TestRunner::assert_true((bool) array_filter($sent, fn($m) => $m['to'] === $email && strpos($m['message'], "Mix Fan $tag") !== false), 'Sign-in details: a username change is reported to the account\'s email');
+
+        $sent = [];
+        $new_email = "moved-$tag@example.com";
+        $pending = BHI_AccountDetails::apply($uid, ['email' => $new_email, 'current_password' => $new_pass]);
+        preg_match('/token=([A-Za-z0-9]+)/', (string) ($sent[0]['message'] ?? ''), $m);
+        $before = get_userdata($uid)->user_email;
+        $bad = BHI_AccountDetails::confirm_email($uid, 'wrong');
+        $good = BHI_AccountDetails::confirm_email($uid, $m[1] ?? '');
+        clean_user_cache($uid);
+        $rows[] = OUS_TestRunner::assert_same([['email_pending'], $new_email, $email, false, true, $new_email, false], [
+            $pending, $sent[0]['to'] ?? '', $before, $bad, $good, get_userdata($uid)->user_email, BHI_AccountDetails::confirm_email($uid, $m[1] ?? ''),
+        ], 'Sign-in details: a new email takes over only when the link sent to it is clicked, and the link works once');
+
+        for ($i = 0; $i < BHI_AccountDetails::MAX_FAILS; $i++) BHI_AccountDetails::apply($uid, ['email' => "g$tag@example.com", 'current_password' => 'guess']);
+        $rows[] = OUS_TestRunner::assert_same('locked', $code(BHI_AccountDetails::apply($uid, ['email' => "g$tag@example.com", 'current_password' => $new_pass])), 'Sign-in details: guessing the current password is stopped after a few tries');
+        $rows[] = OUS_TestRunner::assert_same([true, true, true], [BHI_AccountDetails::screen_name_problem('') !== '', BHI_AccountDetails::screen_name_problem(str_repeat('x', 61)) !== '', BHI_AccountDetails::screen_name_problem('Sam H.') === ''], 'Screen name: empty and very long names are refused');
+
+        // Put the fixture back so the next run finds it.
+        global $wpdb;
+        $wpdb->update($wpdb->users, ['user_login' => $login, 'user_email' => $email], ['ID' => $uid]);
+        clean_user_cache(get_userdata($uid));
+        clean_user_cache($uid);
+        wp_cache_delete("Mix Fan $tag", 'userlogins');
+        OUS_ReliableStore::delete('bhi_details_fail_' . $uid);
+        delete_user_meta($uid, BHI_AccountDetails::PENDING);
+        remove_filter('pre_wp_mail', $catch, 10);
         return $rows;
     }
 

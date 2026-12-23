@@ -30,6 +30,7 @@ interface BHStyleOverrides {
 interface BHProfileFieldDef {
     key: string;
     cls: string;
+    pub: string;
 }
 
 interface BHCategory {
@@ -83,11 +84,11 @@ interface BHProfileData {
     real_name?: string;
     real_name_public?: boolean;
     discord_name?: string;
-    discord_name_public?: boolean;
+    discord_public?: boolean;
     twitch_name?: string;
-    twitch_name_public?: boolean;
+    twitch_public?: boolean;
     youtube_name?: string;
-    youtube_name_public?: boolean;
+    youtube_public?: boolean;
     typical_platform?: string;
     phone?: string;
 }
@@ -151,12 +152,13 @@ const CAT_COLORS: string[] = [
 ];
 
 // WHY: the single JS-side map of server profile key -> DOM class suffix.
-// Keep in sync with BHI_Profiles::TEXT_COLS (the PHP source of truth).
+// Keep in sync with BHI_Profiles::TEXT_COLS and BOOL_COLS (the PHP source of truth): `pub` isn't
+// always key + '_public'.
 const PROFILE_FIELDS: BHProfileFieldDef[] = [
-    { key: 'real_name', cls: 'realname' },
-    { key: 'discord_name', cls: 'discord' },
-    { key: 'twitch_name', cls: 'twitch' },
-    { key: 'youtube_name', cls: 'youtube' },
+    { key: 'real_name', pub: 'real_name_public', cls: 'realname' },
+    { key: 'discord_name', pub: 'discord_public', cls: 'discord' },
+    { key: 'twitch_name', pub: 'twitch_public', cls: 'twitch' },
+    { key: 'youtube_name', pub: 'youtube_public', cls: 'youtube' },
 ];
 const CONTACT_FIELD_KEYS: string[] = PROFILE_FIELDS.map(f => f.key).concat(['typical_platform', 'phone']);
 
@@ -572,11 +574,11 @@ class BHPlayer {
     // profile fields have a value, plus their public/private checkbox, to
     // an outgoing FormData using the given field prefix ('reg' or 'sub').
     appendProfileFields(fd: FormData, prefix: string): void {
-        for (const { key: serverKey, cls } of PROFILE_FIELDS) {
+        for (const { key: serverKey, pub, cls } of PROFILE_FIELDS) {
             const val = this.q<HTMLInputElement>(`.bh-${prefix}-${cls}`).value.trim();
             if (val) {
                 fd.append(serverKey, val);
-                fd.append(`${serverKey}_public`, this.q<HTMLInputElement>(`.bh-${prefix}-${cls}-pub`).checked ? '1' : '0');
+                fd.append(pub, this.q<HTMLInputElement>(`.bh-${prefix}-${cls}-pub`).checked ? '1' : '0');
             }
         }
         const platform = this.q<HTMLSelectElement>(`.bh-${prefix}-platform`).value;
@@ -708,11 +710,12 @@ class BHPlayer {
         if (!ok || !body.profile) return;
         const p = body.profile;
         const pRecord = p as unknown as Record<string, string | boolean | undefined>;
-        for (const { key: serverKey, cls } of PROFILE_FIELDS) {
+        for (const { key: serverKey, pub, cls } of PROFILE_FIELDS) {
             const input = this.q<HTMLInputElement>(`.bh-sub-${cls}`);
             const val = pRecord[serverKey];
             if (val && !input.value) input.value = String(val);
-            this.q<HTMLInputElement>(`.bh-sub-${cls}-pub`).checked = !!pRecord[`${serverKey}_public`];
+            // WHY Number(): the site sends "0" as text, which counts as true.
+            this.q<HTMLInputElement>(`.bh-sub-${cls}-pub`).checked = Number(pRecord[pub]) === 1;
         }
         if (p.typical_platform) {
             const sel = this.q<BHSelectElement>('.bh-sub-platform');

@@ -345,6 +345,19 @@
     text-decoration: underline;
 }
 .bhc-sales-more:hover { color: var(--bh-text, #f3eef7); }
+/* "Buy it as a gift" (bh-monetization-woo's box): a plain link like "More payment options". */
+.bhc-sales-purchase .bhm-gift {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 10px;
+    text-align: center;
+}
+.bhc-sales-purchase .bhm-gift-toggle {
+    font-size: 14px;
+    color: var(--bh-text-dim, #b5a5c5);
+}
+.bhc-sales-purchase .bhm-gift-toggle:hover { color: var(--bh-text, #f3eef7); }
+.bhc-sales-purchase .bhm-gift-toggle span { display: none; }
 /* "Already purchased? Log in here": easy to spot for returning students. */
 .bhc-sales-owned {
     margin: 16px 0 0;

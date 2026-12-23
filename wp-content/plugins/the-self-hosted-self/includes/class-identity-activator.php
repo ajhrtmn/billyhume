@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  */
 class BHI_Activator {
     // Per-version table/column history lives in CHANGELOG.md.
-    const DB_VERSION = '1.16';
+    const DB_VERSION = '1.17';
 
     public static function activate(): void {
         if (self::create_or_update_schema()) {
@@ -33,12 +33,14 @@ class BHI_Activator {
             discord_name varchar(190) NOT NULL DEFAULT '',
             twitch_name varchar(190) NOT NULL DEFAULT '',
             youtube_name varchar(190) NOT NULL DEFAULT '',
+            instagram_name varchar(190) NOT NULL DEFAULT '',
             phone varchar(30) NOT NULL DEFAULT '',
             typical_platform varchar(20) NOT NULL DEFAULT '',
             real_name_public tinyint(1) unsigned NOT NULL DEFAULT 0,
             discord_public tinyint(1) unsigned NOT NULL DEFAULT 0,
             twitch_public tinyint(1) unsigned NOT NULL DEFAULT 0,
             youtube_public tinyint(1) unsigned NOT NULL DEFAULT 0,
+            instagram_public tinyint(1) unsigned NOT NULL DEFAULT 0,
             avatar_id bigint(20) unsigned NOT NULL DEFAULT 0,
             banner_id bigint(20) unsigned NOT NULL DEFAULT 0,
             bio text,

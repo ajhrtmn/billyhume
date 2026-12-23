@@ -7,10 +7,22 @@ if (!defined('ABSPATH')) exit;
  * consent flag, and presentation-only public profile fields (no social graph).
  */
 class BHI_Profiles {
-    const TEXT_COLS = ['real_name', 'discord_name', 'twitch_name', 'youtube_name', 'phone'];
-    const BOOL_COLS = ['real_name_public', 'discord_public', 'twitch_public', 'youtube_public', 'profile_public'];
+    const TEXT_COLS = ['real_name', 'discord_name', 'twitch_name', 'youtube_name', 'instagram_name', 'phone'];
+    const BOOL_COLS = ['real_name_public', 'discord_public', 'twitch_public', 'youtube_public', 'instagram_public', 'profile_public'];
     const INT_COLS = ['avatar_id', 'banner_id'];
     const PLATFORMS = ['youtube', 'twitch'];
+
+    // What a member can keep off their public profile; the team still sees it in People.
+    const HIDEABLE = ['banner', 'bio'];
+
+    public static function is_hidden(int $user_id, string $what): bool {
+        return get_user_meta($user_id, '_bhi_hide_' . $what, true) === '1';
+    }
+
+    public static function set_hidden(int $user_id, string $what, bool $hidden): void {
+        if (!in_array($what, self::HIDEABLE, true)) return;
+        $hidden ? update_user_meta($user_id, '_bhi_hide_' . $what, '1') : delete_user_meta($user_id, '_bhi_hide_' . $what);
+    }
 
     private static function table(): string {
         return OUS_Tables::profiles();
@@ -20,7 +32,7 @@ class BHI_Profiles {
     /** @return array<int, int> */
     public static function user_ids_with_profile_data(): array {
         global $wpdb;
-        $ids = $wpdb->get_col("SELECT user_id FROM " . self::table() . " WHERE real_name != '' OR discord_name != '' OR twitch_name != '' OR youtube_name != ''");
+        $ids = $wpdb->get_col("SELECT user_id FROM " . self::table() . " WHERE real_name != '' OR discord_name != '' OR twitch_name != '' OR youtube_name != '' OR instagram_name != ''");
         return array_map('intval', $ids);
     }
 
@@ -169,6 +181,7 @@ class BHI_Profiles {
     public static function delete_personal_data(int $user_id): void {
         global $wpdb;
         $wpdb->delete(self::table(), ['user_id' => $user_id]);
+        foreach (self::HIDEABLE as $what) self::set_hidden($user_id, $what, false);
     }
 
     /**

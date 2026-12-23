@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.10.4 - The gift box's styles also load on the Sales Page.
+
 0.10.3 - A course's store product is named just the course ("Low End Theory"), without "(Course)", so the cart, checkout and receipts show the plain name. Takes effect the next time the course is saved, or rename the product under Products.
 0.10.2 - The "Add coupons" link on the checkout and cart pages is green, bigger and outlined so buyers can find where to type a code.
 0.10.1 - The red "test mode on the live site" warning (and its test) now also recognizes WooCommerce PayPal Payments, the PayPal plugin this site will use. PAYMENTS-SETUP.md rewritten for that plugin. 1 new test.

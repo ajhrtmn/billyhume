@@ -537,6 +537,7 @@ Make sure to click Save Note when you are done.',
     'admin.privacy.self_hosted_self_course_progress' => 'The Self-Hosted Self — Course Progress',
     'admin.privacy.course_progress'                  => 'Course Progress',
     'admin.privacy.course_achievements'              => 'Course Achievements',
+    'admin.privacy.course_reviews'                   => 'Course Reviews',
 
     /* ---------- progress (includes/class-progress.php) ---------- */
     'admin.progress.log_required'                    => 'Log in required.',

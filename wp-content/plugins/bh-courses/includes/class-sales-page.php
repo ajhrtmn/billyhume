@@ -329,6 +329,12 @@ class BHC_Sales_Page {
         return is_user_logged_in() && class_exists('BHC_Gate') && BHC_Gate::user_can_access_course(get_current_user_id(), $course_id);
     }
 
+    /** "Buy it as a gift" (bh-monetization-woo), for owners too; '' when that plugin is off or it isn't sold. */
+    private static function gift(int $course_id): string {
+        $product_id = self::product_id($course_id);
+        return $product_id ? (string) apply_filters('bhm_gift_form', '', $product_id) : '';
+    }
+
     private static function for_sale(int $course_id): bool {
         return self::product_id($course_id) > 0;
     }
@@ -417,13 +423,14 @@ class BHC_Sales_Page {
         if (!$sells || self::owns($course_id)) {
             // Free or supporter-only: nothing to pay for here, so just the way in.
             $out .= '<div class="bhc-sales-purchase-actions"><a class="bhc-btn" href="' . esc_url((string) get_permalink($course_id)) . '">' . BHC_Words::e('landing.go_to_course') . '</a></div>';
-            return $out . '</div></div>';
+            return $out . self::gift($course_id) . '</div></div>';
         }
         $out .= '<div class="bhc-sales-purchase-actions">';
         $out .= '<button type="button" class="bhc-btn bhc-sales-cart-btn" data-bhc-cart-open="' . esc_attr($dialog_id) . '">' . BHC_Words::e('sales.add_to_cart') . '</button>';
         $out .= '<a class="bhc-sales-paypal" href="' . esc_url($paypal !== '' ? $paypal : $checkout) . '"' . ($paypal !== '' ? ' data-bhc-paypal' : '') . '>' . BHC_Words::html('sales.paypal', ['paypal' => '<strong>PayPal</strong>']) . '</a>';
         $out .= '</div>';
         $out .= '<a class="bhc-sales-more" href="' . esc_url($checkout) . '">' . BHC_Words::e('sales.more_options') . '</a>';
+        $out .= self::gift($course_id);
         if (!is_user_logged_in()) $out .= '<p class="bhc-sales-owned">' . BHC_Words::e('sales.already_purchased') . ' <a href="' . esc_url(self::login_url($course_id)) . '">' . BHC_Words::e('sales.log_in') . '</a></p>';
         $out .= '</div></div>';
 

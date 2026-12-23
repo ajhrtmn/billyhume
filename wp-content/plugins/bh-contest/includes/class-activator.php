@@ -92,7 +92,7 @@ class BH_Activator {
 
         // category '' is the implicit single category. ip_address/voter_fp feed only
         // the manual-review fraud signal, never vote counting.
-        // PRIVACY: ip_address is personal data with no privacy export/erasure hook yet.
+        // PRIVACY: ip_address/voter_fp are personal data; BH_Privacy exports and blanks them.
         $sql = "CREATE TABLE $table (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             user_id bigint(20) unsigned NOT NULL,

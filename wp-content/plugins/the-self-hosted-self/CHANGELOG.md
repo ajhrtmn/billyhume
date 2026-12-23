@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+3.34.0 - Account → Profile: members can change their screen name, their username and email under "Sign-in details", and their password under "Change password" (changing the email or password asks for the current password, and that box only appears once the email is changed; a new email takes over once its link is clicked). Works for accounts made at checkout and by gift. These sit below the sign-in boxes, with a note that avatar, banner, bio and social names (Discord, Twitch, YouTube and now Instagram) are for upcoming contests. Banner and Bio each have a "Hide from other people" checkbox. "Real name" is gone from this page: the contest entry form asks for it itself, and what people already entered is kept. A username can no longer be someone else's email address. Wording in words.php (account.*).
+
+3.33.1 - Export/Erase Personal Data now covers the activity log; erasing also clears notifications.
+
 3.33.0 - Saved pages (WP Super Cache) are cleared automatically after a plugin update or a change to the Sales Page, colors, wording or Etch styles, so visitors see it straight away.
 
 3.32.9 - Code checker (PHPStan) warnings about the Support link in the top bar cleared; nothing changes on the site.

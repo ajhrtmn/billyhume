@@ -174,12 +174,13 @@ class BH_Console {
             ['discord_name', 'discord_public', 'Discord: '],
             ['twitch_name', 'twitch_public', 'Twitch: '],
             ['youtube_name', 'youtube_public', 'YouTube: '],
+            ['instagram_name', 'instagram_public', 'Instagram: '],
         ];
 
         $public = [];
         $all = [];
         foreach ($fields as [$name_key, $public_key, $prefix]) {
-            if ($p[$name_key] === '') continue;
+            if (($p[$name_key] ?? '') === '') continue;
             $line = $prefix . esc_html($p[$name_key]);
             $all[] = $line;
             if ((int) $p[$public_key] === 1) $public[] = $line;

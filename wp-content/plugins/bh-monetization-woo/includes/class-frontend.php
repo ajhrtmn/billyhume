@@ -162,7 +162,8 @@ class BHM_Frontend {
                 || has_shortcode($post->post_content, 'bhm_redeem_gift');
             // A course page can show the "Buy it as a gift" form (bh-courses asks for it through bhm_gift_form).
             $has_shortcode = $has_shortcode || in_array($post->post_type, ['bh_course', 'bh_lesson'], true)
-                || has_block('bhc/course-landing', $post) || has_shortcode($post->post_content, 'bh_course_landing');
+                || has_block('bhc/course-landing', $post) || has_shortcode($post->post_content, 'bh_course_landing')
+                || (class_exists('BHC_Sales_Page') && BHC_Sales_Page::is_sales_page());
             // A tier-gated post has no shortcode but still renders .bhm-paywall.
             $is_gated = class_exists('BHM_Gate') && BHM_Gate::get_required_tier($post->ID) > 0;
             if (!$has_shortcode && !$is_gated) return;

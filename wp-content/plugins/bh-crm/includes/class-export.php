@@ -22,14 +22,14 @@ class BHCRM_Export {
         header('Content-Disposition: attachment; filename="people-' . gmdate('Y-m-d') . '.csv"');
 
         $out = fopen('php://output', 'w');
-        fputcsv($out, ['Name', 'Email', BHCRM_Words::get('admin.export.real_name'), 'Discord', 'Twitch', 'YouTube', 'Tags', 'Notes', 'Registered']);
+        fputcsv($out, ['Name', 'Email', BHCRM_Words::get('admin.export.real_name'), 'Discord', 'Twitch', 'YouTube', 'Instagram', 'Tags', 'Notes', 'Registered']);
         foreach ($ids as $uid) {
             $user = get_userdata($uid);
             if (!$user) continue;
             $p = BHI_Profiles::get($uid);
             fputcsv($out, array_map('BHCRM_Export::csv_safe', [
                 $user->display_name, $user->user_email,
-                $p['real_name'], $p['discord_name'], $p['twitch_name'], $p['youtube_name'],
+                $p['real_name'], $p['discord_name'], $p['twitch_name'], $p['youtube_name'], $p['instagram_name'] ?? '',
                 implode(', ', BHCRM_Tags::get($uid)), self::notes_summary($uid),
                 mysql2date('Y-m-d', $user->user_registered),
             ]));

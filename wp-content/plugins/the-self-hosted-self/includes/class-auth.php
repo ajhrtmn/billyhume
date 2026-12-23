@@ -266,6 +266,8 @@ class BHI_Auth {
         if ($problem === '' && ($email === '' || $email !== $email_raw || !is_email($email) || strlen($email) > self::EMAIL_MAX)) {
             $problem = OUS_Words::get('signup.bad_email');
         }
+        // Sign-in tries usernames before emails: someone else's email as a username would block them.
+        if ($problem === '' && is_email($username) && strcasecmp($username, $email) !== 0) $problem = OUS_Words::get('account.username_is_email');
         if ($problem === '') $problem = self::password_problem($password, $username, $email);
         if ($problem !== '') return new WP_Error('invalid', $problem, ['status' => 400]);
 

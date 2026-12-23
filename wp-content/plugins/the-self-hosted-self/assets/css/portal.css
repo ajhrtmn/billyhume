@@ -505,6 +505,41 @@
     border-top:1px solid var(--bh-border, #e2e2e2);
 }
 
+/* Sign-in details, under the profile form. */
+.bhi-portal-main .bhi-sign-in-details {
+    margin-top:32px;
+    padding-top:20px;
+    border-top:1px solid var(--bh-border, #e2e2e2);
+    scroll-margin-top:90px;
+}
+/* The first section needs no line above it. */
+.bhi-portal-main .bhi-profile--edit > .bhi-sign-in-details:first-child {
+    margin-top:0;
+    padding-top:0;
+    border-top:0;
+}
+.bhi-portal-main .bhi-sign-in-details h2 { margin:0 0 12px; }
+.bhi-portal-main .bhi-profile--edit label[hidden] { display:none; }
+.bhi-portal-main .bhi-profile-later {
+    margin:22px 0 0;
+    padding:10px 12px;
+    border-left:3px solid var(--bh-accent, #2271b1);
+    border-radius:var(--bh-radius-sm, 6px);
+    font-size:14px;
+    line-height:1.5;
+    background:var(--bh-accent-muted-bg, color-mix(in srgb, var(--bh-accent, #2271b1) 12%, transparent));
+}
+.bhi-portal-main .bhi-profile--edit label > input[type="text"],
+.bhi-portal-main .bhi-profile--edit label > input[type="email"],
+.bhi-portal-main .bhi-profile--edit label > input[type="password"] {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:none;
+    margin:5px 0 0;
+}
+.bhi-portal-main .bhi-sign-in-details .bhi-btn { margin-top:16px; }
+
 /* .bhi-btn / --secondary / --danger: the profile form's own button classes,
    including type=button ones the shell rule misses. */
 .bhi-portal-main .bhi-btn {

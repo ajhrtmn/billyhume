@@ -37,6 +37,14 @@ class BH_TestSuite {
             $rows = array_merge($rows, self::run_rounds_tests());
         }
         $rows = array_merge($rows, self::run_words_tests());
+        if (class_exists('BHI_Profiles')) {
+            // The entry form's "public" ticks must use the names the profile saves.
+            $js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/player.js');
+            $missing = array_filter(['real_name_public', 'discord_public', 'twitch_public', 'youtube_public'],
+                fn($f) => !in_array($f, BHI_Profiles::BOOL_COLS, true) || strpos($js, "pub: '$f'") === false);
+            $rows[] = OUS_TestRunner::assert_same([[], true], [$missing, strpos($js, 'Number(pRecord[pub]) === 1') !== false], 'Entry form: each "public" tick is saved, and a private name comes back unticked');
+        }
+        if (class_exists('OUS_Debug')) $rows = array_merge($rows, self::run_privacy_tests());
 
         return $rows;
     }
@@ -69,6 +77,32 @@ class BH_TestSuite {
     }
 
     /* ---------- BH_Reveal::medal_tier_count()/medal_slice() — pure logic, via reflection ---------- */
+
+    /**
+     * Erasing a voter blanks the address and device ID but never changes the count.
+     *
+     * @return array<int, mixed>
+     */
+    private static function run_privacy_tests(): array {
+        global $wpdb;
+        $rows = [];
+        $table = BHCON_Tables::votes();
+        $contest = 999999901; // no such post, so no real contest is touched
+        $uid = OUS_Debug::get_or_create_test_user('bh_privacy_suite', false);
+        $other = OUS_Debug::get_or_create_test_user('bh_privacy_suite', false);
+        foreach ([$uid, $other] as $id) {
+            $wpdb->insert($table, ['user_id' => $id, 'contest_id' => $contest, 'category' => '', 'submission_id' => 1, 'ip_address' => '203.0.113.9', 'voter_fp' => 'suite']);
+        }
+        $email = (string) get_userdata($uid)->user_email;
+        $rows[] = OUS_TestRunner::assert_same(1, count(BH_Privacy::export($email)['data']), 'Export Personal Data includes the person\'s vote');
+        $erased = BH_Privacy::erase($email);
+        $rows[] = OUS_TestRunner::assert_true($erased['items_removed'] && $erased['items_retained'], 'Erase reports the address removed and the vote kept');
+        $vote = $wpdb->get_row($wpdb->prepare("SELECT ip_address, voter_fp FROM $table WHERE contest_id = %d AND user_id = %d", $contest, $uid), ARRAY_A);
+        $rows[] = OUS_TestRunner::assert_same(['ip_address' => '', 'voter_fp' => ''], $vote, 'The vote stays, without address or device ID');
+        $rows[] = OUS_TestRunner::assert_same('203.0.113.9', $wpdb->get_var($wpdb->prepare("SELECT ip_address FROM $table WHERE contest_id = %d AND user_id = %d", $contest, $other)), 'Another voter is untouched');
+        $wpdb->delete($table, ['contest_id' => $contest]);
+        return $rows;
+    }
 
     /** @return array<int, array<string, mixed>> */
     private static function run_medal_tests(): array {

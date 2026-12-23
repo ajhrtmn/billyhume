@@ -2,8 +2,8 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * Hooks core's Export/Erase Personal Data tools for this plugin's own table
- * (BHI_Profiles). Peer plugins register their own exporters/erasers.
+ * Hooks core's Export/Erase Personal Data tools for this plugin's own tables
+ * (BHI_Profiles, the activity log, notifications). Peer plugins register their own exporters/erasers.
  */
 class OUS_Privacy {
     public static function init(): void {
@@ -20,6 +20,10 @@ class OUS_Privacy {
             'exporter_friendly_name' => OUS_Words::get('admin.privacy.self_hosted_self_profile'),
             'callback' => [self::class, 'export_profile'],
         ];
+        $exporters['the-self-hosted-self-activity'] = [
+            'exporter_friendly_name' => OUS_Words::get('admin.privacy.activity'),
+            'callback' => [self::class, 'export_activity'],
+        ];
         return $exporters;
     }
 
@@ -31,6 +35,10 @@ class OUS_Privacy {
         $erasers['the-self-hosted-self-profile'] = [
             'eraser_friendly_name' => OUS_Words::get('admin.privacy.self_hosted_self_profile'),
             'callback' => [self::class, 'erase_profile'],
+        ];
+        $erasers['the-self-hosted-self-activity'] = [
+            'eraser_friendly_name' => OUS_Words::get('admin.privacy.activity'),
+            'callback' => [self::class, 'erase_activity'],
         ];
         return $erasers;
     }
@@ -90,5 +98,43 @@ class OUS_Privacy {
             'messages' => [],
             'done' => true,
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function export_activity(string $email, int $page = 1): array {
+        global $wpdb;
+        $user = get_user_by('email', $email);
+        if (!$user) return ['data' => [], 'done' => true];
+
+        $per_page = 200;
+        $rows = $wpdb->get_results($wpdb->prepare(
+            'SELECT id, type, context, occurred_at FROM ' . OUS_Tables::events() . ' WHERE user_id = %d ORDER BY id LIMIT %d OFFSET %d',
+            $user->ID, $per_page, (max(1, $page) - 1) * $per_page
+        ), ARRAY_A);
+        $data = [];
+        foreach ($rows as $row) {
+            $data[] = [
+                'group_id' => 'the-self-hosted-self-activity',
+                'group_label' => OUS_Words::get('admin.privacy.activity'),
+                'item_id' => 'event-' . $row['id'],
+                'data' => [
+                    ['name' => 'activity', 'value' => (string) $row['type']],
+                    ['name' => 'details', 'value' => (string) $row['context']],
+                    ['name' => 'occurred_at', 'value' => (string) $row['occurred_at']],
+                ],
+            ];
+        }
+        return ['data' => $data, 'done' => count($rows) < $per_page];
+    }
+
+    /** @return array<string, mixed> */
+    public static function erase_activity(string $email, int $page = 1): array {
+        global $wpdb;
+        $user = get_user_by('email', $email);
+        if (!$user) return ['items_removed' => false, 'items_retained' => false, 'messages' => [], 'done' => true];
+
+        $removed = (int) $wpdb->delete(OUS_Tables::events(), ['user_id' => $user->ID])
+            + (int) $wpdb->delete(OUS_Tables::notifications(), ['user_id' => $user->ID]);
+        return ['items_removed' => $removed > 0, 'items_retained' => false, 'messages' => [], 'done' => true];
     }
 }

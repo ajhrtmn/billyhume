@@ -2,6 +2,10 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.38.29 - Sales Page: "Buy it as a gift" under the buy buttons, for visitors and for students who already have the course. It was only on the course's own page, which the Sales Page doesn't link to.
+
+0.38.28 - Erase Personal Data now also removes course reviews, enrollments and completions; reviews are in the export too.
+
 0.38.27 - Phones: a second tap closes a testimonial again and the row moves on. The tap also moved the focus to the box, which reopened it (found in Safari's engine at iPhone size).
   Also: "Start the course" in the order confirmed window is a green button; it showed as a plain underlined link.
 0.38.26 - Continue skips lessons already finished. Rewatching part of a video after finishing the course left the button on "Continue" instead of "Review course", and mid-course it led back to a finished lesson. 2 new tests.

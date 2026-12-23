@@ -77,7 +77,7 @@ return [
     'submit.title'              => 'Submit Your Track',
     'submit.song_title'         => 'Song title',
     'submit.artist'             => 'Artist name',
-    'submit.contact_hint'       => 'We need your real name and at least one way to reach you, so we can credit you properly.',
+    'submit.contact_hint'       => 'We need your real name and at least one way to reach you, so we can contact you if you win. Only our team sees these unless you tick "public".',
     'submit.phone'              => 'Phone number (optional — for prize contact only, never shared)',
     'submit.note'               => 'Note to admins (optional)',
     'submit.choose_file'        => 'Choose an audio file…',
@@ -204,6 +204,11 @@ return [
      * ADMIN SCREENS (wp-admin). Some text keeps small bits of HTML from the
      * original, like <code> or &rarr; (an arrow); leave those as they are.
      * ================================================================= */
+
+    /* ---------- privacy (includes/class-privacy.php) ---------- */
+    'admin.privacy.contest_votes' => 'Contest votes',
+    'admin.privacy.votes_kept'    => 'Contest votes were kept so results don\'t change, but their internet address and device ID were removed.',
+    'admin.privacy.entries_kept'  => 'This person has contest entries. Remove those by hand under Contests if needed.',
 
     /* ---------- admin list tables (includes/class-admin-list-tables.php) ---------- */
     'admin.admin_list_tables.submissions_votes' => 'Submissions / Votes',
