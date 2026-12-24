@@ -16,6 +16,52 @@ class BHT_TestSuite {
         return $suites;
     }
 
+    /**
+     * Who is emailed, and what the email says. Mail is caught here, never sent.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function run_email_tests(int $requester, int $staff): array {
+        global $wpdb;
+        $rows = [];
+        $sent = [];
+        $catch = function ($short, $atts) use (&$sent) { $sent[] = $atts; return true; };
+        /** @return array<string, mixed> */
+        $first = function () use (&$sent): array { return $sent[0] ?? []; };
+        add_filter('pre_wp_mail', $catch, 10, 2);
+        delete_user_meta($requester, 'bhcore_notifications_email_optout');
+        $to = OUS_SupportBox::address();
+        $customer = get_userdata($requester);
+        $has = fn(array $m, string $text): bool => strpos((string) ($m['message'] ?? ''), $text) !== false;
+        $replies_to = fn(array $m, string $email): bool => strpos(implode("\n", (array) ($m['headers'] ?? [])), '<' . $email . '>') !== false;
+
+        $id = (int) BHT_Tickets::create($requester, 'Suite: email', "It won't play\n\nHelp");
+        $m = $first();
+        $rows[] = OUS_TestRunner::assert_same([1, $to, true, true, true], [count($sent), $m['to'] ?? '', $has($m, "It won't play\n\nHelp"), $has($m, 'ticket_id=' . $id), $replies_to($m, $customer->user_email)], 'A new ticket sends one email to the support address, with the whole message; replying to it writes to the customer');
+
+        $sent = [];
+        BHT_Replies::add($id, $requester, 'Still broken', false);
+        $rows[] = OUS_TestRunner::assert_same([1, $to, true], [count($sent), $first()['to'] ?? '', $has($first(), 'Still broken')], 'A customer\'s reply is emailed to the support address even when nobody is assigned');
+
+        $sent = [];
+        BHT_Replies::add($id, $staff, "You're all set.\n\nThanks", true);
+        $m = $first();
+        $rows[] = OUS_TestRunner::assert_same([1, $customer->user_email, true, true], [count($sent), $m['to'] ?? '', $has($m, "You're all set.\n\nThanks"), $replies_to($m, $to)], 'Our answer reaches the customer in full, and replying to it reaches support');
+
+        $sent = [];
+        update_user_meta($requester, 'bhcore_notifications_email_optout', 1);
+        BHT_Replies::add($id, $staff, 'Quiet', true);
+        delete_user_meta($requester, 'bhcore_notifications_email_optout');
+        $rows[] = OUS_TestRunner::assert_same(0, count($sent), 'A customer who turned emails off is not emailed');
+        $rows[] = OUS_TestRunner::assert_same("Tom & \"Jo\"\nHi", BHT_Mailer::plain(nl2br(esc_html("Tom & \"Jo\"\nHi"))), 'Messages read normally in an email, without web codes');
+
+        remove_filter('pre_wp_mail', $catch, 10);
+        $wpdb->delete(BHT_Tables::replies(), ['ticket_id' => $id]);
+        $wpdb->delete(BHT_Tables::tickets(), ['id' => $id]);
+        $wpdb->delete(OUS_Tables::notifications(), ['user_id' => $requester, 'type' => 'ticket_reply']);
+        return $rows;
+    }
+
     /** @return array<int, array<string, mixed>> */
     public static function run_tests(): array {
         if (!class_exists('OUS_Debug') || !class_exists('OUS_TestRunner')) {
@@ -62,6 +108,8 @@ class BHT_TestSuite {
             $links = BHCRM_Links::for_from('ticket', $ticket_id);
             $rows[] = OUS_TestRunner::assert_true(count($links) > 0, 'A ticket links to its requester via BHCRM_Links when bh-crm is active');
         }
+
+        $rows = array_merge($rows, self::run_email_tests($requester, $staff));
 
         // Export/Erase Personal Data: only the requester's tickets, with their replies.
         $other = OUS_Debug::get_or_create_test_user('bht_suite_other', false);

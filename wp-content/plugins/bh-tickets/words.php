@@ -42,6 +42,13 @@ return [
     'portal.reply'          => 'Reply',
     'portal.reply_sent'     => 'Reply sent.',
 
+    /* ---------- Emails ---------- */
+    'email.customer_subject' => 'Re: {subject}', // our answer to a customer; the answer itself is the email
+    'email.customer_more'    => 'See the whole conversation, or write back, here:',
+    'email.team_wrote'       => '{name} ({email}) wrote:', // the copy that goes to the support address
+    'email.team_reply'       => 'Reply to this email to write straight to {name}. Email replies aren\'t saved on the ticket.',
+    'email.team_ticket'      => 'To keep the conversation on the ticket, answer here instead:',
+
     /* Ticket statuses, as people see them */
     'status.open'           => 'Open',
     'status.pending'        => 'Pending',
@@ -81,10 +88,8 @@ return [
     'admin.replies.reply_needs_body'            => 'A reply needs a body.',
     'admin.replies.could_not_save_reply'        => 'Could not save the reply.',
     'admin.replies.new_reply_ticket'            => 'New reply on your ticket:',
-    'admin.replies.someone_replied_take_look'   => 'Someone replied — take a look.',
     'admin.replies.bh_tickets'                  => 'BH Tickets',
-    'admin.replies.new_reply_assigned_ticket'   => 'New reply on assigned ticket:',
-    'admin.replies.requester_replied_take_look' => 'The requester replied — take a look.',
+    'admin.replies.new_reply_assigned_ticket'   => 'New reply on support ticket:',
 
     /* ---------- support (includes/class-support.php) ---------- */
     'admin.support.website'                     => 'Website',
@@ -96,5 +101,4 @@ return [
     'admin.tickets.ticket_needs_real_account_subject' => 'A ticket needs a real account and a subject.',
     'admin.tickets.could_not_create_ticket'           => 'Could not create the ticket.',
     'admin.tickets.new_support_ticket'                => 'New support ticket:',
-    'admin.tickets.new_ticket_needs_triage'           => 'A new ticket needs triage.',
 ];

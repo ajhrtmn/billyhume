@@ -94,11 +94,9 @@ class BHT_Support {
     }
 
     private static function notify_staff(string $name, string $email, string $subject, string $html_body): void {
-        if (!class_exists('OUS_Notifications')) return;
+        $title = BHT_Words::get('admin.support.support_message') . ' ' . $subject;
+        $emailed = BHT_Mailer::to_team($title, $name, $email, $html_body);
         $from = esc_html($name) . ' (<a href="mailto:' . esc_attr($email) . '">' . esc_html($email) . '</a>)';
-        foreach (get_users(['capability' => 'bhcore_manage_tickets', 'fields' => 'ID']) as $staff_id) {
-            OUS_Notifications::notify((int) $staff_id, 'support_message', BHT_Words::get('admin.support.support_message') . ' ' . $subject,
-                $from . (' ' . BHT_Words::get('admin.support.wrote_no_account_reply_by') . '<br><br>') . $html_body, '', BHT_Words::get('admin.replies.bh_tickets'));
-        }
+        BHT_Mailer::notify_staff(0, 'support_message', $title, $from . ' ' . BHT_Words::get('admin.support.wrote_no_account_reply_by') . '<br><br>' . $html_body, '', !$emailed);
     }
 }

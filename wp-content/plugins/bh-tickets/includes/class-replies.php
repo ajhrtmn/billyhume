@@ -8,7 +8,7 @@ class BHT_Replies {
     }
 
     /** @return int|\WP_Error */
-    public static function add(int $ticket_id, int $user_id, string $body, bool $is_staff = false) {
+    public static function add(int $ticket_id, int $user_id, string $body, bool $is_staff = false, bool $notify = true) {
         global $wpdb;
         $body = wp_kses_post($body);
         if (trim(wp_strip_all_tags($body)) === '') return new WP_Error('empty', BHT_Words::get('admin.replies.reply_needs_body'));
@@ -32,7 +32,7 @@ class BHT_Replies {
             ]);
         }
 
-        self::maybe_notify($ticket_id, $user_id, $is_staff);
+        if ($notify) self::notify($ticket_id, $user_id, $body, $is_staff);
 
         return $reply_id;
     }
@@ -45,28 +45,27 @@ class BHT_Replies {
         ), ARRAY_A);
     }
 
-    /** Staff reply notifies the requester; requester reply notifies the assignee (if any). */
-    private static function maybe_notify(int $ticket_id, int $actor_id, bool $is_staff): void {
+    /** Our answer goes to the customer; the customer's goes to the support address and the people who handle tickets. */
+    private static function notify(int $ticket_id, int $actor_id, string $body, bool $is_staff): void {
         if (!class_exists('OUS_Notifications') || !class_exists('BHT_Tickets')) return;
         $ticket = BHT_Tickets::get($ticket_id);
         if (!$ticket) return;
 
-        $url = home_url('/account/?panel=tickets&ticket_id=' . (int) $ticket_id);
-
-        if ($is_staff && (int) $ticket['user_id'] !== (int) $actor_id) {
+        if ($is_staff) {
+            if ((int) $ticket['user_id'] === $actor_id) return;
+            $url = home_url('/account/?panel=tickets&ticket_id=' . $ticket_id);
             OUS_Notifications::notify(
                 (int) $ticket['user_id'], 'ticket_reply',
                 BHT_Words::get('admin.replies.new_reply_ticket') . ' ' . $ticket['subject'],
-                BHT_Words::get('admin.replies.someone_replied_take_look'),
-                $url, BHT_Words::get('admin.replies.bh_tickets')
+                wpautop($body), $url, BHT_Words::get('admin.replies.bh_tickets'), false
             );
-        } elseif (!$is_staff && (int) $ticket['assigned_to'] > 0 && (int) $ticket['assigned_to'] !== (int) $actor_id) {
-            OUS_Notifications::notify(
-                (int) $ticket['assigned_to'], 'ticket_reply',
-                BHT_Words::get('admin.replies.new_reply_assigned_ticket') . ' ' . $ticket['subject'],
-                BHT_Words::get('admin.replies.requester_replied_take_look'),
-                admin_url('admin.php?page=bh-tickets&ticket_id=' . (int) $ticket_id), BHT_Words::get('admin.replies.bh_tickets')
-            );
+            BHT_Mailer::to_customer((int) $ticket['user_id'], (string) $ticket['subject'], $body, $url);
+            return;
         }
+
+        $person = get_userdata($actor_id);
+        $title = BHT_Words::get('admin.replies.new_reply_assigned_ticket') . ' ' . $ticket['subject'];
+        $emailed = $person && BHT_Mailer::to_team($title, $person->display_name, $person->user_email, $body, $ticket_id);
+        BHT_Mailer::notify_staff($actor_id, 'ticket_reply', $title, $body, admin_url('admin.php?page=bh-tickets&ticket_id=' . $ticket_id), !$emailed);
     }
 }

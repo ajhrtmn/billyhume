@@ -46,3 +46,24 @@
     border: 1px solid var(--bh-border, #3d1b14);
     font-weight: 600;
 }
+
+/* A ticket's conversation on the account page. Tints of the page's own text color, so it reads on light or dark. */
+.bht-message {
+	margin-bottom: 12px;
+	padding: 12px 16px;
+	border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
+	border-radius: 8px;
+	overflow-wrap: anywhere;
+}
+
+.bht-message--team {
+	background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+.bht-message > :first-child {
+	margin-top: 0;
+}
+
+.bht-message > :last-child {
+	margin-bottom: 0;
+}

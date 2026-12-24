@@ -106,7 +106,7 @@ class BHT_Admin {
             echo '<p><strong>' . esc_html($author ? $author->display_name : '#' . $reply['user_id']) . '</strong>'
                . ($reply['is_staff'] ? (' <span class="bhy-badge bhy-badge-neutral">' . BHT_Words::get('admin.admin.staff') . '</span>') : '')
                . ' <span class="description">' . esc_html($reply['created_at']) . '</span></p>';
-            echo wp_kses_post($reply['body']);
+            echo wp_kses_post(wpautop($reply['body']));
             echo '</div>';
         }
         echo '</div>';

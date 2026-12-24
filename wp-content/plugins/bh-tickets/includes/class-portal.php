@@ -68,16 +68,17 @@ class BHT_Portal {
     /** @param array<string, mixed> $ticket */
     private static function render_detail(array $ticket): void {
         $ticket_id = (int) $ticket['id'];
+        wp_enqueue_style('bht-support', BHT_URL . 'assets/css/support.css', [], BHT_VER);
         echo '<p><a href="' . esc_url(add_query_arg(['panel' => 'tickets', 'ticket_id' => false])) . '">' . BHT_Words::e('portal.back') . '</a></p>';
         echo '<h3>' . esc_html($ticket['subject']) . '</h3>';
         echo '<p><strong>' . BHT_Words::e('portal.status_label') . '</strong> ' . esc_html(BHT_Words::status($ticket['status'])) . '</p>';
 
         foreach (BHT_Replies::for_ticket($ticket_id) as $reply) {
             $author = get_userdata((int) $reply['user_id']);
-            echo '<div style="border:1px solid #dcdcde;border-radius:4px;padding:12px;margin-bottom:8px;' . ($reply['is_staff'] ? 'background:#f0f6fc;' : '') . '">';
+            echo '<div class="bht-message' . ($reply['is_staff'] ? ' bht-message--team' : '') . '">';
             echo '<p><strong>' . esc_html($reply['is_staff'] ? BHT_Words::get('portal.staff_name') : ($author ? $author->display_name : BHT_Words::get('portal.you'))) . '</strong>'
                . ' <span class="description">' . esc_html($reply['created_at']) . '</span></p>';
-            echo wp_kses_post($reply['body']);
+            echo wp_kses_post(wpautop($reply['body']));
             echo '</div>';
         }
 

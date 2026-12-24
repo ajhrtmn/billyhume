@@ -35,7 +35,7 @@ class BHT_Tickets {
 
         // The opening message is the first reply; there is no separate body field.
         if (class_exists('BHT_Replies')) {
-            BHT_Replies::add($ticket_id, $user_id, $body, false);
+            BHT_Replies::add($ticket_id, $user_id, $body, false, false);
         }
 
         if (class_exists('BHCRM_Links')) {
@@ -49,26 +49,18 @@ class BHT_Tickets {
             ]);
         }
 
-        self::notify_staff_new_ticket($ticket_id, $user_id, $subject);
+        self::notify_staff_new_ticket($ticket_id, $user_id, $subject, wp_kses_post($body));
 
         return $ticket_id;
     }
 
-    // New tickets notify every bhcore_manage_tickets holder except the creator (no narrower staff list exists).
-    private static function notify_staff_new_ticket(int $ticket_id, int $creator_id, string $subject): void {
-        if (!class_exists('OUS_Notifications')) return;
-        $staff = get_users(['capability' => 'bhcore_manage_tickets']);
-        if (!$staff) return;
-        $url = admin_url('admin.php?page=bh-tickets&ticket_id=' . $ticket_id);
-        foreach ($staff as $user) {
-            if ((int) $user->ID === $creator_id) continue;
-            OUS_Notifications::notify(
-                (int) $user->ID, 'ticket_created',
-                BHT_Words::get('admin.tickets.new_support_ticket') . ' ' . $subject,
-                BHT_Words::get('admin.tickets.new_ticket_needs_triage'),
-                $url, BHT_Words::get('admin.replies.bh_tickets')
-            );
-        }
+    // One email to the support address, whoever wrote (an administrator's own test included), and an on-site
+    // notice for the other people who handle tickets.
+    private static function notify_staff_new_ticket(int $ticket_id, int $creator_id, string $subject, string $body): void {
+        $person = get_userdata($creator_id);
+        $title = BHT_Words::get('admin.tickets.new_support_ticket') . ' ' . $subject;
+        $emailed = $person && BHT_Mailer::to_team($title, $person->display_name, $person->user_email, $body, $ticket_id);
+        BHT_Mailer::notify_staff($creator_id, 'ticket_created', $title, $body, admin_url('admin.php?page=bh-tickets&ticket_id=' . $ticket_id), !$emailed);
     }
 
     /**
