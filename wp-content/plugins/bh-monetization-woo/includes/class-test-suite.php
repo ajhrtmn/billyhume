@@ -58,6 +58,7 @@ class BHM_TestSuite {
                 $et = BHM_Tables::entitlements();
                 $obj = (int) wp_insert_post(['post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Dispute test item']);
                 $buyer = (int) wp_insert_user(['user_login' => 'bhm_dispute_test_' . wp_generate_password(6, false), 'user_pass' => wp_generate_password(24), 'user_email' => 'bhm-dispute-' . wp_generate_password(6, false) . '@example.com']);
+                update_user_meta($buyer, 'bhcore_is_test', 'bhm_dispute'); // only marked test accounts get messages during a test run
                 $prod = new \WC_Product_Simple(); $prod->set_name('Dispute test product'); $prod->set_regular_price('10'); $prod->set_virtual(true); $prod->set_downloadable(true); $prod->save();
                 update_post_meta($prod->get_id(), '_bhm_purchase_object_id', $obj);
                 update_post_meta($prod->get_id(), '_bhm_purchase_object_type', 'bh_course');
@@ -69,6 +70,20 @@ class BHM_TestSuite {
                 wc_get_order($oid)->payment_complete('TEST-PAID'); $seen[] = $rows_now();
                 wc_get_order($oid)->update_status('on-hold'); wc_get_order($oid)->update_status('cancelled'); $seen[] = $rows_now();
                 $rows[] = OUS_TestRunner::assert_same([1, 0, 1, 0], $seen, 'Payments: a disputed or reversed payment pauses access, winning restores it, losing ends it');
+                // The lost dispute above was paid for, so it counts. An unpaid checkout that closes by itself must not.
+                $told = fn() => [(int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM " . OUS_Tables::notifications() . " WHERE user_id = %d AND type = 'refund_reversed'", $buyer)), count((array) (get_user_meta($buyer, '_bhm_refund_log', true) ?: []))];
+                $rows[] = OUS_TestRunner::assert_same([1, 1], $told(), 'Payments: a paid order that is cancelled tells the buyer and counts as one refund');
+                $unpaid = wc_create_order(['customer_id' => $buyer]); $unpaid->add_product($prod, 1); $unpaid->calculate_totals(); $unpaid->save();
+                $unpaid->update_status('cancelled');
+                $rows[] = OUS_TestRunner::assert_same([1, 1], $told(), 'Payments: a checkout that was never paid closes quietly, with no refund message and no refund counted');
+                BHM_Fraud::track_refund_pattern($buyer, $unpaid->get_id());
+                $forgotten = BHM_Fraud::forget_unpaid_orders();
+                $rows[] = OUS_TestRunner::assert_true($forgotten >= 1 && $told() === [1, 1], 'Payments: a refund wrongly counted for an unpaid order is taken off again, and the real one stays');
+                $free = wc_create_order(['customer_id' => $buyer]); $free->save(); $free->update_status('completed'); $free->update_status('cancelled');
+                $rows[] = OUS_TestRunner::assert_same([2, 2], $told(), 'Payments: taking back free access (a completed $0 order) still tells the person');
+                $unpaid->delete(true); $free->delete(true);
+                $wpdb->delete(BHM_Tables::refund_fingerprints(), ['user_id' => $buyer]);
+                $wpdb->delete(OUS_Tables::notifications(), ['user_id' => $buyer]);
                 $wpdb->delete($et, ['wc_order_id' => $oid]);
                 wc_get_order($oid)->delete(true); $prod->delete(true); wp_delete_post($obj, true);
                 require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user($buyer);

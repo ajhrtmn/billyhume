@@ -2,6 +2,8 @@
 
 Newest first. Recent releases have their own line; older ones are summarized. The full detail of each change is in git.
 
+0.10.5 - A checkout that was started but never paid now closes quietly. WooCommerce cancels those after an hour, and the site told the buyer their order "was refunded or cancelled", counted it as a refund on their record, and could take back store credit they already had. Refunds wrongly counted that way are removed once, automatically. Real refunds work as before. 4 new tests.
+
 0.10.4 - The gift box's styles also load on the Sales Page.
 
 0.10.3 - A course's store product is named just the course ("Low End Theory"), without "(Course)", so the cart, checkout and receipts show the plain name. Takes effect the next time the course is saved, or rename the product under Products.

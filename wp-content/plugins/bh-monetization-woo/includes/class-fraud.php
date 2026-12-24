@@ -40,6 +40,35 @@ class BHM_Fraud {
         }
     }
 
+    // One-time cleanup (0.10.5): unpaid checkouts that closed by themselves used to be counted as refunds.
+    public static function maybe_forget_unpaid_orders(): void {
+        if (get_option('bhm_unpaid_refunds_forgotten') || !function_exists('wc_get_order')) return;
+        update_option('bhm_unpaid_refunds_forgotten', 1);
+        self::forget_unpaid_orders();
+    }
+
+    public static function forget_unpaid_orders(): int {
+        global $wpdb;
+        $t = BHM_Tables::refund_fingerprints();
+        $forgotten = 0;
+        foreach ((array) $wpdb->get_results("SELECT * FROM $t WHERE wc_order_id > 0", ARRAY_A) as $row) {
+            if (!BHM_Entitlements::was_never_paid((int) $row['wc_order_id'])) continue;
+            $user_id = (int) $row['user_id'];
+            $counted_at = OUS_Clock::from_db((string) $row['created_at']);
+            $log = get_user_meta($user_id, '_bhm_refund_log', true);
+            $log = is_array($log) ? array_values($log) : [];
+            foreach ($log as $i => $ts) {
+                if (abs((int) $ts - $counted_at) <= MINUTE_IN_SECONDS) { unset($log[$i]); break; }
+            }
+            update_user_meta($user_id, '_bhm_refund_log', array_values($log));
+            if (count($log) < self::REFUND_ABUSE_THRESHOLD) update_user_meta($user_id, '_bhm_refund_flagged', '');
+            $wpdb->delete($t, ['id' => (int) $row['id']]);
+            if (!$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE user_id = %d", $user_id))) delete_user_meta($user_id, '_bhm_refund_shared_device_flagged');
+            $forgotten++;
+        }
+        return $forgotten;
+    }
+
     // sha256(IP | first-party random cookie id); raw IPs are never stored.
     // Known limitation: behind a proxy/CDN REMOTE_ADDR is constant, so only the cookie half discriminates.
     const FINGERPRINT_COOKIE = 'bhm_fp';

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BH Monetization (WooCommerce)
  * Description: Sales for Billy's site through WooCommerce: course products, supporter tiers, gift access, launch coupons, tips, guest checkout and refund/fraud flagging. WooCommerce owns the cart and payments.
- * Version:     0.10.4
+ * Version:     0.10.5
  * Requires PHP: 8.2
  * Requires Plugins: the-self-hosted-self
  */
@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 // Version history: see this plugin's CHANGELOG.md (and git log).
 
-define('BHM_VER',  '0.10.4');
+define('BHM_VER',  '0.10.5');
 
 define('BHM_PATH', plugin_dir_path(__FILE__));
 define('BHM_URL',  plugin_dir_url(__FILE__));
@@ -50,6 +50,7 @@ add_action('plugins_loaded', function () {
     add_action('init',          ['BHM_Wallet', 'init']);
     add_action('init',          ['BHM_Admin', 'init']);
     add_action('init',          ['BHM_Entitlements', 'init']);
+    add_action('wp_loaded',     ['BHM_Fraud', 'maybe_forget_unpaid_orders']);
     add_action('init',          ['BHM_Gifts', 'init']);
     add_action('init',          ['BHM_Referrals', 'init']);
     add_action('init',          ['BHM_Downloads', 'init']);

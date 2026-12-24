@@ -129,6 +129,13 @@ class BHM_Entitlements {
         }
     }
 
+    // WHY: WooCommerce cancels unpaid checkouts by itself after an hour. Nothing was paid or granted, so it
+    // is not a refund. A completed $0 order (gift access) does have a paid date.
+    public static function was_never_paid(int $order_id): bool {
+        $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
+        return $order instanceof \WC_Order && $order->has_status('cancelled') && !$order->get_date_paid();
+    }
+
     private static function do_on_order_reversed(int $order_id): void {
         global $wpdb;
         $order = BH_Commerce::get_order($order_id);
@@ -141,6 +148,7 @@ class BHM_Entitlements {
         foreach ($revoked as $row) {
             do_action('bhm_entitlement_revoked', (int) $row['user_id'], $row['type'], $row['scope'], (int) $row['object_id'], 'order_reversed');
         }
+        if (!$revoked && self::was_never_paid($order_id)) return;
 
         foreach ($order['items'] as $item) {
             $wallet_cents = (int) get_post_meta($item['product_id'], '_bhm_wallet_topup_cents', true);
